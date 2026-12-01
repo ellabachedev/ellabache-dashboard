@@ -1,13 +1,13 @@
--- Products page "Revenue by ..." charts: product revenue grouped by one dimension.
--- Scope: item_type = 'Product' (same as the Products KPIs).
--- The grouping column (label) comes from a fixed whitelist in app/services/products_breakdown.py.
+-- Sales page "Revenue by ..." charts: section revenue grouped by one dimension.
+-- Scope: the page section (Products or Treatments), same as its KPIs.
+-- The grouping column (label) and the scope come from fixed whitelists in the app.
 -- Returns the top @top_n groups plus the grand total, so the app can add an "Others" bar.
 WITH grouped AS (
   SELECT
     {dimension} AS label,
     SUM(item_amount) AS revenue
   FROM {table}
-  WHERE item_type = 'Product'
+  WHERE ({section_scope})
     AND DATE(purchase_date) BETWEEN @start_date AND @end_date
     {filters}
   GROUP BY label

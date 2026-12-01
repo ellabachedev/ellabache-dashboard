@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from app.clients.bigquery import DataSourceError
 from app.config import get_settings
 from app.frontend import mount_frontend
-from app.routers import filters, health, products
+from app.routers import filters, health, products, treatments, trends
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -17,6 +17,8 @@ app = FastAPI(title="Ella Baché Analytics API", version="0.1.0")
 app.include_router(health.router, prefix="/api")
 app.include_router(filters.router, prefix="/api")
 app.include_router(products.router, prefix="/api")
+app.include_router(treatments.router, prefix="/api")
+app.include_router(trends.router, prefix="/api")
 
 
 @app.middleware("http")

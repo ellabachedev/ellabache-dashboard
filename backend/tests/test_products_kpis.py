@@ -6,7 +6,7 @@ import pytest
 
 from app.clients.bigquery import DataSourceError
 from app.services.filters import SalesFilters
-from app.services.products_kpis import get_products_kpis
+from app.services.sales_kpis import get_products_kpis
 
 NOV_2026 = SalesFilters(start_date=date(2026, 11, 1), end_date=date(2026, 11, 24))
 

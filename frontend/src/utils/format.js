@@ -51,12 +51,35 @@ export function formatDate(isoDate) {
   })
 }
 
-// "1 Nov – 23 Nov 2026"
+// Fixed three-letter names: the Australian locale mixes "Sept", "June" and "Oct", which looks uneven in tables.
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+// "2026-10-01" -> "Oct 2026"
+export function formatMonth(isoDate) {
+  const [year, month] = isoDate.split('-').map(Number)
+  return `${MONTHS[month - 1]} ${year}`
+}
+
+// Shortest clear range: "1–23 Nov 2026" (same month), "1 Oct – 23 Nov 2026" (same year),
+// "1 Dec 2025 – 23 Jan 2026" (different years).
 export function formatDateRange(startIso, endIso) {
   const start = formatDate(startIso)
   const end = formatDate(endIso)
+  if (startIso === endIso) return end
+  if (startIso.slice(0, 7) === endIso.slice(0, 7)) return `${Number(startIso.slice(8, 10))}–${end}`
   const sameYear = startIso.slice(0, 4) === endIso.slice(0, 4)
   return `${sameYear ? start.replace(/ \d{4}$/, '') : start} – ${end}`
+}
+
+// ISO timestamp -> "today, 10:21 am" / "yesterday, 4:22 pm" / "24 Nov 2026, 4:22 pm" (viewer's time zone)
+export function formatUpdatedTime(isoTimestamp, now = new Date()) {
+  const when = new Date(isoTimestamp)
+  const time = when.toLocaleTimeString(LOCALE, { hour: 'numeric', minute: '2-digit' })
+  const yesterday = new Date(now)
+  yesterday.setDate(now.getDate() - 1)
+  if (when.toDateString() === now.toDateString()) return `today, ${time}`
+  if (when.toDateString() === yesterday.toDateString()) return `yesterday, ${time}`
+  return formatDateTime(isoTimestamp)
 }
 
 // ISO timestamp -> "24 Nov 2026, 4:22 pm" in the viewer's time zone

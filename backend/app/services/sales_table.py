@@ -1,11 +1,12 @@
-"""Products page "Product Category Performance" table (one row per item): sort, search, paging."""
+"""Sales page performance table (one row per product or treatment): sort, search, paging."""
 
 from app.cache import cached
 from app.clients import bigquery as bq
-from app.schemas.products import ItemRow, ItemSortField, ItemsTableResponse, SortDirection
+from app.schemas.sales import ItemRow, ItemSortField, ItemsTableResponse, SortDirection
 from app.services.filters import SalesFilters, build_filter_sql, date_range_params
 from app.services.freshness import SALES_TABLE
 from app.services.periods import cache_ttl_for
+from app.services.sales_sections import SECTION_SCOPES, SalesSection
 from app.services.status import data_status
 
 MAX_PAGE_SIZE = 500
@@ -27,6 +28,7 @@ def get_items_table(
     sort_by: ItemSortField = "revenue",
     sort_dir: SortDirection = "desc",
     search: str = "",
+    section: SalesSection = "products",
 ) -> ItemsTableResponse:
     limit = max(1, min(limit, MAX_PAGE_SIZE))
     offset = max(0, offset)
@@ -37,8 +39,11 @@ def get_items_table(
 
     def compute() -> list[dict]:
         filter_sql, params = build_filter_sql(filters)
-        sql = bq.load_sql("products/items_table.sql").format(
-            table=bq.table(SALES_TABLE), filters=filter_sql, order_by=order_by
+        sql = bq.load_sql("sales/items_table.sql").format(
+            table=bq.table(SALES_TABLE),
+            filters=filter_sql,
+            order_by=order_by,
+            section_scope=SECTION_SCOPES[section],
         )
         params += date_range_params(filters.start_date, filters.end_date)
         params += [
@@ -46,9 +51,9 @@ def get_items_table(
             bq.scalar("offset", "INT64", offset),
             bq.scalar("search", "STRING", search),
         ]
-        return bq.run_query(sql, params, label="products_items_table")
+        return bq.run_query(sql, params, label=f"{section}_items_table")
 
-    key = ("products_items_table", filters, limit, offset, sort_by, sort_dir, search)
+    key = (f"{section}_items_table", filters, limit, offset, sort_by, sort_dir, search)
     result = cached(key, cache_ttl_for(filters.end_date), compute)
     rows = result.value
     return ItemsTableResponse(

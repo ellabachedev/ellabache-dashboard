@@ -15,8 +15,8 @@ import pytest
 
 from app.services.filters import SalesFilters
 from app.services.products_gift_cards import get_gift_cards
-from app.services.products_kpis import get_products_kpis
-from app.services.products_table import get_items_table
+from app.services.sales_kpis import get_products_kpis
+from app.services.sales_table import get_items_table
 
 pytestmark = [
     pytest.mark.integration,

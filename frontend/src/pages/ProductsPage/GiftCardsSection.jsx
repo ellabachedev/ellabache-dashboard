@@ -4,7 +4,7 @@ import ChartCard from '../../components/ChartCard.jsx'
 import SectionTitle from '../../components/SectionTitle.jsx'
 import { LoadingBlock } from '../../components/StateViews.jsx'
 import { formatCount, formatDateRange, formatMoney } from '../../utils/format.js'
-import { SOURCE_TAG } from './pageConfig.js'
+import { SOURCE_TAG } from '../../utils/salesPageConfig.js'
 import { useProductGiftCards } from './useProductsQueries.js'
 
 // lazy: the chart library is large, so it downloads separately, after the rest of the page shows.

@@ -1,0 +1,61 @@
+"""Response shapes shared by the sales pages (Products, Treatments)."""
+
+from datetime import date
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from app.schemas.common import DataStatus, KpiValue
+
+
+class SalesKpis(BaseModel):
+    revenue: KpiValue
+    transactions: KpiValue
+    aov: KpiValue = Field(description="Average order value = revenue / transactions")
+    customers: KpiValue
+    new_customers: KpiValue
+    returning_customers: KpiValue
+    new_customer_revenue: KpiValue
+    returning_customer_revenue: KpiValue
+
+
+class ItemRow(BaseModel):
+    item_name: str | None
+    revenue: float
+    orders: int
+    quantity: int
+
+
+ItemSortField = Literal["revenue", "orders", "quantity", "item_name"]
+SortDirection = Literal["asc", "desc"]
+
+
+class ItemsTableResponse(BaseModel):
+    start_date: date
+    end_date: date
+    rows: list[ItemRow]
+    total_rows: int
+    limit: int
+    offset: int
+    sort_by: ItemSortField
+    sort_dir: SortDirection
+    search: str
+    status: DataStatus
+
+
+BreakdownDimension = Literal["category", "state", "salon", "item"]
+
+
+class BreakdownBar(BaseModel):
+    label: str
+    revenue: float
+    share: float | None = Field(description="Share of the section's total revenue: 0.25 = 25%")
+
+
+class BreakdownResponse(BaseModel):
+    dimension: BreakdownDimension
+    start_date: date
+    end_date: date
+    bars: list[BreakdownBar] = Field(description="Top groups, then 'Others' if any are left out")
+    total_revenue: float
+    status: DataStatus

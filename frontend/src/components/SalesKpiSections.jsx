@@ -1,16 +1,13 @@
-import HeroMetric from '../../components/HeroMetric.jsx'
-import KpiCard, { KpiGrid } from '../../components/KpiCard.jsx'
-import SectionTitle from '../../components/SectionTitle.jsx'
-import { ErrorBlock, LoadingBlock } from '../../components/StateViews.jsx'
-import { formatChange, formatMoney } from '../../utils/format.js'
-import { METRIC_HELP } from './metricHelp.js'
-import { KPI_SECTIONS } from './pageConfig.js'
+import { formatChange, formatMoney } from '../utils/format.js'
+import HeroMetric from './HeroMetric.jsx'
+import KpiCard, { KpiGrid } from './KpiCard.jsx'
+import SectionTitle from './SectionTitle.jsx'
+import { ErrorBlock, LoadingBlock } from './StateViews.jsx'
 
-// Hero block (headline revenue) on the left, a hairline grid of six figures on the right.
-function KpiSection({ config, data }) {
-  const hero = data[config.hero.key]
+// Hero block (headline revenue) on the left, a grid of six figures on the right.
+// config: one entry of a page's KPI_SECTIONS; help: that section's plain explanations.
+function KpiSection({ config, data, help = {} }) {
   const aov = data.aov
-  const help = METRIC_HELP[config.id]
   // Last year's revenue is already in the chip and the bars, so only AOV is added here.
   const extras = [
     {
@@ -30,7 +27,7 @@ function KpiSection({ config, data }) {
           className="xl:col-span-4"
           label={config.hero.label}
           help={help[config.hero.key]}
-          kpi={hero}
+          kpi={data[config.hero.key]}
           format={formatMoney}
           variant={config.variant}
           extras={extras}
@@ -52,7 +49,9 @@ function KpiSection({ config, data }) {
   )
 }
 
-export default function KpiSections({ query }) {
+// All KPI sections of a sales page. `sections` = the page's KPI_SECTIONS (each `id` is a key in the
+// API response, e.g. 'total', 'products', 'treatments'); `help` = { [id]: { [key]: explanation } }.
+export default function SalesKpiSections({ query, sections, help = {} }) {
   if (query.isPending) {
     return (
       <div className="grid gap-4 xl:grid-cols-12">
@@ -67,8 +66,8 @@ export default function KpiSections({ query }) {
   const refreshing = query.isFetching
   return (
     <div className={`theme-fade space-y-14 ${refreshing ? 'opacity-50' : ''}`} aria-busy={refreshing}>
-      {KPI_SECTIONS.map((config) => (
-        <KpiSection key={config.id} config={config} data={query.data[config.id]} />
+      {sections.map((config) => (
+        <KpiSection key={config.id} config={config} data={query.data[config.id]} help={help[config.id]} />
       ))}
     </div>
   )

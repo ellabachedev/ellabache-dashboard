@@ -1,13 +1,14 @@
-import { CalendarDays, Layers } from 'lucide-react'
+import { CalendarDays } from 'lucide-react'
 import { useState } from 'react'
-import ChartCard from '../../components/ChartCard.jsx'
-import DataTable from '../../components/DataTable.jsx'
-import SearchInput from '../../components/SearchInput.jsx'
-import SectionTitle from '../../components/SectionTitle.jsx'
-import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
-import { formatCount, formatDateRange } from '../../utils/format.js'
-import { ITEMS_PAGE_SIZE, SOURCE_TAG } from './pageConfig.js'
-import { useProductItems } from './useProductsQueries.js'
+import { useDebouncedValue } from '../hooks/useDebouncedValue.js'
+import { useSalesItems } from '../hooks/useSalesQueries.js'
+import { formatCount, formatDateRange } from '../utils/format.js'
+import ChartCard from './ChartCard.jsx'
+import DataTable from './DataTable.jsx'
+import SearchInput from './SearchInput.jsx'
+import SectionTitle from './SectionTitle.jsx'
+
+const PAGE_SIZE = 15
 
 // Whole dollars in the table: cents add noise when comparing thousands of dollars.
 const money = (value) =>
@@ -18,14 +19,9 @@ const money = (value) =>
     maximumFractionDigits: 0,
   })
 
-const COLUMNS = [
-  { key: 'item_name', label: 'Item name', sortable: true },
-  { key: 'revenue', label: 'Total revenue', numeric: true, format: money, bar: true, sortable: true },
-  { key: 'orders', label: 'Total orders', numeric: true, format: formatCount, sortable: true },
-  { key: 'quantity', label: 'Total quantity', numeric: true, format: formatCount, sortable: true },
-]
-
-export default function ItemsTableCard({ filters }) {
+// Ranked table of items (products or treatments) for a sales page: sort, search, paging.
+// labels: { section, card, item, orders, quantity, search, empty, scopeTag } (text shown on the page).
+export default function ItemsTableSection({ page, filters, labels, sectionTags }) {
   const [offset, setOffset] = useState(0)
   const [sort, setSort] = useState({ by: 'revenue', dir: 'desc' })
   const [searchText, setSearchText] = useState('')
@@ -40,41 +36,41 @@ export default function ItemsTableCard({ filters }) {
     setOffset(0)
   }
 
-  const query = useProductItems(filters, {
-    limit: ITEMS_PAGE_SIZE,
+  const query = useSalesItems(page, filters, {
+    limit: PAGE_SIZE,
     offset,
     sortBy: sort.by,
     sortDir: sort.dir,
     search,
   })
   const period = formatDateRange(filters.start_date, filters.end_date)
+  const columns = [
+    { key: 'item_name', label: labels.item, sortable: true },
+    { key: 'revenue', label: 'Total revenue', numeric: true, format: money, bar: true, sortable: true },
+    { key: 'orders', label: labels.orders, numeric: true, format: formatCount, sortable: true },
+    { key: 'quantity', label: labels.quantity, numeric: true, format: formatCount, sortable: true },
+  ]
 
   return (
     <section>
-      <SectionTitle
-        title="Product performance"
-        tags={[SOURCE_TAG]}
-      />
+      <SectionTitle title={labels.section} tags={sectionTags} />
       <ChartCard
-        title="Revenue by item"
-        tags={[
-          { label: period, icon: CalendarDays },
-          { label: 'All product lines', icon: Layers },
-        ]}
+        title={labels.card}
+        tags={[{ label: period, icon: CalendarDays }, labels.scopeTag].filter(Boolean)}
         query={query}
         isEmpty={(data) => data.total_rows === 0}
-        emptyMessage={search ? `No items match “${search}”.` : 'No items for these filters.'}
-        actions={<SearchInput value={searchText} onChange={setSearchText} placeholder="Search items…" />}
+        emptyMessage={search ? `No items match “${search}”.` : labels.empty}
+        actions={<SearchInput value={searchText} onChange={setSearchText} placeholder={labels.search} />}
         flush
       >
         {(data) => (
           <DataTable
-            columns={COLUMNS}
+            columns={columns}
             rows={data.rows}
             showRank={sort.by === 'revenue' && sort.dir === 'desc' && !search}
             rowKey={(row, index) => `${row.item_name}-${index}`}
             sort={{ by: sort.by, dir: sort.dir, onChange: (by, dir) => setSort({ by, dir }) }}
-            paging={{ offset, limit: ITEMS_PAGE_SIZE, total: data.total_rows, onChange: setOffset }}
+            paging={{ offset, limit: PAGE_SIZE, total: data.total_rows, onChange: setOffset }}
           />
         )}
       </ChartCard>

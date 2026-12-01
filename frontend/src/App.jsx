@@ -1,11 +1,20 @@
+import { Navigate, Route, Routes } from 'react-router'
 import Layout from './components/Layout.jsx'
 import ProductsPage from './pages/ProductsPage/ProductsPage.jsx'
+import TreatmentsPage from './pages/TreatmentsPage/TreatmentsPage.jsx'
+import TrendsPage from './pages/TrendsPage/TrendsPage.jsx'
 
-// One page for now. React Router will be added when the second page is built.
+// React Router shows the page that matches the address bar (e.g. /treatments).
+// Unknown addresses go to the Products page.
 export default function App() {
   return (
-    <Layout activePage="products">
-      <ProductsPage />
+    <Layout>
+      <Routes>
+        <Route path="/products" element={<ProductsPage />} />
+        <Route path="/treatments" element={<TreatmentsPage />} />
+        <Route path="/trends" element={<TrendsPage />} />
+        <Route path="*" element={<Navigate to="/products" replace />} />
+      </Routes>
     </Layout>
   )
 }

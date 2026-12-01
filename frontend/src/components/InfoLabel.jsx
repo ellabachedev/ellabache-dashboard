@@ -1,7 +1,8 @@
+import { Headset } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-const WIDTH = 288 // popover width in px (w-72)
+const WIDTH = 320 // popover width in px (room for the guide avatar + text)
 const GUTTER = 16 // keep this far from the screen edge
 
 // Where to draw the popover: under the label, or above it when there is no room below.
@@ -75,10 +76,19 @@ export default function InfoLabel({ label, help, className = '' }) {
             id={id}
             role="tooltip"
             style={{ ...position, width: WIDTH }}
-            className="pointer-events-none fixed z-50 rounded-xl border border-line bg-card p-3.5 text-left shadow-card-hover"
+            className="pointer-events-none fixed z-50 flex gap-3 rounded-xl border border-line bg-card p-3.5 text-left shadow-card-hover"
           >
-            <p className="mb-1 text-[0.8125rem] font-semibold text-heading">{help.term ?? label}</p>
-            <HelpText help={help} />
+            {/* Small "guide" avatar: a support person explaining the number (theme colours, not an emoji) */}
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-subtle text-accent-ink"
+            >
+              <Headset size={16} strokeWidth={1.75} />
+            </span>
+            <div className="min-w-0">
+              <p className="mb-1 text-[0.8125rem] font-semibold text-heading">{help.term ?? label}</p>
+              <HelpText help={help} />
+            </div>
           </div>,
           document.body,
         )}

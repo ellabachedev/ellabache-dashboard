@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { toQueryString } from '../api/client.js'
-import { formatChange, formatCount, formatDateRange, formatMoney, formatMoneyShort } from './format.js'
+import { formatChange, formatCount, formatDateRange, formatMoney, formatMoneyShort, formatMonth, formatUpdatedTime } from './format.js'
 
 describe('formatMoneyShort', () => {
   it('drops cents below $1,000 and matches formatMoney above', () => {
@@ -36,8 +36,11 @@ describe('formatChange', () => {
 })
 
 describe('formatDateRange', () => {
-  it('drops the repeated year', () => {
-    expect(formatDateRange('2026-11-01', '2026-11-23')).toBe('1 Nov – 23 Nov 2026')
+  it('drops the repeated month and year', () => {
+    expect(formatDateRange('2026-11-01', '2026-11-23')).toBe('1–23 Nov 2026')
+    expect(formatDateRange('2026-10-01', '2026-11-23')).toBe('1 Oct – 23 Nov 2026')
+    expect(formatDateRange('2025-12-01', '2026-01-23')).toBe('1 Dec 2025 – 23 Jan 2026')
+    expect(formatDateRange('2026-11-23', '2026-11-23')).toBe('23 Nov 2026')
   })
 })
 
@@ -46,5 +49,20 @@ describe('toQueryString', () => {
     expect(toQueryString({ state: ['NSW', 'VIC'], salon: [], limit: 10 })).toBe(
       'state=NSW&state=VIC&limit=10',
     )
+  })
+})
+
+describe('formatUpdatedTime', () => {
+  const now = new Date(2026, 10, 27, 15, 0)
+  it('says today or yesterday instead of the full date', () => {
+    expect(formatUpdatedTime(new Date(2026, 10, 27, 10, 21).toISOString(), now)).toMatch(/^today, 10:21/)
+    expect(formatUpdatedTime(new Date(2026, 10, 26, 16, 5).toISOString(), now)).toMatch(/^yesterday, 4:05/)
+    expect(formatUpdatedTime(new Date(2026, 10, 20, 9, 0).toISOString(), now)).toMatch(/^20 Nov 2026/)
+  })
+})
+
+describe('formatMonth', () => {
+  it('shows month and year', () => {
+    expect(formatMonth('2026-10-01')).toBe('Oct 2026')
   })
 })

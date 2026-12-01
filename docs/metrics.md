@@ -53,6 +53,34 @@ nothing to revenue but would inflate transaction counts, so exclude them (`is_re
 Verified 24 Nov 2026: 1–23 Nov 2026 = $1,369,272.36 (Looker $1.37M); Enterprise $1,127,800.47 + POS
 $241,471.89. Same dates 2025: $1,486,106.86 (−7.9%). No salon rows for 24 Nov 2026 yet (salon data lags ~1 day).
 
+## Treatments page (built 27 Nov 2026)
+
+| Metric | Definition | Implemented in |
+|---|---|---|
+| Treatments section | `item_type = 'Service' AND is_revenue = 1`; same formulas as Products (revenue, distinct transactions = "Treatment visits", customers, new = customers − returning) | `backend/app/services/sales_sections.py` + `queries/sales/kpis.sql` |
+| Total section | **Same rule as the Products page** (`is_revenue = 1`, no Account/Shipping). Looker's page 2 Total showed different numbers ($2.30M / 27K vs page 1's $2.27M / 22.2K) with an unknown rule; the dashboard uses one Total everywhere [ASK owner if page 2's own Total is needed] | same |
+| Treatment table / breakdowns | One row per `item_name` / top 10 by category, state, salon, same scope | `queries/sales/items_table.sql`, `breakdown.sql` |
+
+Verified 1–23 Nov 2026 (check: `sql/checks/treatments_kpis.sql`): revenue $1,368,621.46 · visits 16,937 (Looker 16,941)
+· customers 14,984 · new 1,007 · new customer revenue $95,472.54. Including the 52 Typeform rows would give 16,989 visits,
+so Looker leaves them out too.
+
+## Trends page (built 27 Nov 2026)
+
+Source: `retool_reporting.customer_counts_monthly` (built upstream; the old report's Trends page reads it too), one row per
+month and `source`: 'Online' → Online, 'Shortcuts ERP' → Salons, 'Online and Shortcuts ERP' → All channels. `ly_*` columns =
+same month last year. Implemented in `backend/app/services/trends.py`.
+
+| Metric | Definition | Status |
+|---|---|---|
+| Customers (Online) | Distinct Shopify customers in the month | Verified Oct 2026: 1,764 |
+| New customers (Online) | **First purchase in that channel** (first online order, even if they visited a salon before) | Verified Oct 2026: 528 |
+| Customers / New (Salons, All) | Not reproduced. Salon customers ≈ customers with a treatment (Oct 2026: 19,862 vs 19,880) but other months differ; new ≠ first treatment or first salon visit | **[ASK]** who builds the table and the rule |
+| Month in progress | Shown as "to date", **no year-on-year change** (last year's value is a full month) | — |
+| `cost` column | Same value for every source each month (Oct 2026 $18,942.98): probably total marketing spend. Looker's "CCA" chart likely = cost ÷ new customers | **[ASK]** source and meaning; not shown on the page |
+
+"New" on Trends ≠ "new" on Products/Treatments (new to Ella Baché anywhere). The page says so in a tag and the hover help.
+
 ## How "new customer" is decided (checked in BigQuery 26 Nov 2026)
 
 `customer_type` is computed upstream (not by this app or Looker; both just read it):

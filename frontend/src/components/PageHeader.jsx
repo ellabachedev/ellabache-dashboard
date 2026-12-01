@@ -6,7 +6,8 @@ import ThemeToggle from './ThemeToggle.jsx'
 // 1. a sticky, frosted bar (breadcrumb on the left; status + theme switch on the right) that stays
 //    visible while scrolling;
 // 2. the page title, an optional subtitle, and meta tags (e.g. the period).
-export default function PageHeader({ section, title, subtitle, tags, children }) {
+// `meta` (optional) replaces the tag row with a custom element, e.g. <PeriodSummary />.
+export default function PageHeader({ section, title, subtitle, tags, meta, children }) {
   return (
     <>
       <div className="sticky top-0 z-30 -mx-4 mb-8 flex h-16 items-center justify-between gap-4 border-b border-line bg-page/75 px-4 backdrop-blur-xl md:-mx-8 md:px-8 xl:-mx-10 xl:px-10">
@@ -28,7 +29,7 @@ export default function PageHeader({ section, title, subtitle, tags, children })
             {title}
           </h1>
           {subtitle && <p className="mt-2.5 text-[0.9375rem] text-body">{subtitle}</p>}
-          <TagList tags={tags} className="mt-3.5" />
+          {meta ? <div className="mt-4">{meta}</div> : <TagList tags={tags} className="mt-3.5" />}
         </div>
       </header>
     </>

@@ -5,8 +5,8 @@ from datetime import date
 import pytest
 
 from app.services.filters import SalesFilters
-from app.services.products_breakdown import get_breakdown
-from app.services.products_table import get_items_table
+from app.services.sales_breakdown import get_breakdown
+from app.services.sales_table import get_items_table
 
 NOV_2026 = SalesFilters(start_date=date(2026, 11, 1), end_date=date(2026, 11, 24))
 

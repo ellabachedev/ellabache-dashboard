@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.services.filters import SalesFilters
 from app.services.products_gift_cards import get_gift_cards
-from app.services.products_table import get_items_table
+from app.services.sales_table import get_items_table
 
 NOV_2026 = SalesFilters(start_date=date(2026, 11, 1), end_date=date(2026, 11, 24))
 client = TestClient(app)

@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router'
 import App from './App.jsx'
 // Inter variable font with optical sizes: large text automatically uses the tighter "display"
 // letter shapes, small text the more open ones. Bundled with the app (no request to Google Fonts).
@@ -22,7 +23,10 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
-        <App />
+        {/* BrowserRouter: lets each page have its own address, e.g. /treatments */}
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
       </QueryClientProvider>
     </ThemeProvider>
   </StrictMode>,

@@ -12,15 +12,16 @@ import {
   TrendingUp,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router'
 import BrandLogo from './BrandLogo.jsx'
 
-// Left menu, grouped like the Looker report. Only "products" is built so far.
+// Left menu, grouped like the old report. Items with a `path` are built and clickable.
 const MENU = [
   {
     section: 'Sales',
     items: [
-      { id: 'products', label: 'Products', icon: ShoppingBag },
-      { id: 'treatments', label: 'Treatments', icon: Sparkles },
+      { id: 'products', label: 'Products', icon: ShoppingBag, path: '/products' },
+      { id: 'treatments', label: 'Treatments', icon: Sparkles, path: '/treatments' },
       { id: 'salons', label: 'Salons YoY', icon: Store },
       { id: 'gifts', label: 'Gift products', icon: Gift },
     ],
@@ -28,7 +29,7 @@ const MENU = [
   {
     section: 'Customers',
     items: [
-      { id: 'trends', label: 'Trends', icon: TrendingUp },
+      { id: 'trends', label: 'Trends', icon: TrendingUp, path: '/trends' },
       { id: 'ltv', label: 'Lifetime value', icon: Gem },
       { id: 'nps', label: 'NPS over time', icon: Smile },
     ],
@@ -42,20 +43,36 @@ const MENU = [
   },
 ]
 
+// Pages that are built (they have a path), for the phone tabs.
+const BUILT_PAGES = MENU.flatMap((group) => group.items).filter((item) => item.path)
+
+// Keep only the chosen dates from the address bar, so switching pages keeps the same period
+// (other filters differ between pages, so they are not carried over).
+function datesOnly(search) {
+  const params = new URLSearchParams(search)
+  const start = params.get('start_date')
+  const end = params.get('end_date')
+  return start && end ? `?start_date=${start}&end_date=${end}` : ''
+}
+
 // One menu row. On the narrow icon rail (laptops, or when collapsed) the label is hidden and shown
 // as a tooltip instead; when the sidebar is open on a wide screen the full label is visible.
 // "wide:" (defined in index.css) = wide screen AND sidebar open.
 // Rows are .nav-item (theme/buttons.css): flat until hovered; the current page is a white key with
 // navy text; pressing sinks it 1px. Unbuilt pages say "coming soon" in the tooltip.
-function MenuItem({ item, active }) {
+function MenuItem({ item, active, search }) {
   const Icon = item.icon
+  // Built pages are links (keeping the chosen dates); unbuilt ones are plain rows.
+  const Row = item.path ? Link : 'span'
+  const linkProps = item.path ? { to: `${item.path}${search}` } : {}
   return (
     <li>
-      <span
+      <Row
+        {...linkProps}
         aria-current={active ? 'page' : undefined}
-        title={active ? item.label : `${item.label} (coming soon)`}
+        title={item.path ? item.label : `${item.label} (coming soon)`}
         className={`nav-item group relative flex h-9 cursor-pointer select-none items-center justify-center gap-2.5 rounded-lg text-[0.8125rem] wide:justify-start wide:px-2.5 ${
-          active ? 'is-current font-semibold' : 'font-medium'
+          active ? 'is-current font-semibold' : item.path ? 'font-medium' : 'font-medium opacity-60'
         }`}
       >
         {/* The icon nudges right on hover: a small cue that the row responds */}
@@ -68,7 +85,7 @@ function MenuItem({ item, active }) {
           }`}
         />
         <span className="hidden flex-1 truncate wide:inline">{item.label}</span>
-      </span>
+      </Row>
     </li>
   )
 }
@@ -101,7 +118,7 @@ function CollapseButton({ collapsed, onToggle }) {
   )
 }
 
-function Sidebar({ activePage, collapsed, onToggle }) {
+function Sidebar({ activePage, dateSearch, collapsed, onToggle }) {
   return (
     <aside className="sticky top-0 flex h-screen flex-col overflow-y-auto px-3 py-5">
       {/* Brand */}
@@ -128,7 +145,7 @@ function Sidebar({ activePage, collapsed, onToggle }) {
             <span aria-hidden="true" className="mx-auto mb-2 block h-px w-6 bg-sidebar-edge wide:hidden" />
             <ul className="space-y-0.5">
               {group.items.map((item) => (
-                <MenuItem key={item.id} item={item} active={item.id === activePage} />
+                <MenuItem key={item.id} item={item} active={item.id === activePage} search={dateSearch} />
               ))}
             </ul>
           </div>
@@ -165,8 +182,11 @@ function savedCollapsed() {
 
 // Page frame: sidebar on the left (icon rail on laptops, full on wide screens unless collapsed),
 // content on the right.
-export default function Layout({ activePage, children }) {
+export default function Layout({ children }) {
   const [collapsed, setCollapsed] = useState(savedCollapsed)
+  const location = useLocation()
+  const activePage = location.pathname.split('/')[1]
+  const dateSearch = datesOnly(location.search)
 
   // Remember the choice in this browser.
   useEffect(() => {
@@ -182,7 +202,12 @@ export default function Layout({ activePage, children }) {
     <div className="flex min-h-screen" data-sidebar={collapsed ? 'collapsed' : 'expanded'}>
       {/* Outer column paints the sidebar full height; the inner menu stays in view while scrolling. */}
       <div className="sidebar-surface hidden w-[76px] shrink-0 transition-[width] duration-200 ease-out lg:block wide:w-64">
-        <Sidebar activePage={activePage} collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
+        <Sidebar
+          activePage={activePage}
+          dateSearch={dateSearch}
+          collapsed={collapsed}
+          onToggle={() => setCollapsed(!collapsed)}
+        />
       </div>
 
       <main className="min-w-0 flex-1">
@@ -192,6 +217,21 @@ export default function Layout({ activePage, children }) {
           <span aria-hidden="true" className="h-4 w-px bg-sidebar-edge" />
           <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-sidebar-muted">Analytics</p>
         </div>
+        {/* Phones: the sidebar is hidden, so built pages get simple tabs under the brand bar. */}
+        <nav aria-label="Pages" className="flex gap-1 border-b border-sidebar-edge bg-sidebar px-3 pb-2 lg:hidden">
+          {BUILT_PAGES.map((item) => (
+            <Link
+              key={item.id}
+              to={`${item.path}${dateSearch}`}
+              aria-current={item.id === activePage ? 'page' : undefined}
+              className={`nav-item rounded-lg px-3 py-1.5 text-[0.8125rem] ${
+                item.id === activePage ? 'is-current font-semibold' : 'font-medium'
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
         <div className="mx-auto max-w-[1440px] px-4 pb-12 md:px-8 xl:px-10">{children}</div>
       </main>
     </div>

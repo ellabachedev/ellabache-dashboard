@@ -1,52 +1,72 @@
-"""Products page KPI cards (National > Total and National > Products) with year-on-year change."""
+"""Sales page KPI cards ("National > Total" + the page's own section) with year-on-year change."""
 
 from typing import Any
 
 from app.cache import cached
 from app.clients import bigquery as bq
 from app.schemas.common import ComparisonPeriodInfo
-from app.schemas.products import ProductsKpisResponse, SalesKpis
+from app.schemas.products import ProductsKpisResponse
+from app.schemas.sales import SalesKpis
+from app.schemas.treatments import TreatmentsKpisResponse
 from app.services import metrics
 from app.services.filters import SalesFilters, build_filter_sql
 from app.services.freshness import SALES_TABLE, get_complete_through
 from app.services.periods import ComparisonPeriods, build_comparison_periods, cache_ttl_for
+from app.services.sales_sections import SECTION_SCOPES, SalesSection
 from app.services.status import data_status
 
 
 def get_products_kpis(
     filters: SalesFilters, align_to_complete_data: bool = True
 ) -> ProductsKpisResponse:
-    complete_through = get_complete_through(filters.data_source) if align_to_complete_data else None
+    return ProductsKpisResponse(**_get_kpis(filters, "products", align_to_complete_data))
+
+
+def get_treatments_kpis(
+    filters: SalesFilters, align_to_complete_data: bool = True
+) -> TreatmentsKpisResponse:
+    return TreatmentsKpisResponse(**_get_kpis(filters, "treatments", align_to_complete_data))
+
+
+def _get_kpis(filters: SalesFilters, section: SalesSection, align: bool) -> dict[str, Any]:
+    complete_through = get_complete_through(filters.data_source) if align else None
     periods = build_comparison_periods(filters.start_date, filters.end_date, complete_through)
 
     result = cached(
-        ("products_kpis", filters, periods),
+        (f"{section}_kpis", filters, periods),
         cache_ttl_for(periods.current_end),
-        lambda: _query_kpis(filters, periods),
+        lambda: _query_kpis(filters, section, periods),
     )
     rows_by_period = {row["period"]: row for row in result.value}
     current = rows_by_period.get("current", {})
     previous = rows_by_period.get("previous", {})
 
-    return ProductsKpisResponse(
-        period=_period_info(periods),
-        total=_section(current, previous, "total"),
-        products=_section(current, previous, "products"),
-        notes=_notes(periods),
-        status=data_status(result),
-    )
+    return {
+        "period": _period_info(periods),
+        "total": _section(current, previous, "total"),
+        section: _section(current, previous, section),
+        "notes": _notes(periods),
+        "status": data_status(result),
+    }
 
 
-def _query_kpis(filters: SalesFilters, periods: ComparisonPeriods) -> list[dict[str, Any]]:
+def _query_kpis(
+    filters: SalesFilters, section: SalesSection, periods: ComparisonPeriods
+) -> list[dict[str, Any]]:
     filter_sql, params = build_filter_sql(filters)
-    sql = bq.load_sql("products/kpis.sql").format(table=bq.table(SALES_TABLE), filters=filter_sql)
+    sql = bq.load_sql("sales/kpis.sql").format(
+        table=bq.table(SALES_TABLE),
+        filters=filter_sql,
+        section=section,
+        section_scope=SECTION_SCOPES[section],
+    )
     params += [
         bq.scalar("current_start", "DATE", periods.current_start),
         bq.scalar("current_end", "DATE", periods.current_end),
         bq.scalar("previous_start", "DATE", periods.previous_start),
         bq.scalar("previous_end", "DATE", periods.previous_end),
     ]
-    return bq.run_query(sql, params, label="products_kpis")
+    return bq.run_query(sql, params, label=f"{section}_kpis")
 
 
 def _section(current: dict, previous: dict, prefix: str) -> SalesKpis:
@@ -84,7 +104,6 @@ def _period_info(periods: ComparisonPeriods) -> ComparisonPeriodInfo:
 
 
 def _notes(periods: ComparisonPeriods) -> list[str]:
-    # "Includes salon gift cards" is shown as a tag on the page, so it is not repeated here.
     if not periods.trimmed:
         return []
     return [

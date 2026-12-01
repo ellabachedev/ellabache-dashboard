@@ -9,7 +9,7 @@ from datetime import date
 
 from app.clients.bigquery import QUERIES_DIR
 from app.services.filters import SalesFilters
-from app.services.products_kpis import get_products_kpis
+from app.services.sales_kpis import get_products_kpis
 
 
 def test_no_placeholders_inside_sql_comments():

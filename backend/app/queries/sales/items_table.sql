@@ -1,7 +1,7 @@
--- Products page "Product Category Performance" table: one row per item name.
--- Scope: item_type = 'Product' (same as the Products KPIs; verified against Looker 24 Nov 2026).
+-- Sales page performance table: one row per item name (product or treatment).
+-- Scope: the page section (Products or Treatments), same as its KPIs.
 -- Revenue = SUM(item_amount); Orders = distinct transactions; Quantity = SUM(item_qty).
--- The sort order comes from a fixed whitelist in app/services/products_table.py.
+-- The sort order and the scope come from fixed whitelists in the app.
 -- @search is an optional case-insensitive "contains" match on the item name ('' = no search).
 WITH items AS (
   SELECT
@@ -10,7 +10,7 @@ WITH items AS (
     COUNT(DISTINCT transaction_id) AS orders,
     SUM(item_qty) AS quantity
   FROM {table}
-  WHERE item_type = 'Product'
+  WHERE ({section_scope})
     AND DATE(purchase_date) BETWEEN @start_date AND @end_date
     AND (@search = '' OR STRPOS(LOWER(item_name), LOWER(@search)) > 0)
     {filters}

@@ -1,8 +1,8 @@
-"""Products page "Revenue by ..." charts, shown as ranked bars (top N + Others)."""
+"""Sales page "Revenue by ..." charts (products or treatments): ranked bars, top N + Others."""
 
 from app.cache import cached
 from app.clients import bigquery as bq
-from app.schemas.products import BreakdownBar, BreakdownDimension, BreakdownResponse
+from app.schemas.sales import BreakdownBar, BreakdownDimension, BreakdownResponse
 from app.services import metrics
 from app.services.filters import (
     CATEGORY_EXPRESSION,
@@ -12,6 +12,7 @@ from app.services.filters import (
 )
 from app.services.freshness import SALES_TABLE
 from app.services.periods import cache_ttl_for
+from app.services.sales_sections import SECTION_SCOPES, SalesSection
 from app.services.status import data_status
 
 # Whitelist: chart dimension -> SQL expression. Only these can reach the SQL text.
@@ -26,21 +27,29 @@ MAX_TOP_N = 50
 
 
 def get_breakdown(
-    filters: SalesFilters, dimension: BreakdownDimension, top_n: int = 10
+    filters: SalesFilters,
+    dimension: BreakdownDimension,
+    top_n: int = 10,
+    section: SalesSection = "products",
 ) -> BreakdownResponse:
     top_n = max(1, min(top_n, MAX_TOP_N))
 
     def compute() -> list[dict]:
         filter_sql, params = build_filter_sql(filters)
-        sql = bq.load_sql("products/breakdown.sql").format(
-            table=bq.table(SALES_TABLE), filters=filter_sql, dimension=DIMENSIONS[dimension]
+        sql = bq.load_sql("sales/breakdown.sql").format(
+            table=bq.table(SALES_TABLE),
+            filters=filter_sql,
+            dimension=DIMENSIONS[dimension],
+            section_scope=SECTION_SCOPES[section],
         )
         params += date_range_params(filters.start_date, filters.end_date)
         params.append(bq.scalar("top_n", "INT64", top_n))
-        return bq.run_query(sql, params, label=f"products_breakdown_{dimension}")
+        return bq.run_query(sql, params, label=f"{section}_breakdown_{dimension}")
 
     result = cached(
-        ("products_breakdown", filters, dimension, top_n), cache_ttl_for(filters.end_date), compute
+        (f"{section}_breakdown", filters, dimension, top_n),
+        cache_ttl_for(filters.end_date),
+        compute,
     )
     rows = result.value
     total = float(rows[0]["grand_total"] or 0.0) if rows else 0.0

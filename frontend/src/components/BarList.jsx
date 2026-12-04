@@ -17,14 +17,14 @@ export default function BarList({ bars, format, nameLabel = 'Name', valueLabel =
           {showShare && <span className="w-9 text-right">{shareLabel}</span>}
         </span>
       </div>
-      <ul className="space-y-3.5">
+      <ul className="space-y-2.5">
         {bars.map((bar) => {
           const width = max > 0 ? Math.max(1.5, (bar.value / max) * 100) : 0
           const hasShare = bar.share !== null && bar.share !== undefined
           return (
             // group: hovering a row darkens its bar so the eye can follow it to the value.
             <li key={bar.label} className="group" title={`${bar.label}: ${format(bar.value)}`}>
-              <div className="flex items-baseline justify-between gap-3 text-sm">
+              <div className="flex items-baseline justify-between gap-3 text-[0.8125rem]">
                 <span className={`truncate ${bar.muted ? 'text-body' : 'font-medium text-heading'}`}>{bar.label}</span>
                 <span className="flex shrink-0 items-baseline gap-2">
                   <span className="tabular font-semibold text-heading">{format(bar.value)}</span>
@@ -33,7 +33,7 @@ export default function BarList({ bars, format, nameLabel = 'Name', valueLabel =
                   )}
                 </span>
               </div>
-              <div aria-hidden="true" className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-raised">
+              <div aria-hidden="true" className="mt-1 h-1 overflow-hidden rounded-full bg-raised">
                 <div
                   className={`bar-grow h-full rounded-full transition-colors duration-150 ${
                     bar.muted ? 'bg-chart-muted' : 'bg-accent-gradient group-hover:brightness-110'

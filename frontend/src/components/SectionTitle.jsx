@@ -4,12 +4,12 @@ import { TagList } from './Tag.jsx'
 // (scope, source) as pills underneath. `children` sits on the right (e.g. a button).
 export default function SectionTitle({ title, note, tags, children }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         <div>
-          <h2 className="font-display text-xl font-semibold tracking-[-0.012em] text-heading sm:text-[1.375rem]">{title}</h2>
-          {note && <p className="mt-0.5 text-sm text-body">{note}</p>}
-          <TagList tags={tags} className="mt-2.5" />
+          <h2 className="font-display text-lg font-semibold tracking-[-0.012em] text-heading sm:text-xl">{title}</h2>
+          {note && <p className="mt-0.5 text-[0.8125rem] text-body">{note}</p>}
+          <TagList tags={tags} className="mt-2" />
         </div>
       </div>
       {children}

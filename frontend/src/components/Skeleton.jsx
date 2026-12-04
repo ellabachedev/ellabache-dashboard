@@ -39,14 +39,14 @@ export function BarListSkeleton({ rows = 10 }) {
         <Bone className="h-2.5 w-16" />
         <Bone className="h-2.5 w-20" />
       </div>
-      <ul className="space-y-3.5">
+      <ul className="space-y-2.5">
         {Array.from({ length: rows }, (_, i) => (
           <li key={i}>
             <div className="flex items-center justify-between gap-4">
               <Bone className={`h-3 ${WIDTHS[i % WIDTHS.length]}`} />
               <Bone className="h-3 w-14" />
             </div>
-            <Bone className={`mt-2 h-1.5 ${BAR_WIDTHS[i % BAR_WIDTHS.length]}`} />
+            <Bone className={`mt-1.5 h-1 ${BAR_WIDTHS[i % BAR_WIDTHS.length]}`} />
           </li>
         ))}
       </ul>
@@ -62,7 +62,7 @@ export function BarListSkeleton({ rows = 10 }) {
 export function TableSkeleton({ rows = 8 }) {
   return (
     <Loading className="px-5 pb-5 sm:px-6">
-      <div className="flex gap-6 border-b border-line py-3">
+      <div className="flex gap-6 border-b border-line py-2.5">
         <Bone className="h-2.5 w-10" />
         <Bone className="h-2.5 w-24" />
         <span className="flex-1" />
@@ -71,7 +71,7 @@ export function TableSkeleton({ rows = 8 }) {
         <Bone className="hidden h-2.5 w-14 sm:block" />
       </div>
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex items-center gap-6 border-b border-line py-3.5 last:border-0">
+        <div key={i} className="flex items-center gap-6 border-b border-line py-2.5 last:border-0">
           <Bone className="h-3 w-4" />
           <Bone className={`h-3 ${WIDTHS[i % WIDTHS.length]} max-w-80`} />
           <span className="flex-1" />
@@ -90,7 +90,7 @@ export function ChannelSplitSkeleton() {
     <Loading>
       <Bone className="h-8 w-36 rounded-xl" />
       <Bone className="mt-2.5 h-3 w-44" />
-      <div className="mt-6 space-y-5 border-t border-line pt-5">
+      <div className="mt-4 space-y-4 border-t border-line pt-4">
         {['w-full', 'w-2/5'].map((bar) => (
           <div key={bar}>
             <div className="flex justify-between">
@@ -113,10 +113,10 @@ export function ChannelSplitSkeleton() {
 export function KpiSectionSkeleton() {
   return (
     <Loading>
-      <Bone className="h-6 w-40 rounded-lg" />
+      <Bone className="h-5 w-36 rounded-lg" />
       <Bone className="mt-2 h-3 w-72 max-w-full" />
-      <div className="mt-5 grid gap-4 xl:grid-cols-12">
-        <div className="bg-hero-total flex min-h-72 flex-col rounded-card p-6 xl:col-span-4">
+      <div className="mt-4 grid gap-4 xl:grid-cols-12">
+        <div className="bg-hero-total flex min-h-64 flex-col rounded-card p-5 xl:col-span-4">
           <Bone onHero className="h-3 w-24" />
           <Bone onHero className="mt-4 h-10 w-40 rounded-xl" />
           <Bone onHero className="mt-3 h-3 w-36" />
@@ -125,9 +125,9 @@ export function KpiSectionSkeleton() {
             <Bone onHero className="h-2 w-4/5" />
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:col-span-8">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:col-span-8">
           {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="card-surface flex min-h-32 flex-col p-4">
+            <div key={i} className="card-surface flex min-h-28 flex-col p-3.5">
               <Bone className="h-3 w-24" />
               <Bone className="mt-4 h-7 w-20 rounded-lg" />
               <Bone className="mt-auto h-2.5 w-28" />

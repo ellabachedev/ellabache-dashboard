@@ -22,7 +22,7 @@ const MENU = [
     items: [
       { id: 'products', label: 'Products', icon: ShoppingBag, path: '/products' },
       { id: 'treatments', label: 'Treatments', icon: Sparkles, path: '/treatments' },
-      { id: 'salons', label: 'Salons YoY', icon: Store },
+      { id: 'salons', label: 'Salons YoY', icon: Store, path: '/salons' },
       { id: 'gifts', label: 'Gift products', icon: Gift },
     ],
   },
@@ -81,7 +81,9 @@ function MenuItem({ item, active, search }) {
           strokeWidth={active ? 2.25 : 1.75}
           aria-hidden="true"
           className={`shrink-0 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 ${
-            active ? 'text-white' : 'text-sidebar-muted group-hover:text-heading'
+            // Current page: same colour as its label (--eb-sidebar-active-ink: navy on a soft tint in
+            // light mode, white on a faint smoky tint in dark mode)
+            active ? 'text-current' : 'text-sidebar-muted group-hover:text-heading'
           }`}
         />
         <span className="hidden flex-1 truncate wide:inline">{item.label}</span>

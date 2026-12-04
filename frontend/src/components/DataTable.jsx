@@ -4,12 +4,16 @@ import Button from './Button.jsx'
 const maxOf = (rows, key) => Math.max(...rows.map((row) => row[key] ?? 0), 0)
 
 // Number with a slim bar beside it, scaled to the largest value on this page (display only).
-function BarCell({ value, max, text }) {
+// muted: a grey bar (rows that are not a real item, e.g. "No salon recorded").
+function BarCell({ value, max, text, muted = false }) {
   const width = max > 0 ? Math.max(2, (value / max) * 100) : 0
   return (
     <span className="flex items-center justify-end gap-3">
-      <span aria-hidden="true" className="hidden h-2 w-28 overflow-hidden rounded-full bg-raised lg:block">
-        <span className="bar-grow bg-accent-gradient block h-full rounded-full" style={{ width: `${width}%` }} />
+      <span aria-hidden="true" className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-raised lg:block">
+        <span
+          className={`bar-grow block h-full rounded-full ${muted ? 'bg-chart-muted' : 'bg-accent-gradient'}`}
+          style={{ width: `${width}%` }}
+        />
       </span>
       <span>{text}</span>
     </span>
@@ -31,7 +35,7 @@ function Rank({ n }) {
 // toggles the sort (numbers start high-to-low, names A–Z).
 function HeaderCell({ col, sort }) {
   const align = col.numeric ? 'text-right' : ''
-  const base = `px-4 py-3 font-semibold xl:px-6 ${align}`
+  const base = `px-4 py-2.5 font-semibold xl:px-5 ${align}`
   if (!sort || !col.sortable) {
     return (
       <th scope="col" className={base}>
@@ -63,7 +67,9 @@ function HeaderCell({ col, sort }) {
 // sort (optional): { by, dir, onChange(key, dir) } makes `sortable` column headers clickable.
 // bar: true adds a slim in-cell bar so rows can be compared at a glance.
 // showRank adds a rank badge counting from the first row of the current page.
-export default function DataTable({ columns, rows, rowKey, paging, sort, showRank = false }) {
+// isMuted (optional): row -> true for rows that are not a real item (e.g. "No salon recorded"):
+// grey text and no rank.
+export default function DataTable({ columns, rows, rowKey, paging, sort, showRank = false, isMuted }) {
   const { offset, limit, total, onChange } = paging
   const from = total === 0 ? 0 : offset + 1
   const to = Math.min(offset + limit, total)
@@ -73,11 +79,12 @@ export default function DataTable({ columns, rows, rowKey, paging, sort, showRan
       {/* On narrow screens the table scrolls sideways inside its panel instead of wrapping names.
           table-surface: rows of small numbers stay nearly solid inside the glass panel. */}
       <div className="table-surface overflow-x-auto">
-        <table className="w-full min-w-[560px] whitespace-nowrap text-sm">
+        {/* Compact rows (owner's choice, 4 Dec 2026): 13px text, 10px row padding */}
+        <table className="w-full min-w-[560px] whitespace-nowrap text-[0.8125rem]">
           <thead>
             <tr className="border-y border-line bg-raised/70 text-left text-[0.6875rem] font-semibold uppercase tracking-wider text-subtle">
               {showRank && (
-                <th scope="col" className="w-16 py-3 pl-6 pr-2 font-semibold">
+                <th scope="col" className="w-14 py-2.5 pl-5 pr-2 font-semibold">
                   Rank
                 </th>
               )}
@@ -87,34 +94,43 @@ export default function DataTable({ columns, rows, rowKey, paging, sort, showRan
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
-            {rows.map((row, index) => (
-              <tr key={rowKey(row, index)} className="transition-colors hover:bg-accent-subtle/40">
+            {rows.map((row, index) => {
+              const muted = isMuted?.(row) ?? false
+              return (
+              <tr key={rowKey(row, index)} className={`transition-colors hover:bg-accent-subtle/40 ${muted ? 'text-subtle' : ''}`}>
                 {showRank && (
-                  <td className="py-3.5 pl-6 pr-2">
-                    <Rank n={offset + index + 1} />
+                  <td className="py-2.5 pl-5 pr-2">
+                    {!muted && <Rank n={offset + index + 1} />}
                   </td>
                 )}
                 {columns.map((col, colIndex) => {
                   const text = col.format ? col.format(row[col.key]) : (row[col.key] ?? '—')
                   const first = colIndex === 0 && !col.numeric
+                  // Muted rows keep the grey row colour instead of the heading colour
+                  const strong = muted ? '' : 'text-heading'
                   return (
                     <td
                       key={col.key}
-                      className={`px-4 py-3.5 xl:px-6 ${col.numeric ? 'tabular text-right text-heading' : ''} ${
-                        first ? 'font-semibold text-heading' : ''
+                      className={`px-4 py-2.5 xl:px-5 ${col.numeric ? `tabular text-right ${strong}` : ''} ${
+                        first ? `font-semibold ${strong}` : ''
                       }`}
                     >
-                      {col.bar ? <BarCell value={row[col.key]} max={maxOf(rows, col.key)} text={text} /> : text}
+                      {col.bar ? (
+                        <BarCell value={row[col.key]} max={maxOf(rows, col.key)} text={text} muted={muted} />
+                      ) : (
+                        text
+                      )}
                     </td>
                   )
                 })}
               </tr>
-            ))}
+              )
+            })}
           </tbody>
         </table>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-line px-6 py-3 text-sm text-body">
+      <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-2.5 text-[0.8125rem] text-body">
         <span className="tabular">
           <span className="font-medium text-heading">
             {from}–{to}

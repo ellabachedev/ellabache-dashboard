@@ -41,10 +41,10 @@ export default function ChartCard({
 
   return (
     <section className="theme-fade card-surface flex h-full flex-col overflow-hidden">
-      <header className="flex flex-wrap items-start justify-between gap-3 px-5 pb-4 pt-5 sm:px-6">
+      <header className="flex flex-wrap items-start justify-between gap-3 px-5 pb-3 pt-4">
         <div className="min-w-0">
           <div>
-            <h3 className="font-display text-base font-bold tracking-[-0.01em] text-heading">{title}</h3>
+            <h3 className="font-display text-[0.9375rem] font-bold tracking-[-0.01em] text-heading">{title}</h3>
             {subtitle && <p className="mt-0.5 text-xs text-subtle">{subtitle}</p>}
             {/* With a period: dates + other facts in one liquid-glass capsule. Without: separate chips. */}
             {period ? (
@@ -64,7 +64,7 @@ export default function ChartCard({
         {actions}
       </header>
       <div
-        className={`theme-fade flex-1 ${padded ? 'px-5 pb-6 sm:px-6' : ''} ${refreshing ? 'opacity-50' : ''}`}
+        className={`theme-fade flex-1 ${padded ? 'px-5 pb-5' : ''} ${refreshing ? 'opacity-50' : ''}`}
         aria-busy={refreshing}
       >
         {body}

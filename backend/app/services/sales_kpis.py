@@ -41,10 +41,17 @@ def _get_kpis(filters: SalesFilters, section: SalesSection, align: bool) -> dict
     current = rows_by_period.get("current", {})
     previous = rows_by_period.get("previous", {})
 
+    total = _section(current, previous, "total")
+    own = _section(current, previous, section)
     return {
         "period": period_info(periods),
-        "total": _section(current, previous, "total"),
-        section: _section(current, previous, section),
+        "total": total,
+        section: own,
+        # Section sales ÷ Total sales (shown on the Treatments page, which has no Total section).
+        "share_of_total": metrics.kpi(
+            metrics.safe_divide(own.revenue.value, total.revenue.value),
+            metrics.safe_divide(own.revenue.previous, total.revenue.previous),
+        ),
         "notes": _notes(periods),
         "status": data_status(result),
     }

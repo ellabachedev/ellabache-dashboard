@@ -42,32 +42,32 @@ function YearBars({ kpi, format }) {
 export default function HeroMetric({ label, help, kpi, format, variant = 'total', extras = [], className = '' }) {
   return (
     <div
-      className={`card-in theme-fade hover-lift grid gap-8 rounded-card p-6 shadow-card md:grid-cols-2 md:gap-12 md:p-7 xl:flex xl:flex-col xl:justify-between xl:gap-8 ${VARIANTS[variant]} ${className}`}
+      className={`card-in theme-fade hover-lift grid gap-6 rounded-card p-5 shadow-card md:grid-cols-2 md:gap-10 md:p-6 xl:flex xl:flex-col xl:justify-between xl:gap-6 ${VARIANTS[variant]} ${className}`}
     >
       <div>
-        <p className="text-sm font-semibold opacity-90">
+        <p className="text-[0.8125rem] font-semibold opacity-90">
           <InfoLabel label={label} help={help} />
         </p>
         {/* Proportional digits for big standalone numbers */}
-        <p className="font-display mt-5 text-[2.75rem] font-bold leading-none tracking-[-0.01em] sm:text-[3.5rem]">
+        <p className="font-display mt-3 text-[2.25rem] font-bold leading-none tracking-[-0.01em] sm:text-[2.75rem]">
           <AnimatedNumber value={kpi.value} format={format} />
         </p>
-        <div className="mt-4">
+        <div className="mt-3">
           <ChangeChip change={kpi.change} previousText={format(kpi.previous)} onHero />
         </div>
       </div>
 
-      <div className="flex flex-col justify-end gap-6">
+      <div className="flex flex-col justify-end gap-5">
         <YearBars kpi={kpi} format={format} />
         {extras.length > 0 && (
           <dl className="flex flex-wrap gap-3">
             {extras.map((extra) => (
-              <div key={extra.label} className="min-w-0 flex-1 rounded-xl bg-white/10 px-4 py-3 ring-1 ring-white/15">
+              <div key={extra.label} className="min-w-0 flex-1 rounded-xl bg-white/10 px-3.5 py-2.5 ring-1 ring-white/15">
                 <dt className="text-xs opacity-80">
                   <InfoLabel label={extra.label} help={extra.help} />
                 </dt>
-                <dd className="mt-1 flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-display text-xl font-bold tracking-tight">{extra.value}</span>
+                <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-display text-lg font-bold tracking-tight">{extra.value}</span>
                   {extra.note && <span className="text-xs opacity-80">{extra.note}</span>}
                 </dd>
               </div>

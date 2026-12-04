@@ -1,6 +1,7 @@
 import SalesPage from '../../components/SalesPage.jsx'
 import { METRIC_HELP } from './metricHelp.js'
 import { BREAKDOWNS, FILTER_FIELDS, ITEMS_LABELS, KPI_SECTIONS } from './pageConfig.js'
+import TreatmentInsights from './TreatmentInsights.jsx'
 
 const CONFIG = {
   page: 'treatments',
@@ -13,7 +14,8 @@ const CONFIG = {
   itemsLabels: ITEMS_LABELS,
 }
 
-// Customer Sales – Treatments: the shared sales page with treatment settings.
+// Customer Sales – Treatments: the shared sales page, plus "Retail and new customers" after the
+// KPI cards.
 export default function TreatmentsPage() {
-  return <SalesPage config={CONFIG} />
+  return <SalesPage config={CONFIG} renderAfterKpis={(filters) => <TreatmentInsights filters={filters} />} />
 }

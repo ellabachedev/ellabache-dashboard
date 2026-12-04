@@ -18,6 +18,10 @@ from app.services.products_gift_cards import get_gift_cards
 from app.services.sales_channel_split import get_channel_split
 from app.services.sales_kpis import get_products_kpis
 from app.services.sales_table import get_items_table
+from app.services.salons_monthly import get_salons_monthly
+from app.services.salons_summary import get_salons_summary
+from app.services.treatments_add_on import get_add_on_rate
+from app.services.treatments_new_customers import get_new_customer_treatments
 
 pytestmark = [
     pytest.mark.integration,
@@ -61,6 +65,41 @@ def test_product_sales_by_channel_october():
     assert split.online.revenue.value == pytest.approx(313519.82, rel=0.005)
     assert split.online.orders.value == pytest.approx(1823, rel=0.005)
     assert split.salons.revenue.previous == pytest.approx(894166.03, rel=0.005)
+
+
+def test_treatment_product_add_on_rate_october():
+    result = get_add_on_rate(OCT_2026)
+    assert result.visits.value == pytest.approx(23921, rel=0.005)
+    assert result.visits_with_product.value == pytest.approx(3002, rel=0.005)
+    assert result.visits.previous == pytest.approx(26295, rel=0.005)
+    facials = next(c for c in result.categories if c.label == "Facial Treatment")
+    assert facials.rate == pytest.approx(590 / 1872, rel=0.01)
+
+
+def test_new_customer_first_treatments_october():
+    result = get_new_customer_treatments(OCT_2026)
+    assert result.total_customers == pytest.approx(1444, rel=0.01)
+    assert result.rows[0].item_name == "Spray Tan"
+    assert result.rows[0].customers == pytest.approx(126, rel=0.02)
+
+
+def test_salons_summary_matches_salons_data_yoy_october():
+    # Same as the "* * All Salons" row of retool_reporting.salons_data_yoy (checked 4 Dec 2026)
+    total = get_salons_summary(OCT_2026).total
+    assert total.customers.value == pytest.approx(22925, rel=0.005)
+    assert total.returning_customers.value == pytest.approx(20314, rel=0.005)
+    assert total.new_customers.value == pytest.approx(2611, rel=0.01)
+    assert total.customers.previous == pytest.approx(25441, rel=0.005)
+
+
+def test_salons_monthly_october():
+    # Same as Looker's "All Salons" / "All Active Salons" charts, Oct 2026 (checked 4 Dec 2026)
+    october = get_salons_monthly(OCT_2026).months[-1]
+    assert october.month == date(2026, 10, 1)
+    assert october.all.customers.value == pytest.approx(22925, rel=0.005)
+    assert october.all.customers.previous == pytest.approx(25441, rel=0.005)
+    assert october.active.customers.value == pytest.approx(22323, rel=0.005)
+    assert october.inactive.customers.value == pytest.approx(606, rel=0.02)
 
 
 def test_gift_cards_sold_by_channel_october():

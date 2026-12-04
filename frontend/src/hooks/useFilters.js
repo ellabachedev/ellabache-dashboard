@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { datePresets } from '../utils/dates.js'
+import { namedRange } from '../utils/dates.js'
 import { filtersFromSearch, searchFromFilters } from '../utils/urlFilters.js'
 
 // "No choices yet" for every list filter of a page, e.g. { state: [], salon: [] }.
 const emptyChoices = (names) => Object.fromEntries(names.map((name) => [name, []]))
 
-function defaultFilters(names) {
-  const monthToDate = datePresets()[0]
-  return { start_date: monthToDate.start, end_date: monthToDate.end, ...emptyChoices(names) }
+// The period a page opens on (utils/dates.js namedRange), "Month to date" by default.
+function defaultFilters(names, defaultPreset) {
+  const range = namedRange(defaultPreset)
+  return { start_date: range.start, end_date: range.end, ...emptyChoices(names) }
 }
 
 // A "hook" is a reusable function that keeps state for a component.
@@ -15,12 +16,14 @@ function defaultFilters(names) {
 // listNames: the page's list filters (names match the API query parameters exactly), e.g.
 // ['state', 'salon']. Each page passes its own, so a Products-only filter never reaches Treatments.
 // The choices are mirrored in the page address, so a filtered view can be shared as a link.
-export function useFilters(listNames) {
+// defaultPreset (optional): the period to open on when the address has no dates, e.g. 'ytd'
+// (Salons YoY: 1 January to today, like the old Looker page); otherwise 'mtd'.
+export function useFilters(listNames, { defaultPreset = 'mtd' } = {}) {
   const key = listNames.join(',')
   // useMemo: keep the same list between renders unless the names change.
   const names = useMemo(() => key.split(',').filter(Boolean), [key])
   const [filters, setFilters] = useState(() =>
-    filtersFromSearch(window.location.search, defaultFilters(names), names),
+    filtersFromSearch(window.location.search, defaultFilters(names, defaultPreset), names),
   )
 
   // Keep the address bar in step with the filters (replaceState: no extra Back-button entries).

@@ -36,7 +36,7 @@ export default function SalesPage({ config, renderAfterKpis }) {
 
   // Blocks in page order; each fades up in turn on first load (60 ms apart, theme/motion.css).
   const blocks = [
-    <SalesKpiSections key="kpis" query={kpis} sections={config.kpiSections} help={config.help} scope={scope} />,
+    <SalesKpiSections key="kpis" query={kpis} sections={config.kpiSections} help={config.help} scope={scope} filters={filters} />,
     renderAfterKpis && <div key="extra">{renderAfterKpis(filters, scope)}</div>,
     <RevenueBreakdowns
       key="breakdowns"
@@ -58,7 +58,7 @@ export default function SalesPage({ config, renderAfterKpis }) {
         meta={<PeriodSummary period={period} status={kpis.data?.status} toDate={isToDate(period)} />}
       />
 
-      <div className="space-y-14">
+      <div className="space-y-10">
         <Reveal step={0}>
           <FilterBar
             filters={filters}

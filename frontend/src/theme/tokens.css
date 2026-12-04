@@ -55,7 +55,7 @@
   --eb-sidebar-logo: #001c3a;                  /* wordmark + monogram tile: brand navy */
   --eb-sidebar-edge: #c9ced6; /* clearly visible edge between sidebar and page */
   --eb-sidebar-active-bg: #ffffff;
-  --eb-sidebar-active-ink: #ffffff;
+  --eb-sidebar-active-ink: #001c3a; /* brand navy on the soft current-page tint */
   --eb-sidebar-active-shadow: 0 1px 0 0 rgba(26, 26, 26, 0.07), 1px 0 0 0 rgba(0, 0, 0, 0.1) inset,
     -1px 0 0 0 rgba(0, 0, 0, 0.1) inset, 0 -1px 0 0 rgba(0, 0, 0, 0.16) inset, 0 1px 0 0 rgba(204, 204, 204, 0.5) inset;
   --eb-sidebar-pressed: #f3f4f6;
@@ -166,8 +166,9 @@
   --eb-seg-selected-bg: #ffffff;
   --eb-seg-selected-ink: #001c3a;
   --eb-seg-selected-shadow: 0 1px 3px rgba(15, 27, 45, 0.16), 0 0 0 0.5px rgba(15, 27, 45, 0.06);
-  --eb-nav-current-bg: linear-gradient(180deg, #1b4470 0%, #001c3a 100%);
-  --eb-nav-current-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.22) inset, 0 6px 16px -6px rgba(0, 28, 58, 0.55);
+  /* Current page (owner's choice, 4 Dec 2026: minimal): a soft navy tint, navy text, no shadow */
+  --eb-nav-current-bg: rgba(0, 28, 58, 0.08);
+  --eb-nav-current-shadow: none;
   --eb-field-bg: rgba(255, 255, 255, 0.92); /* inputs stay nearly solid */
   /* Bright specular line on top, softer rim at the bottom, thin light edge, faint inner glow, deep navy shadow */
   /* Liquid edge: light bending on both diagonal edges (top-left and bottom-right), a thin rim,
@@ -232,6 +233,7 @@
   --eb-sidebar-logo: #ffffff;
   --eb-sidebar-edge: #2a3441;
   --eb-sidebar-active-bg: #1f2733;
+  /* White text and icon on the faint current-page tint (--eb-nav-current-bg) */
   --eb-sidebar-active-ink: #ffffff;
   --eb-sidebar-active-shadow: 0 -1px 0 0 #070a0f inset, 0 0 0 1px rgba(255, 255, 255, 0.08) inset,
     0 0.5px 0 1.5px rgba(255, 255, 255, 0.05) inset;
@@ -300,8 +302,9 @@
   --eb-seg-selected-bg: rgba(255, 255, 255, 0.92);
   --eb-seg-selected-ink: #0b1a2e;
   --eb-seg-selected-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-  --eb-nav-current-bg: linear-gradient(180deg, #3d6fa6 0%, #1b4470 100%);
-  --eb-nav-current-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.22) inset, 0 6px 16px -6px rgba(0, 0, 0, 0.7);
+  /* Current page (owner's choice, 4 Dec 2026: minimal): a faint smoky-white tint, white text */
+  --eb-nav-current-bg: rgba(255, 255, 255, 0.1);
+  --eb-nav-current-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   --eb-field-bg: rgba(16, 22, 31, 0.9);
   /* Vision Pro edge: bright rim on the top-left, faint on the bottom-right, soft floating shadow */
   --eb-surface-shadow: inset 1.5px 1.5px 1px 0 rgba(255, 255, 255, 0.22), inset -1px -1px 1px 0 rgba(255, 255, 255, 0.08),

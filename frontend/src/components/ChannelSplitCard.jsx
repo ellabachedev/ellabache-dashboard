@@ -62,7 +62,7 @@ export default function ChannelSplitCard({ query, scope, title, help = {}, empty
         <div>
           {/* The total, then the channels that make it up */}
           <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-            <p className="font-display text-3xl font-extrabold tracking-[-0.025em] text-heading">
+            <p className="font-display text-2xl font-extrabold tracking-[-0.025em] text-heading">
               {formatMoney(data.total.revenue.value)}
             </p>
             <span className="pb-1 text-xs text-subtle">{formatCount(data.total.orders.value)} orders</span>
@@ -70,7 +70,7 @@ export default function ChannelSplitCard({ query, scope, title, help = {}, empty
           <div className="mt-1">
             <ChangeChip change={data.total.revenue.change} previousText={formatMoney(data.total.revenue.previous)} />
           </div>
-          <ul className="mt-6 space-y-5 border-t border-line pt-5">
+          <ul className="mt-4 space-y-4 border-t border-line pt-4">
             {channels.map((channel) => (
               <ChannelRow
                 key={channel.key}

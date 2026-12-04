@@ -12,20 +12,31 @@ export default function MultiSelect({ label, options, selected, onChange }) {
   const [search, setSearch] = useState('')
   const boxRef = useRef(null)
   const menuRef = useRef(null)
+  const searchRef = useRef(null)
   const menu = usePresence(open)
+
+  // Put the cursor in the search box when the menu opens, without scrolling the page.
+  useEffect(() => {
+    if (open) searchRef.current?.focus({ preventScroll: true })
+  }, [open, menu.mounted])
   // Where to draw the menu: just under the pill, in window coordinates.
   const [place, setPlace] = useState(null)
 
-  const openMenu = () => {
+  // Menu position from the pill's current place on screen. Keeps the 288px-wide menu on screen
+  // near the right edge, and no taller than the space below the pill (the list scrolls inside).
+  const placeUnderPill = () => {
     const rect = boxRef.current.getBoundingClientRect()
-    // Keep the 288px-wide menu on screen near the right edge, and no taller than the space below
-    // the pill: on short windows the list scrolls inside the menu (scrolling the page closes it).
     const top = rect.bottom + 8
     setPlace({
       top,
       left: Math.min(rect.left, window.innerWidth - 288 - 16),
       maxHeight: Math.max(160, window.innerHeight - top - 16),
     })
+    return rect
+  }
+
+  const openMenu = () => {
+    placeUnderPill()
     setOpen(true)
   }
 
@@ -36,9 +47,13 @@ export default function MultiSelect({ label, options, selected, onChange }) {
       const inside = boxRef.current?.contains(event.target) || menuRef.current?.contains(event.target)
       if (event.key === 'Escape' || (event.type === 'mousedown' && !inside)) setOpen(false)
     }
-    // The menu is pinned to the window, so close it if the page scrolls or resizes under it.
+    // Page scrolled or window resized: the menu follows its pill (4 Dec 2026; it used to close,
+    // which also shut it when a click itself nudged the page). It closes only once the pill has
+    // left the screen. Scrolling the list inside the menu is ignored.
     const closeNow = (event) => {
-      if (!menuRef.current?.contains(event.target)) setOpen(false)
+      if (menuRef.current?.contains(event.target)) return
+      const rect = placeUnderPill()
+      if (rect.bottom < 0 || rect.top > window.innerHeight) setOpen(false)
     }
     document.addEventListener('mousedown', close)
     document.addEventListener('keydown', close)
@@ -68,7 +83,7 @@ export default function MultiSelect({ label, options, selected, onChange }) {
           onClick={() => (open ? setOpen(false) : openMenu())}
           aria-expanded={open}
           aria-label={`${label}: ${summary ?? 'all'}`}
-          className={`flex h-8 items-center gap-1.5 rounded-full ${active ? 'pr-2 pl-3.5' : 'px-3'} focus:outline-none focus-visible:outline-2 focus-visible:outline-accent`}
+          className={`flex h-7 items-center gap-1.5 rounded-full ${active ? 'pr-2 pl-3.5' : 'px-3'} focus:outline-none focus-visible:outline-2 focus-visible:outline-accent`}
         >
           {!active && <Plus size={13} aria-hidden="true" className="text-subtle" />}
           {/* One text block, so it reads "State: NSW" without a stray space */}
@@ -108,7 +123,7 @@ export default function MultiSelect({ label, options, selected, onChange }) {
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder={`Search ${label.toLowerCase()}…`}
                 aria-label={`Search ${label}`}
-                autoFocus
+                ref={searchRef}
                 className="field mt-2 h-8 w-full px-2.5 text-sm placeholder:text-subtle"
               />
             )}

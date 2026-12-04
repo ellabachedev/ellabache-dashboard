@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
-import EChart from '../../components/EChart.jsx'
-import { tooltipStyle } from '../../theme/chartColors.js'
-import { formatCount, formatMonth } from '../../utils/format.js'
+import EChart from './EChart.jsx'
+import { tooltipStyle } from '../theme/chartColors.js'
+import { formatCount, formatMonth } from '../utils/format.js'
 
 // Short axis label: "Oct 26" (same three-letter month names as the rest of the dashboard).
 const axisMonth = (row) => {
@@ -9,9 +9,10 @@ const axisMonth = (row) => {
   return `${month} ${year.slice(2)}`
 }
 
-// Line chart: one measure per month this year (navy) against the same month last year (grey, dashed).
+// Line chart: one measure per month this year (blue, solid) against the same month last year
+// (purple, dashed).
 // months: the API's month rows for one channel; measure: 'new_customers' | 'returning_customers' | 'customers'.
-export default function TrendChart({ months, measure, label }) {
+export default function MonthlyTrendChart({ months, measure, label }) {
   // useCallback: the chart only redraws when the data changes (or the theme, inside EChart).
   const buildOption = useCallback(
     (c) => ({
@@ -48,9 +49,13 @@ export default function TrendChart({ months, measure, label }) {
           name: 'Same month last year',
           type: 'line',
           data: months.map((row) => row[measure].previous),
-          symbol: 'none',
-          lineStyle: { color: c.muted, width: 2, type: 'dashed' },
-          itemStyle: { color: c.muted },
+          // Palette colour 4 (purple), dashed (owner's choice, 4 Dec 2026: grey was too faint on
+          // glass, then orange was not wanted; green is kept for "good" changes). Dashed + different
+          // colour, so it also reads in greyscale.
+          symbol: 'circle',
+          symbolSize: 4,
+          lineStyle: { color: c.series[3], width: 2, type: [6, 4] },
+          itemStyle: { color: c.series[3] },
         },
         {
           name: label,
@@ -73,14 +78,15 @@ export default function TrendChart({ months, measure, label }) {
     <div>
       {/* Legend in HTML: colour plus line style, so it reads in greyscale too */}
       <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-body" aria-hidden="true">
+        {/* Same colours as the lines: palette colours 1 and 4 (theme/tokens.css) */}
         <span className="inline-flex items-center gap-2">
-          <span className="h-0.5 w-5 rounded-full bg-accent" /> This year
+          <span className="h-0.5 w-5 rounded-full bg-[var(--eb-chart-1)]" /> This year
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="w-5 border-t-2 border-dashed border-chart-muted" /> Same month last year
+          <span className="w-5 border-t-2 border-dashed border-[var(--eb-chart-4)]" /> Same month last year
         </span>
       </div>
-      <EChart buildOption={buildOption} height={260} ariaLabel={`${label} per month, with last year`} />
+      <EChart buildOption={buildOption} height={220} ariaLabel={`${label} per month, with last year`} />
       <ul className="sr-only">
         {months.map((row) => (
           <li key={row.month}>

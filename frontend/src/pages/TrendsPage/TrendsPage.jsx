@@ -19,7 +19,7 @@ import { CHANNELS, DEFAULT_CHANNEL, DEFAULT_PERIOD, monthRange, PERIODS } from '
 import { useTrends } from './useTrends.js'
 
 // lazy: the chart library downloads separately, after the rest of the page shows.
-const TrendChart = lazy(() => import('./TrendChart.jsx'))
+const TrendChart = lazy(() => import('../../components/MonthlyTrendChart.jsx'))
 
 const CARDS = [
   { key: 'customers', label: 'Total customers', icon: Users },
@@ -61,7 +61,7 @@ export default function TrendsPage() {
         }
       />
 
-      <div className="space-y-14">
+      <div className="space-y-10">
         <Reveal step={0}>
           <section aria-label="Filters" className="theme-fade glass glass-panel relative z-30 flex flex-wrap items-center gap-2 p-3">
             <SegmentedControl label="Period" options={PERIODS} value={period} onChange={(v) => choose('period', v)} />

@@ -63,6 +63,14 @@ def test_treatments_section_uses_service_scope_and_own_columns(fake_bq):
     assert round(treatments.revenue.change, 3) == round(1368621.46 / 1486106.86 - 1, 3)
 
 
+def test_treatments_share_of_total_sales(fake_bq):
+    fake_bq.responses["treatments_kpis"] = TREATMENT_ROWS
+    share = get_treatments_kpis(NOV_2026, align_to_complete_data=False).share_of_total
+    # Treatment sales ÷ Total sales, this period and the same dates last year
+    assert share.value == 1368621.46 / 2200000.0
+    assert share.previous == 1486106.86 / 2500000.0
+
+
 def test_treatments_endpoints_use_treatment_scope(fake_bq):
     fake_bq.responses["treatments_kpis"] = TREATMENT_ROWS
     fake_bq.responses["treatments_items_table"] = [

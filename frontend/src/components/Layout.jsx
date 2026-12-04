@@ -155,18 +155,6 @@ function Sidebar({ activePage, dateSearch, collapsed, onToggle }) {
       </nav>
 
       <CollapseButton collapsed={collapsed} onToggle={onToggle} />
-
-      {/* Who is using it */}
-      <div className="flex items-center justify-center gap-2.5 rounded-2xl p-1.5 wide:justify-start wide:bg-[var(--eb-control-bg)] wide:p-2.5 wide:shadow-[var(--eb-control-edge)]">
-        <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sidebar-logo text-[0.625rem] font-bold text-sidebar">
-          MT
-          <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-success ring-2 ring-sidebar" />
-        </span>
-        <span className="hidden min-w-0 wide:block">
-          <span className="block truncate text-[0.8125rem] font-semibold text-heading">Marketing team</span>
-          <span className="block truncate text-xs text-sidebar-muted">Internal · prototype</span>
-        </span>
-      </div>
       </div>
     </aside>
   )

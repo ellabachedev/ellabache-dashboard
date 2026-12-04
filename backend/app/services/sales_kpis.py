@@ -42,7 +42,7 @@ def _get_kpis(filters: SalesFilters, section: SalesSection, align: bool) -> dict
     previous = rows_by_period.get("previous", {})
 
     return {
-        "period": _period_info(periods),
+        "period": period_info(periods),
         "total": _section(current, previous, "total"),
         section: _section(current, previous, section),
         "notes": _notes(periods),
@@ -92,7 +92,7 @@ def _section(current: dict, previous: dict, prefix: str) -> SalesKpis:
     return SalesKpis(**{name: metrics.kpi(now[name], before[name]) for name in now})
 
 
-def _period_info(periods: ComparisonPeriods) -> ComparisonPeriodInfo:
+def period_info(periods: ComparisonPeriods) -> ComparisonPeriodInfo:
     return ComparisonPeriodInfo(
         start_date=periods.current_start,
         end_date=periods.current_end,

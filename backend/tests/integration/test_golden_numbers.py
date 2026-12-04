@@ -15,6 +15,7 @@ import pytest
 
 from app.services.filters import SalesFilters
 from app.services.products_gift_cards import get_gift_cards
+from app.services.sales_channel_split import get_channel_split
 from app.services.sales_kpis import get_products_kpis
 from app.services.sales_table import get_items_table
 
@@ -51,3 +52,19 @@ def test_items_table_october():
 
 def test_shopify_gift_cards_october():
     assert get_gift_cards(OCT_2026).total_revenue == pytest.approx(50900.0, rel=0.005)
+
+
+# Verified with direct BigQuery queries on 4 Dec 2026 (docs/metrics.md).
+def test_product_sales_by_channel_october():
+    split = get_channel_split(OCT_2026, "products")
+    assert split.salons.revenue.value == pytest.approx(779211.67, rel=0.005)
+    assert split.online.revenue.value == pytest.approx(313519.82, rel=0.005)
+    assert split.online.orders.value == pytest.approx(1823, rel=0.005)
+    assert split.salons.revenue.previous == pytest.approx(894166.03, rel=0.005)
+
+
+def test_gift_cards_sold_by_channel_october():
+    split = get_channel_split(OCT_2026, "gift_cards")
+    assert split.salons.revenue.value == pytest.approx(102699.0, rel=0.005)
+    assert split.online.revenue.value == pytest.approx(50900.0, rel=0.005)
+    assert split.salons.revenue.previous == pytest.approx(122113.0, rel=0.005)

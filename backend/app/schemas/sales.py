@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.schemas.common import DataStatus, KpiValue
+from app.schemas.common import ComparisonPeriodInfo, DataStatus, KpiValue
 
 
 class SalesKpis(BaseModel):
@@ -17,6 +17,19 @@ class SalesKpis(BaseModel):
     returning_customers: KpiValue
     new_customer_revenue: KpiValue
     returning_customer_revenue: KpiValue
+
+
+class ChannelTotals(BaseModel):
+    revenue: KpiValue = Field(description="Sales, with the same dates last year")
+    orders: KpiValue = Field(description="Distinct orders")
+
+
+class ChannelSplitResponse(BaseModel):
+    period: ComparisonPeriodInfo
+    total: ChannelTotals = Field(description="Salons + online")
+    salons: ChannelTotals = Field(description="Shortcuts Enterprise + POS")
+    online: ChannelTotals = Field(description="Shopify online store")
+    status: DataStatus
 
 
 class ItemRow(BaseModel):

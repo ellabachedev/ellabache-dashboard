@@ -4,17 +4,17 @@
 
 export const TRENDS_HELP = {
   customers: {
-    term: 'Unique customers',
-    text: 'Different people who bought in the chosen channel that month. Someone who buys 3 times counts once.',
+    term: 'Total customers',
+    text: 'Total customers =different people who bought in this channel that month.',
+    example: 'Buys 3 times → 1 customer.',
   },
   new_customers: {
     term: 'New to this channel',
-    text: 'People buying in the chosen channel for the first time.',
-    example: 'A salon client who places their first online order counts as a new online customer.',
-    note: 'Different from the Products and Treatments pages, where “new” means new to Ella Baché anywhere.',
+    text: 'New to this channel = first purchase in this channel.',
+    note: 'On Products and Treatments, “new” means new to Ella Baché anywhere.',
   },
   returning_customers: {
     term: 'Returning to this channel',
-    text: 'People who had bought in the chosen channel before.',
+    text: 'Returning to this channel = bought in this channel before.',
   },
 }

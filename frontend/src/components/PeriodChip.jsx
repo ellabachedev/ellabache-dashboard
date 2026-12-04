@@ -7,10 +7,13 @@ import { CalendarDays } from 'lucide-react'
 // details (optional): [{ label, icon }] extra facts (e.g. "Top 10", "All product lines"), each after
 // a thin divider inside the same capsule.
 export default function PeriodChip({ current, previous, toDate = false, small = false, details = [] }) {
-  const size = small ? 'h-7 gap-2 px-2.5 text-[0.6875rem]' : 'h-8 gap-2.5 px-3 text-xs'
+  const size = small ? 'h-8 gap-2 pr-3 pl-1.5 text-[0.6875rem]' : 'h-9 gap-2.5 pr-3.5 pl-1.5 text-xs'
   return (
     <span className={`glass glass-capsule inline-flex items-center whitespace-nowrap rounded-full ${size}`}>
-      <CalendarDays size={small ? 13 : 14} strokeWidth={2} aria-hidden="true" className="text-accent" />
+      {/* Icons sit in small glass tiles, same look as the score-card icons */}
+      <span className="ios-icon ios-icon-sm" aria-hidden="true">
+        <CalendarDays size={11} strokeWidth={2.25} />
+      </span>
       <span className="font-semibold text-heading">{current}</span>
       {toDate && (
         <span className="rounded-full bg-accent-subtle px-2 py-0.5 text-[0.6875rem] font-semibold text-accent-ink">
@@ -29,8 +32,12 @@ export default function PeriodChip({ current, previous, toDate = false, small = 
       {details.map(({ label, icon: Icon }) => (
         <span key={label} className="contents">
           <span aria-hidden="true" className="h-3.5 w-px bg-line" />
-          <span className="inline-flex items-center gap-1 text-body">
-            {Icon && <Icon size={small ? 12 : 13} strokeWidth={2} aria-hidden="true" className="text-subtle" />}
+          <span className="inline-flex items-center gap-1.5 text-body">
+            {Icon && (
+              <span className="ios-icon ios-icon-sm" aria-hidden="true">
+                <Icon size={11} strokeWidth={2.25} />
+              </span>
+            )}
             {label}
           </span>
         </span>

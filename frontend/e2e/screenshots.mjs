@@ -8,7 +8,9 @@ import { chromium } from 'playwright'
 const outDir = process.argv[2] ?? '.'
 const widths = (process.argv[3] ?? '1440').split(',').map(Number)
 const themes = (process.argv[4] ?? 'light,dark').split(',')
-const url = process.argv[5] ?? 'http://localhost:5173/'
+const url = process.argv[5] ?? 'http://localhost:5173/products'
+// File name from the page in the address, e.g. "products", "treatments", "trends".
+const pageName = new URL(url).pathname.split('/').filter(Boolean)[0] ?? 'products'
 
 const browser = await chromium.launch()
 for (const width of widths) {
@@ -18,17 +20,15 @@ for (const width of widths) {
     await page.addInitScript((t) => localStorage.setItem('eb-theme', t), theme)
     page.on('console', (msg) => msg.type() === 'error' && console.log(`[${theme}] console error:`, msg.text()))
     await page.goto(url)
-    // Wait until the KPI cards and the product table have real data.
-    await page.getByText(/^Total revenue$/i).first().waitFor({ timeout: 60_000 })
-    await page.getByText(/ items$/).first().waitFor({ timeout: 60_000 })
-    // The hero blocks' "Average order value" appears only once the KPI numbers have arrived
-    // (they can be the slowest request; the "Updated" pill is hidden on phones, so not used).
-    await page.getByText(/^Average order value$/).first().waitFor({ timeout: 60_000 })
-    await page.waitForTimeout(1000)
+    // Wait until the page has real data: KPI numbers (the "Updated" pill appears with them) and,
+    // on sales pages, the ranked table ("1–15 of N items").
+    await page.getByText(/^Updated /).first().waitFor({ timeout: 60_000 })
+    if (pageName !== 'trends') await page.getByText(/ items$/).first().waitFor({ timeout: 60_000 })
+    await page.waitForTimeout(1500)
     // Flag horizontal overflow (a layout bug at small widths).
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     if (overflow > 0) console.log(`[${width}px ${theme}] horizontal overflow: ${overflow}px`)
-    const path = `${outDir}/products-${width}-${theme}.png`
+    const path = `${outDir}/${pageName}-${width}-${theme}.png`
     await page.screenshot({ path, fullPage: true })
     console.log('saved', path)
     await page.close()

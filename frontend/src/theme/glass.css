@@ -87,6 +87,13 @@
   color: var(--eb-heading);
   box-shadow: var(--eb-icon-tile-shadow);
 }
+/* Small tile for icons inside tags and date capsules (section facts, "By category" panels):
+   same glass look as the score-card icons, sized to sit beside 12px text. */
+.ios-icon-sm {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 0.375rem;
+}
 
 /* Safety: no blur support, "reduce transparency" or "more contrast" asked for -> solid surfaces. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {

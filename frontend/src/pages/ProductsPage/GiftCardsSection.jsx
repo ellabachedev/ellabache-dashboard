@@ -1,65 +1,25 @@
-import { ShieldCheck, ShoppingCart } from 'lucide-react'
-import { lazy, Suspense } from 'react'
-import ChartCard from '../../components/ChartCard.jsx'
+import { Gift, Globe } from 'lucide-react'
+import ChannelSplitCard from '../../components/ChannelSplitCard.jsx'
 import SectionTitle from '../../components/SectionTitle.jsx'
-import { LoadingBlock } from '../../components/StateViews.jsx'
-import { formatCount, formatMoney } from '../../utils/format.js'
 import { SOURCE_TAG } from '../../utils/salesPageConfig.js'
-import { useProductGiftCards } from './useProductsQueries.js'
+import { GIFT_CARD_HELP } from './metricHelp.js'
+import { useGiftCardsSold } from './useProductsQueries.js'
 
-// lazy: the chart library is large, so it downloads separately, after the rest of the page shows.
-const GiftCardValueChart = lazy(() => import('./GiftCardValueChart.jsx'))
-
-// Three headline figures beside the chart.
-function Totals({ data }) {
-  const items = [
-    { label: 'Gift card sales', value: formatMoney(data.total_revenue) },
-    { label: 'Orders', value: formatCount(data.total_orders) },
-    { label: 'Cards sold', value: formatCount(data.total_quantity) },
-  ]
-  return (
-    <dl className="grid grid-cols-3 gap-px self-start overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-1">
-      {items.map((item) => (
-        <div key={item.label} className="bg-card px-4 py-3.5">
-          <dt className="text-xs text-body">{item.label}</dt>
-          <dd className="font-display mt-1 text-lg font-bold tracking-tight text-heading sm:text-xl">{item.value}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
-// Shopify gift card sales per value ($50 … $500). Aggregates only: no customer details.
-export default function GiftCardsSection({ filters }) {
-  const query = useProductGiftCards(filters)
-
+// Gift cards sold in salons vs Shopify (owner's choice, 4 Dec 2026). Aggregates only.
+// Gift cards used to pay, and the Shopify card values, are for page 9 (Gift Products Performance).
+// scope: the channels left in by the "Data source" filter.
+export default function GiftCardsSection({ filters, scope }) {
+  const query = useGiftCardsSold(filters)
   return (
     <section>
-      <SectionTitle
-        title="Gift cards sold online"
-        tags={[
-          { label: 'Shopify online store', icon: ShoppingCart },
-          { label: 'Totals only, no customer details', icon: ShieldCheck },
-          SOURCE_TAG,
-        ]}
-      />
-      <ChartCard
-        title="Sales by gift card value"
-        period={{ start: filters.start_date, end: filters.end_date }}
+      <SectionTitle title="Gift cards sold" tags={[{ label: scope.label, icon: Globe }, SOURCE_TAG]} />
+      <ChannelSplitCard
         query={query}
-        isEmpty={(data) => data.rows.length === 0}
-        emptyMessage="No online gift card sales for these filters."
-      >
-        {(data) => (
-          // Totals on the left and the chart on the right on wide screens; stacked on phones.
-          <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8">
-            <Totals data={data} />
-            <Suspense fallback={<LoadingBlock height="h-64" />}>
-              <GiftCardValueChart rows={data.rows} />
-            </Suspense>
-          </div>
-        )}
-      </ChartCard>
+        scope={scope}
+        headline={{ label: 'Gift cards sold', icon: Gift }}
+        help={GIFT_CARD_HELP}
+        emptyMessage="No gift cards sold for these filters."
+      />
     </section>
   )
 }

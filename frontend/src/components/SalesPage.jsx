@@ -1,5 +1,6 @@
 import { useFilters } from '../hooks/useFilters.js'
 import { useFilterOptions, useSalesKpis } from '../hooks/useSalesQueries.js'
+import { channelScope, forScope } from '../utils/channelScope.js'
 import { toIsoDate } from '../utils/dates.js'
 import { SOURCE_TAG } from '../utils/salesPageConfig.js'
 import StaleWarning from './DataUpdated.jsx'
@@ -19,11 +20,15 @@ const isToDate = (period) => Boolean(period) && period.requested_end_date >= toI
 // `config` holds what differs per page (see pages/*/pageConfig.js):
 //   page ('products' | 'treatments'), title, subtitle, filterFields, kpiSections, help,
 //   breakdowns: { title, note, totalLabel, list }, itemsLabels.
-// `renderExtra(filters)` can add page-only sections at the end (e.g. gift cards on Products).
-export default function SalesPage({ config, renderExtra }) {
+// `renderAfterKpis(filters, scope)` adds a page-only panel right under the KPI cards (e.g. the
+// Salons vs Shopify split on Products); `renderExtra(filters, scope)` adds page-only sections at
+// the end (e.g. gift cards on Products).
+// subtitle and section notes / tags may be functions of `scope` (the channels the filter leaves in).
+export default function SalesPage({ config, renderAfterKpis, renderExtra }) {
   const { filters, setFilter, setDateRange, clearChoices } = useFilters(
     config.filterFields.map((field) => field.name),
   )
+  const scope = channelScope(filters.data_source)
   const options = useFilterOptions()
   const kpis = useSalesKpis(config.page, filters)
   const period = kpis.data?.period
@@ -33,7 +38,7 @@ export default function SalesPage({ config, renderExtra }) {
       <PageHeader
         section="Customer sales"
         title={config.title}
-        subtitle={config.subtitle}
+        subtitle={forScope(config.subtitle, scope)}
         meta={<PeriodSummary period={period} status={kpis.data?.status} toDate={isToDate(period)} />}
       />
 
@@ -53,7 +58,8 @@ export default function SalesPage({ config, renderExtra }) {
           <StaleWarning status={kpis.data?.status} className="mt-2.5" />
         </Reveal>
         <Reveal step={1}>
-          <SalesKpiSections query={kpis} sections={config.kpiSections} help={config.help} />
+          <SalesKpiSections query={kpis} sections={config.kpiSections} help={config.help} scope={scope} />
+          {renderAfterKpis && <div className="mt-4">{renderAfterKpis(filters, scope)}</div>}
         </Reveal>
         <Reveal step={2}>
           <RevenueBreakdowns
@@ -61,7 +67,6 @@ export default function SalesPage({ config, renderExtra }) {
             filters={filters}
             breakdowns={config.breakdowns.list}
             title={config.breakdowns.title}
-            note="Top sellers. Grey = everything else."
             tags={[SOURCE_TAG]}
             totalLabel={config.breakdowns.totalLabel}
           />
@@ -74,7 +79,7 @@ export default function SalesPage({ config, renderExtra }) {
             sectionTags={[SOURCE_TAG]}
           />
         </Reveal>
-        {renderExtra && <Reveal step={4}>{renderExtra(filters)}</Reveal>}
+        {renderExtra && <Reveal step={4}>{renderExtra(filters, scope)}</Reveal>}
       </div>
     </>
   )

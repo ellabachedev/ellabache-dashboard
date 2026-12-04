@@ -22,7 +22,7 @@ import { useTrends } from './useTrends.js'
 const TrendChart = lazy(() => import('./TrendChart.jsx'))
 
 const CARDS = [
-  { key: 'customers', label: 'Unique customers', icon: Users },
+  { key: 'customers', label: 'Total customers', icon: Users },
   { key: 'new_customers', label: 'New to this channel', icon: UserPlus },
   { key: 'returning_customers', label: 'Returning to this channel', icon: UserCheck },
 ]

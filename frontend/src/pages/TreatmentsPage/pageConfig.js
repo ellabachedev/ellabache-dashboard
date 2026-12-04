@@ -20,7 +20,7 @@ export const KPI_SECTIONS = [
     tags: [{ label: 'Salons only', icon: Store }],
     variant: 'product',
     hero: { key: 'revenue', label: 'Treatment sales' },
-    aovLabel: 'Average treatment spend per visit',
+    aovLabel: 'Average treatment value per visit',
     cells: kpiCells('Salon visits with treatments'),
   },
 ]

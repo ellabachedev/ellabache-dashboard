@@ -7,14 +7,14 @@ export const METRIC_HELP = {
   treatments: {
     revenue: {
       term: 'Treatment sales',
-      text: 'Money from treatments done in salons (facials, waxing, tinting…). No products.',
-      note: 'Leaves out $0 online booking-form entries, which are not sales.',
+      text: 'Treatment sales = salon treatments (facials, waxing, tinting…).',
+      note: 'No products. $0 booking-form entries left out.',
     },
-    aov: aovHelp('Average treatment spend per visit', 'visit'),
+    aov: aovHelp('Average treatment value per visit', 'visit'),
     transactions: {
       term: 'Salon visits with treatments',
-      text: 'How many paid salon visits included at least one treatment.',
-      example: 'A facial and a brow tint in the same visit, paid once = 1 visit.',
+      text: 'Salon visits with treatments = paid visits with at least 1 treatment.',
+      example: 'Facial + brow tint, paid once = 1 visit.',
     },
     ...customerHelp({ bought: 'a treatment', onlyNote: ' (treatments only)' }),
   },

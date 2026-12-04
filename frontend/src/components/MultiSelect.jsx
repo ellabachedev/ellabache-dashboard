@@ -1,26 +1,48 @@
 import { Check, ChevronDown, Plus, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { usePresence } from '../hooks/usePresence.js'
 
-// Filter pill (Shopify Polaris style) that opens a checkbox list. No selection means "all".
-// Empty: dashed "+ State". Active: solid "State: NSW +1" with an × to clear.
+// Filter pill (iOS style) that opens a checkbox list. No selection means "all".
+// Empty: frosted "+ State". Active: tinted "State: NSW +1" with an × to clear.
+// The list springs open and fades out on close (.pop, theme/motion.css). It is drawn at page level
+// (a "portal" into <body>) so its frosted blur works: a blur can't see through the frosted filter bar.
 export default function MultiSelect({ label, options, selected, onChange }) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const boxRef = useRef(null)
+  const menuRef = useRef(null)
+  const menu = usePresence(open)
+  // Where to draw the menu: just under the pill, in window coordinates.
+  const [place, setPlace] = useState(null)
+
+  const openMenu = () => {
+    const rect = boxRef.current.getBoundingClientRect()
+    // Keep the 288px-wide menu on screen near the right edge.
+    setPlace({ top: rect.bottom + 8, left: Math.min(rect.left, window.innerWidth - 288 - 16) })
+    setOpen(true)
+  }
 
   // Close when clicking outside or pressing Escape.
   useEffect(() => {
     if (!open) return undefined
     const close = (event) => {
-      if (event.key === 'Escape' || (event.type === 'mousedown' && !boxRef.current?.contains(event.target))) {
-        setOpen(false)
-      }
+      const inside = boxRef.current?.contains(event.target) || menuRef.current?.contains(event.target)
+      if (event.key === 'Escape' || (event.type === 'mousedown' && !inside)) setOpen(false)
+    }
+    // The menu is pinned to the window, so close it if the page scrolls or resizes under it.
+    const closeNow = (event) => {
+      if (!menuRef.current?.contains(event.target)) setOpen(false)
     }
     document.addEventListener('mousedown', close)
     document.addEventListener('keydown', close)
+    window.addEventListener('scroll', closeNow, true)
+    window.addEventListener('resize', closeNow)
     return () => {
       document.removeEventListener('mousedown', close)
       document.removeEventListener('keydown', close)
+      window.removeEventListener('scroll', closeNow, true)
+      window.removeEventListener('resize', closeNow)
     }
   }, [open])
 
@@ -33,34 +55,44 @@ export default function MultiSelect({ label, options, selected, onChange }) {
 
   return (
     <div ref={boxRef} className="relative">
-      {/* Polaris filter pill: dashed when empty, solid border when a filter is on */}
+      {/* Active pill: more room on the left (no + icon there); the × sits in its own small circle on the right */}
       <div className={`pill ${active ? 'is-active' : ''}`}>
         <button
           type="button"
-          onClick={() => setOpen(!open)}
+          onClick={() => (open ? setOpen(false) : openMenu())}
           aria-expanded={open}
           aria-label={`${label}: ${summary ?? 'all'}`}
-          className="flex h-6 items-center gap-1 rounded-lg px-2 focus:outline-none focus-visible:outline-2 focus-visible:outline-accent"
+          className={`flex h-8 items-center gap-1.5 rounded-full ${active ? 'pr-2 pl-3.5' : 'px-3'} focus:outline-none focus-visible:outline-2 focus-visible:outline-accent`}
         >
           {!active && <Plus size={13} aria-hidden="true" className="text-subtle" />}
-          <span>{label}</span>
-          {active && <span className="max-w-36 truncate font-semibold">: {summary}</span>}
-          <ChevronDown size={13} aria-hidden="true" className="text-subtle" />
+          {/* One text block, so it reads "State: NSW" without a stray space */}
+          <span className="max-w-52 truncate">
+            {label}
+            {active && <span className="font-semibold">: {summary}</span>}
+          </span>
+          <ChevronDown size={13} aria-hidden="true" className={active ? '' : 'text-subtle'} />
         </button>
         {active && (
           <button
             type="button"
             onClick={() => onChange([])}
             aria-label={`Clear ${label}`}
-            className="mr-1 flex h-5 w-5 items-center justify-center rounded-md text-subtle hover:bg-[var(--eb-btn-tertiary-hover)] hover:text-heading focus:outline-none focus-visible:outline-2 focus-visible:outline-accent"
+            className="mr-1.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,currentColor_10%,transparent)] transition-colors hover:bg-[color-mix(in_srgb,currentColor_20%,transparent)] focus:outline-none focus-visible:outline-2 focus-visible:outline-accent"
           >
             <X size={12} aria-hidden="true" />
           </button>
         )}
       </div>
 
-      {open && (
-        <div className="absolute left-0 z-40 mt-1.5 w-72 overflow-hidden rounded-xl border border-line bg-card shadow-card-hover">
+      {menu.mounted &&
+        place &&
+        createPortal(
+        <div
+          ref={menuRef}
+          data-state={menu.state}
+          style={{ top: place.top, left: place.left }}
+          className="pop ios-popover fixed z-50 w-72 overflow-hidden"
+        >
           <div className="border-b border-line px-3 py-2.5">
             <p className="text-xs font-semibold text-heading">{label}</p>
             {options.length > 8 && (
@@ -85,7 +117,7 @@ export default function MultiSelect({ label, options, selected, onChange }) {
                     role="menuitemcheckbox"
                     aria-checked={checked}
                     onClick={() => toggle(option)}
-                    className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm text-heading hover:bg-raised focus:outline-none focus-visible:bg-raised"
+                    className="ios-row flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm text-heading transition-colors duration-200 focus:outline-none focus-visible:bg-[var(--eb-popover-row-hover)]"
                   >
                     <span
                       aria-hidden="true"
@@ -102,8 +134,9 @@ export default function MultiSelect({ label, options, selected, onChange }) {
             })}
             {visible.length === 0 && <li className="px-2 py-2 text-sm text-body">No matches</li>}
           </ul>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </div>
   )
 }

@@ -3,16 +3,19 @@ import { TagList } from './Tag.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 
 // Top of every page:
-// 1. a sticky, frosted bar (breadcrumb on the left; status + theme switch on the right) that stays
+// 1. a floating, rounded glass bar (breadcrumb on the left; theme switch on the right) that stays
 //    visible while scrolling;
 // 2. the page title, an optional subtitle, and meta tags (e.g. the period).
 // `meta` (optional) replaces the tag row with a custom element, e.g. <PeriodSummary />.
 export default function PageHeader({ section, title, subtitle, tags, meta, children }) {
   return (
     <>
-      <div className="sticky top-0 z-30 -mx-4 mb-8 flex h-16 items-center justify-between gap-4 border-b border-line bg-page/75 px-4 backdrop-blur-xl md:-mx-8 md:px-8 xl:-mx-10 xl:px-10">
-        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
-          <LayoutDashboard size={15} aria-hidden="true" className="text-subtle" />
+      {/* Floating glass bar with a small gap above it (iOS 26 toolbar style); stays in view while scrolling */}
+      <div className="sticky top-3 z-30 mb-8 mt-3 flex h-14 items-center justify-between gap-4 rounded-[1.25rem] glass px-3 md:px-4">
+        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2.5 text-sm">
+          <span className="ios-icon h-7! w-7!" aria-hidden="true">
+            <LayoutDashboard size={14} strokeWidth={2.1} />
+          </span>
           <span className="text-body">{section}</span>
           <ChevronRight size={14} aria-hidden="true" className="text-subtle" />
           <span className="truncate font-semibold text-heading">{title}</span>
@@ -25,7 +28,7 @@ export default function PageHeader({ section, title, subtitle, tags, meta, child
 
       <header className="mb-8">
         <div className="min-w-0">
-          <h1 className="font-display text-[2.25rem] font-extrabold leading-none tracking-[-0.035em] text-heading md:text-[2.75rem]">
+          <h1 className="font-display text-[2.25rem] font-bold leading-none tracking-[-0.022em] text-heading md:text-[2.75rem]">
             {title}
           </h1>
           {subtitle && <p className="mt-2.5 text-[0.9375rem] text-body">{subtitle}</p>}

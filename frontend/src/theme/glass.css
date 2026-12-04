@@ -1,0 +1,136 @@
+/*
+ * Glass theme (owner's choice, 1 Dec 2026): iPhone-style "liquid glass".
+ *
+ * Owner's choice (1 Dec 2026): every layout panel is glass. Safety rules kept from the guide:
+ *   .glass          frosted frame: sidebar, top bar, filter bar, period chip
+ *   .card-surface   frosted panels for KPI cards, charts and tables (index.css)
+ *   .table-surface  tables stay nearly solid inside their panel (rows of small numbers)
+ *   hero blocks     tinted navy glass
+ * Menus, popovers, tooltips and inputs stay solid. Never put a blurred panel inside another one.
+ * Colours live in tokens.css (--eb-page-bg, --eb-surface, --eb-glass-*).
+ * Blur is heavy work for the computer, so it is only used on a few large surfaces.
+ */
+
+/* Body gradient and .card-surface live in index.css (they use --eb-page-bg / --eb-surface). */
+
+/* Frosted glass for the frame. */
+.glass {
+  background: var(--eb-glass-sheen), var(--eb-glass-bg);
+  -webkit-backdrop-filter: var(--eb-glass-blur);
+  backdrop-filter: var(--eb-glass-blur);
+  box-shadow: var(--eb-glass-edge), var(--eb-glass-shadow);
+}
+/* Glass panels that sit in the page flow (filter bar) get the card corners. */
+.glass-panel {
+  border-radius: var(--radius-card);
+}
+
+/* The sidebar floats as a rounded glass pane (like the iPad sidebar): frosted, a light top edge,
+   a soft shadow. */
+.sidebar-surface {
+  background: var(--eb-glass-sheen), var(--eb-glass-bg);
+  -webkit-backdrop-filter: var(--eb-glass-blur);
+  backdrop-filter: var(--eb-glass-blur);
+  box-shadow: var(--eb-glass-edge), var(--eb-glass-shadow);
+}
+
+/* Hero blocks: tinted navy glass over the gradient. */
+.bg-hero-total {
+  background: var(--eb-hero-total-glass);
+  -webkit-backdrop-filter: blur(calc(var(--eb-blur) * 0.8)) saturate(140%);
+  backdrop-filter: blur(calc(var(--eb-blur) * 0.8)) saturate(140%);
+  box-shadow: var(--eb-hero-edge);
+}
+.bg-hero-product {
+  background: var(--eb-hero-product-glass);
+  -webkit-backdrop-filter: blur(calc(var(--eb-blur) * 0.8)) saturate(140%);
+  backdrop-filter: blur(calc(var(--eb-blur) * 0.8)) saturate(140%);
+  box-shadow: var(--eb-hero-edge);
+}
+
+/* iOS popovers and menus (Apple "regular" material): frosted, bright, large corners, deep soft
+   shadow. Thick enough that text stays readable over anything behind it. */
+.ios-popover {
+  background: var(--eb-popover-bg);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  border-radius: 1.125rem;
+  box-shadow: var(--eb-popover-shadow);
+}
+/* iOS menu rows: rounded highlight on hover */
+.ios-row:hover {
+  background: var(--eb-popover-row-hover);
+}
+
+/* Liquid-glass capsule (date chips): frosted glass with a clear outline, like the icon tiles. */
+.glass-capsule {
+  /* Clear, see-through glass (no white fill): a faint tint, blur behind, outline + top highlight */
+  background: var(--eb-capsule-bg);
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+  backdrop-filter: blur(12px) saturate(170%);
+  border: 1px solid var(--eb-capsule-border);
+  box-shadow: var(--eb-capsule-shadow);
+}
+
+/* Apple-style icon tile (iOS Settings look): a small navy squircle with a white symbol. */
+.ios-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+  /* iOS-native look (owner's CSS, 2 Dec 2026): clear tile, dark symbol. The heading colour is
+     near-black in light mode and white in dark mode, so the symbol stays visible in both. */
+  background: transparent;
+  color: var(--eb-heading);
+  box-shadow: var(--eb-icon-tile-shadow);
+}
+
+/* Safety: no blur support, "reduce transparency" or "more contrast" asked for -> solid surfaces. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .sidebar-surface {
+    background: var(--eb-glass-solid);
+  }
+  body .card-surface {
+    background: var(--eb-card);
+  }
+  .ios-popover {
+    background: var(--eb-popover-solid);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  /* 'body .card-surface': stronger than the index.css rule that comes later */
+  body::before,
+  body::after {
+    display: none; /* plain page colour, no gradient or grain */
+  }
+  .glass,
+  .sidebar-surface {
+    background: var(--eb-glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  body .card-surface {
+    background: var(--eb-card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .btn-secondary {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .ios-popover {
+    background: var(--eb-popover-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .bg-hero-total {
+    background: var(--eb-hero-total);
+  }
+  .bg-hero-product {
+    background: var(--eb-hero-product);
+  }
+}

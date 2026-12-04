@@ -70,8 +70,9 @@ export default function DataTable({ columns, rows, rowKey, paging, sort, showRan
 
   return (
     <div>
-      {/* On narrow screens the table scrolls sideways inside its panel instead of wrapping names */}
-      <div className="overflow-x-auto">
+      {/* On narrow screens the table scrolls sideways inside its panel instead of wrapping names.
+          table-surface: rows of small numbers stay nearly solid inside the glass panel. */}
+      <div className="table-surface overflow-x-auto">
         <table className="w-full min-w-[560px] whitespace-nowrap text-sm">
           <thead>
             <tr className="border-y border-line bg-raised/70 text-left text-[0.6875rem] font-semibold uppercase tracking-wider text-subtle">

@@ -1,10 +1,13 @@
-import { CalendarDays, ListOrdered } from 'lucide-react'
+import { ListOrdered } from 'lucide-react'
 import { useMemo } from 'react'
 import { useSalesBreakdown } from '../hooks/useSalesQueries.js'
-import { formatDateRange, formatMoney } from '../utils/format.js'
+import { formatMoney } from '../utils/format.js'
 import BarList from './BarList.jsx'
 import ChartCard from './ChartCard.jsx'
 import SectionTitle from './SectionTitle.jsx'
+
+// Left column heading for each breakdown.
+const NAME_LABELS = { category: 'Category', state: 'State', salon: 'Salon', item: 'Item' }
 
 // "Others" and "(No …)" / "(Unknown …)" buckets are not real categories: shown in grey.
 const isBucket = (label) => label === 'Others' || label.startsWith('(')
@@ -22,13 +25,12 @@ function BreakdownPanel({ page, filters, by, title, totalLabel }) {
       })),
     [query.data],
   )
-  const period = formatDateRange(filters.start_date, filters.end_date)
 
   return (
     <ChartCard
       title={title}
+      period={{ start: filters.start_date, end: filters.end_date }}
       tags={[
-        { label: period, icon: CalendarDays },
         { label: 'Top 10', icon: ListOrdered },
       ]}
       query={query}
@@ -37,7 +39,7 @@ function BreakdownPanel({ page, filters, by, title, totalLabel }) {
       {(data) => (
         // Column layout so the total line sits at the bottom, even when the list is short.
         <div className="flex h-full flex-col">
-          <BarList bars={bars} format={formatMoney} valueLabel="Revenue · share" />
+          <BarList bars={bars} format={formatMoney} nameLabel={NAME_LABELS[by]} valueLabel="Sales" shareLabel="Share" />
           <div className="mt-auto pt-5">
             <div className="flex items-baseline justify-between border-t border-line pt-3 text-sm">
               <span className="text-body">{totalLabel}</span>

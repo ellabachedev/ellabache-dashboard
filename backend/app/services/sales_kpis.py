@@ -104,9 +104,6 @@ def _period_info(periods: ComparisonPeriods) -> ComparisonPeriodInfo:
 
 
 def _notes(periods: ComparisonPeriods) -> list[str]:
-    if not periods.trimmed:
-        return []
-    return [
-        f"Data is complete to {periods.current_end.day} {periods.current_end:%b %Y}, "
-        "so both years stop on the same day."
-    ]
+    # Owner's choice (2 Dec 2026): no note when the period is trimmed to complete data; the period
+    # chip already shows the exact dates compared (period.trimmed_to_complete_data is still sent).
+    return []

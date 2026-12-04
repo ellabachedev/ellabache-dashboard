@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Calm water surface, drawn (not a photo): a soft wave height map lit from the top left.
+       Waves are stretched sideways like real water seen at an angle. Neutral grey; the page
+       colour underneath shows through (index.css blends it in with "overlay"). -->
+  <defs>
+    <filter id="water" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0032 0.0105" numOctaves="4" seed="12" result="waves"/>
+      <!-- Soft light across the wave slopes -->
+      <feDiffuseLighting in="waves" surfaceScale="7" diffuseConstant="1.05" lighting-color="#ffffff" result="diffuse">
+        <feDistantLight azimuth="225" elevation="50"/>
+      </feDiffuseLighting>
+      <!-- Glints where the light catches the wave tops -->
+      <feSpecularLighting in="waves" surfaceScale="7" specularConstant="0.85" specularExponent="26" lighting-color="#ffffff" result="glints">
+        <feDistantLight azimuth="225" elevation="38"/>
+      </feSpecularLighting>
+      <feComposite in="glints" in2="diffuse" operator="arithmetic" k1="0" k2="0.35" k3="0.68" k4="0"/>
+      <feGaussianBlur stdDeviation="0.7"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  <rect width="100%" height="100%" filter="url(#water)"/>
+</svg>

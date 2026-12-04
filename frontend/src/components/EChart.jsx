@@ -34,7 +34,18 @@ export default function EChart({ buildOption, height = 280, ariaLabel }) {
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      chartRef.current?.setOption({ animation: !reduceMotion, ...buildOption(readChartColors()) }, true)
+      chartRef.current?.setOption(
+        {
+          animation: !reduceMotion,
+          // Lines draw left to right and bars grow on a smooth ease-out; updates glide quicker
+          animationDuration: 900,
+          animationEasing: 'cubicOut',
+          animationDurationUpdate: 500,
+          animationEasingUpdate: 'cubicOut',
+          ...buildOption(readChartColors()),
+        },
+        true,
+      )
     })
     return () => cancelAnimationFrame(frame)
   }, [buildOption, theme])

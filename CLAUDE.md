@@ -205,6 +205,21 @@ A page never calls BigQuery or an API. A router never contains SQL. React never 
 
 ## 7. UI rules
 
+> **Current style (owner's choice, 1 Dec 2026): iPhone-style glassmorphism. It replaces the Polaris/Shopify look described below
+> wherever they conflict.** A calm, still navy background in the latest iOS style (Ella Baché navy only: bright cool base with soft navy glows; deep brand navy in dark mode; never animated; `--eb-page-bg` on a fixed, blurred `body::before` + fine matte grain); every layout
+> panel is strong Liquid Glass (`.card-surface`, `.glass`: translucent + blur + diagonal sheen `--eb-glass-sheen`, bright top specular line, soft bottom rim, inner glow), 20px corners; tables stay nearly solid
+> (`.table-surface`); inputs stay solid; menus and popovers use the iOS thick material (`.ios-popover`, 85% + blur) and are drawn at page level (portals) so the blur works; hero blocks are tinted navy glass. Controls are iOS pills
+> (`theme/buttons.css`): frosted secondary buttons, solid navy primary, segmented control = soft track + white selected pill,
+> filter pills tinted when active; the sidebar is a floating rounded glass pane (12px gap, 24px corners, `.sidebar-surface`): uppercase group labels, 40px rounded rows, current page = navy gradient pill with white text/icon, "EB" monogram as a navy squircle, user row as a soft glass card. The top bar is a floating rounded glass bar (`sticky top-3`, 20px corners) with an Apple-style icon tile in the breadcrumb. Motion (`theme/motion.css`): `--eb-ease-ios` for
+> hovers/fades, `--eb-spring` for press-release (scale 0.95 while held), popups use `.pop` + `usePresence` (spring open, fade
+> out). Everything falls back to solid with reduced transparency / more contrast, and motion stops with reduced motion.
+>
+> **Plain-English metric names (owner's choice, 2 Dec 2026)**, used on the sales pages and for new pages: Total sales, Orders,
+> Average spend per order, Unique customers, First-time customers, Repeat customers, Spend by first-time / repeat customers;
+> Products: Product sales, Orders with products; Treatments: Treatment sales, Salon visits with treatments; tables: Sales, Orders,
+> Units sold. Score-card icons sit in Apple-style navy icon tiles (`.ios-icon`, white symbol). No "Data is complete to…" note
+> (the period chip already shows the dates).
+
 **Style: modern, calm SaaS dashboard in Ella Baché navy** (owner's choice, 25 Nov 2026: "not too colourful").
 Brand navy `#001C3A` and the official wordmark come from ellabache.com.au (`components/BrandLogo.jsx`, also
 `public/ellabache-logo.svg`; it uses `currentColor`). Soft grey page, white cards (`card-surface`: hairline edge,
@@ -234,14 +249,15 @@ Chart categorical series, fixed order, validated with the dataviz skill's checke
 light `#245C99, #E4720B, #0F9A6C, #9B45E6, #E0427E, #7D8F12`; dark `#5B93D6, #D0731F, #26A077, #A774F0, #E05A8B, #86992B`.
 One-series charts use series 1 only (an accent gradient on one-series bars is fine); "Others" / unknown buckets use `--eb-chart-muted` (grey).
 Charts read colours from the live CSS variables (`theme/chartColors.js`) and redraw when the theme changes.
-Fonts: **Plus Jakarta Sans Variable** (`.font-display`) for page/section/card titles and big numbers;
-**Inter Variable** (optical sizing, `cv11` + `ss01`) for everything else. Both bundled via `@fontsource-variable`.
+Fonts (owner's choice, 2 Dec 2026, iOS look): **Apple SF Pro** (system font on Mac/iPhone/iPad, nothing downloaded) with **Inter Variable**
+(bundled, optical sizing, no stylistic alternates) as the fallback everywhere else; `.font-display` = SF Pro Display / Inter display cut
+for titles and big numbers. Plus Jakarta Sans was removed.
 Big standalone numbers bold/extrabold with tight tracking and proportional digits; tabular digits only in
 tables. Icons: `lucide-react`.
 
 - Sidebar (minimal, Shopify admin style, owner's choice 25 Nov 2026): light cool-grey panel `#EBEDF0` (`#0D1219` in dark mode) with a hairline edge; navy Ella Baché wordmark (white in dark mode) + small "ANALYTICS" label, or a navy "EB" tile on the icon rail; quiet sentence-case group labels; rows `.nav-item` are flat until hovered, unbuilt pages dimmed ("coming soon" only in the tooltip); **current page `.is-current` = white key with the Polaris card bevel and navy text/icon** (dark mode: raised dark key, white text); 1px inset press. Collapse button and a plain user row (navy avatar, no card) at the bottom. Colours: `--eb-sidebar-*` tokens. Full width (256px) from `xl` with Collapse / Expand (saved as `eb-sidebar`); icon rail (76px) on laptops; phones get a light brand bar. Inside the sidebar use the `wide:` variant (`index.css`) instead of `xl:`.
-- Page top: a **sticky, frosted top bar** (breadcrumb "Section › Page" on the left; theme switch on the right; owner's choice 26 Nov 2026: no Updated pill or other buttons there), then the big title (44px, Plus Jakarta Sans extrabold) + one-sentence subtitle + `PeriodSummary` (owner's choice, 27 Nov 2026: one white chip "[calendar] 1–26 Nov 2026 [To date] | vs 1–26 Nov 2025", then a quiet green-dot "Updated today, 10:21 am"; pass it to `PageHeader` as `meta`) → filter toolbar → sections. No icon tile next to the title.
-- Change chips read "▼ −9.3% from 25,791"; the section description says "changes vs same dates last year", so the chip line never wraps.
+- Page top: a **sticky, frosted top bar** (breadcrumb "Section › Page" on the left; theme switch on the right; no other buttons there (the glass-blur picker was removed 2 Dec 2026; blur is fixed at `--eb-blur: 26px`)), then the big title (44px, Plus Jakarta Sans extrabold) + one-sentence subtitle + `PeriodSummary` (owner's choice, 27 Nov 2026: one white chip "[calendar] 1–26 Nov 2026 [To date] | vs 1–26 Nov 2025", then a quiet green-dot "Updated today, 10:21 am"; pass it to `PageHeader` as `meta`) → filter toolbar → sections. No icon tile next to the title.
+- Change rates (owner's choice, 2 Dec 2026, iOS Stocks style): no background, a small filled ▲ / ▼ and the rate in green / red, then "vs 25,791 last year" (`ChangeChip`); on navy hero blocks use `--eb-hero-up` / `--eb-hero-down`.
 - Filter toolbar (`FilterBar`), minimal, Shopify-native: one `card-surface` with two rows and no label or divider. Row 1: quick periods as a Polaris segmented `.btn-group` (selected = `.is-pressed`, navy / white fill) that becomes a 2 × 2 grid on phones (`.btn-group-grid`) + the date range as a second `.btn-group` of two date buttons "[calendar] 1 Nov | 25 Nov 2026" (year once when shared; the native date input sits invisibly on each and opens the calendar on click / Enter / Space). Row 2: one Polaris **filter pill** per filter (`MultiSelect`, `.pill`): dashed "+ State ⌄" when empty, solid "State: NSW +1 ⌄ ×" when active, checkbox menu with search; "Clear all" as a ghost button. Data notes from the API (`NoteList`, e.g. "Period ends 24 Nov…") sit directly under the filter card, next to the dates they explain.
 - Sections start with `SectionTitle`: bold title + one plain sentence + `tags` (scope, exclusions, source such as `SOURCE_TAG` = BigQuery). Tags are quiet grey text with a small icon (no box); only `tone: 'accent'` (the page period) is a soft pill. Chart panels (`ChartCard`) take `tags` the same way; put the period in a tag, not in a caption. No icon tiles.
 - KPI sections: `HeroMetric` (navy block, 4 of 12 columns: label, headline value, change chip, this-year vs last-year bars, AOV in a see-through tile) beside a `KpiGrid` of separate `KpiCard`s (8 columns, 16px gaps). Each card: small plain icon + label (full width, reserves two lines), value, then the change chip "↘ −4.2% from 24,674" underneath. Never put the chip beside the label (it squeezes the label).

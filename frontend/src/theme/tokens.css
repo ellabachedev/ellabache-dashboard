@@ -1,11 +1,11 @@
 /*
  * Design tokens: the only place CSS colours, fonts, radii and shadows are defined.
  *
- * Style: minimal dashboard with Shopify Polaris-native components (owner's choice, 25 Nov 2026):
- * Polaris neutrals, cards, buttons, filter pills and inputs, with Ella Bache navy (#001c3a, from
- * ellabache.com.au) as the brand colour. Navy hero blocks; quiet meta tags instead of caption lines.
+ * Style: iPhone-style glassmorphism (owner's choice, 1 Dec 2026; replaces the 25 Nov Polaris look):
+ * frosted glass panels over a calm navy-tinted gradient, iOS pill controls, with Ella Bache navy
+ * (#001c3a, from ellabache.com.au) as the brand colour. Navy hero blocks; quiet meta tags instead of caption lines.
  * Colour is used sparingly: navy for brand and data, green/red only for good/bad changes.
- * Display font: Plus Jakarta Sans (headings, big numbers); text font: Inter.
+ * Fonts: Apple SF Pro on Apple devices, Inter elsewhere (headings, numbers and text alike, like iOS).
  *
  * Two modes are plain CSS variables (--eb-*). <html data-theme> picks one. The @theme block
  * maps them to Tailwind names (bg-card, text-heading …), so components never mention a theme.
@@ -55,7 +55,7 @@
   --eb-sidebar-logo: #001c3a;                  /* wordmark + monogram tile: brand navy */
   --eb-sidebar-edge: #c9ced6; /* clearly visible edge between sidebar and page */
   --eb-sidebar-active-bg: #ffffff;
-  --eb-sidebar-active-ink: #001c3a;
+  --eb-sidebar-active-ink: #ffffff;
   --eb-sidebar-active-shadow: 0 1px 0 0 rgba(26, 26, 26, 0.07), 1px 0 0 0 rgba(0, 0, 0, 0.1) inset,
     -1px 0 0 0 rgba(0, 0, 0, 0.1) inset, 0 -1px 0 0 rgba(0, 0, 0, 0.16) inset, 0 1px 0 0 rgba(204, 204, 204, 0.5) inset;
   --eb-sidebar-pressed: #f3f4f6;
@@ -103,6 +103,92 @@
   --eb-input-border-hover: #5d6675;
   --eb-input-shadow: none;
 --eb-lift-shadow: 0 16px 32px -14px rgba(0, 28, 58, 0.45);
+
+  /* Glass (owner's choice, 1 Dec 2026: iPhone-style "liquid glass" frame, solid data).
+     Page: a calm, still navy-tinted gradient. Glass = the frame only (sidebar, top bar, filters,
+     period chip); data panels stay nearly opaque so small numbers keep 4.5:1 contrast. */
+  --eb-page-bg:
+    /* Premium light (owner's choice, 2 Dec 2026): Apple "silver / platinum", no warm tones.
+       Cool pale greys, a bright silver light from the top right, a faint navy glow low left. */
+    radial-gradient(45% 55% at 88% 4%, rgba(250, 251, 253, 0.9) 0%, transparent 70%),
+    radial-gradient(40% 45% at 60% 28%, rgba(222, 226, 233, 0.6) 0%, transparent 72%),
+    /* a little cool colour: soft blue top left, brand navy low left, pale periwinkle low right */
+    radial-gradient(45% 40% at 10% 8%, rgba(150, 186, 226, 0.22) 0%, transparent 70%),
+    radial-gradient(55% 50% at 6% 88%, rgba(70, 108, 160, 0.18) 0%, transparent 70%),
+    radial-gradient(50% 45% at 92% 96%, rgba(160, 168, 220, 0.18) 0%, transparent 70%),
+    linear-gradient(180deg, #e4e7ec 0%, #d5d9e0 55%, #c6cbd3 100%);
+  /* Filter pills as 2D water capsules (buttons.css .pill) */
+  --eb-pill-water: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.22) 100%);
+  --eb-pill-water-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.32) 100%);
+  --eb-pill-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
+  --eb-pill-water-edge: 0 0 0 1px rgba(255, 255, 255, 0.7) inset, 0 -2px 4px 0 rgba(255, 255, 255, 0.45) inset,
+    0 0 0 0.5px rgba(15, 27, 45, 0.1), 0 4px 10px -4px rgba(15, 27, 45, 0.22);
+  --eb-pill-water-glow: 0 0 16px rgba(255, 255, 255, 0.55);
+  /* Selected filter / period = liquid white drop, iOS style (owner's choice, 2 Dec 2026; was navy;
+     a fully clear drop was tried and dropped) */
+  --eb-pill-active-water: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.72) 100%);
+  /* Soft shine on the top half of the drop (layered over --eb-pill-active-water) */
+  --eb-pill-shine: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 100%) top / 100% 50% no-repeat;
+  --eb-pill-active-ink: #0f1b2d;
+  --eb-pill-active-edge: 0 0 0 0.5px rgba(15, 27, 45, 0.12), 0 1px 0 0 #ffffff inset,
+    0 -2px 4px 0 rgba(15, 27, 45, 0.06) inset, 0 4px 12px -4px rgba(15, 27, 45, 0.28);
+  --eb-grain-opacity: 0.05; /* matte frosted grain over the background */
+  --eb-water-opacity: 0; /* water image (public/water-bg.svg) is off; raise to bring it back */
+  /* Change rates on the navy hero blocks: lighter green / red that stay readable on navy */
+  --eb-hero-up: #7ee2a8;
+  --eb-hero-down: #ffa39b;
+  /* Apple-style icon tiles (like iOS Settings): navy squircle, white symbol */
+  --eb-icon-tile: linear-gradient(180deg, #2b5a8a 0%, #001c3a 100%);
+  --eb-icon-tile-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.25) inset, 0 2px 6px -2px rgba(0, 28, 58, 0.45);
+  /* Liquid-glass capsules (date chips): visible hairline border + bright top edge + soft drop shadow */
+  --eb-capsule-border: rgba(15, 27, 45, 0.12);
+  --eb-capsule-bg: rgba(255, 255, 255, 0.1); /* clear glass: just a hint of tint, the blur does the rest */
+  --eb-capsule-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.95) inset, 0 -1px 0 0 rgba(255, 255, 255, 0.35) inset,
+    0 2px 8px -3px rgba(0, 28, 58, 0.22);
+  /* iOS popover / menu material (Apple "thick" material): frosted and bright. Popovers and menus are drawn
+     at page level (portals), so their blur works and text stays readable over anything behind. */
+  --eb-popover-bg: rgba(255, 255, 255, 0.85);
+  --eb-popover-solid: #ffffff;
+  --eb-popover-shadow: 0 0 0 0.5px rgba(15, 27, 45, 0.12), 0 1px 0 0 rgba(255, 255, 255, 0.9) inset,
+    0 24px 48px -16px rgba(15, 27, 45, 0.35), 0 8px 16px -8px rgba(15, 27, 45, 0.12);
+  --eb-popover-row-hover: rgba(15, 27, 45, 0.06);
+  --eb-surface: rgba(255, 255, 255, 0.3); /* light frosted glass over the warm room; dark text stays readable */
+  --eb-surface-blur: blur(var(--eb-blur)) saturate(180%);
+  /* Liquid Glass sheen: light catching the glass diagonally (layered over the glass colour) */
+  --eb-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.08) 100%);
+  --eb-table-bg: rgba(255, 255, 255, 0.55); /* tables a little more solid so small numbers stay sharp */
+  /* iOS-style controls: frosted pills; the selected segment is a solid white pill */
+  --eb-control-bg: rgba(255, 255, 255, 0.55);
+  --eb-control-hover: rgba(255, 255, 255, 0.78);
+  --eb-control-edge: 0 0 0 1px rgba(15, 27, 45, 0.08) inset, 0 1px 0 0 rgba(255, 255, 255, 0.9) inset;
+  --eb-control-shadow: 0 1px 2px rgba(15, 27, 45, 0.06), 0 4px 12px -6px rgba(15, 27, 45, 0.18);
+  --eb-seg-track: rgba(15, 27, 45, 0.06);
+  --eb-seg-selected-bg: #ffffff;
+  --eb-seg-selected-ink: #001c3a;
+  --eb-seg-selected-shadow: 0 1px 3px rgba(15, 27, 45, 0.16), 0 0 0 0.5px rgba(15, 27, 45, 0.06);
+  --eb-nav-current-bg: linear-gradient(180deg, #1b4470 0%, #001c3a 100%);
+  --eb-nav-current-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.22) inset, 0 6px 16px -6px rgba(0, 28, 58, 0.55);
+  --eb-field-bg: rgba(255, 255, 255, 0.92); /* inputs stay nearly solid */
+  /* Bright specular line on top, softer rim at the bottom, thin light edge, faint inner glow, deep navy shadow */
+  /* Liquid edge: light bending on both diagonal edges (top-left and bottom-right), a thin rim,
+     a soft outer glow and a gentle drop shadow, like a drop of water on glass */
+  --eb-surface-shadow: inset 3px 3px 3px 0 rgba(255, 255, 255, 0.45), inset -3px -3px 3px 0 rgba(255, 255, 255, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.4) inset,
+    0 4px 4px rgba(30, 34, 40, 0.08), 0 0 12px rgba(30, 34, 40, 0.06), 0 0 24px rgba(255, 255, 255, 0.12);
+  --eb-surface-shadow-hover: inset 3px 3px 3px 0 rgba(255, 255, 255, 0.55), inset -3px -3px 3px 0 rgba(255, 255, 255, 0.42),
+    0 0 0 1px rgba(255, 255, 255, 0.5) inset,
+    0 8px 16px rgba(30, 34, 40, 0.1), 0 0 16px rgba(30, 34, 40, 0.07), 0 0 32px rgba(255, 255, 255, 0.16);
+  --eb-glass-bg: rgba(255, 255, 255, 0.28);
+  --eb-glass-solid: #f4f6fa; /* fallback when blur is off or more contrast is asked for */
+  --eb-glass-edge: inset 3px 3px 3px 0 rgba(255, 255, 255, 0.45), inset -3px -3px 3px 0 rgba(255, 255, 255, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.4) inset;
+  --eb-glass-shadow: 0 4px 4px rgba(30, 34, 40, 0.08), 0 0 12px rgba(30, 34, 40, 0.06), 0 0 24px rgba(255, 255, 255, 0.12);
+  --eb-glass-blur: blur(calc(var(--eb-blur) + 4px)) saturate(190%);
+  /* Hero blocks become tinted navy glass (still ≥ 85% navy, so white text stays readable) */
+  --eb-hero-total-glass: linear-gradient(135deg, rgba(0, 28, 58, 0.94) 0%, rgba(6, 42, 82, 0.88) 100%);
+  --eb-hero-product-glass: linear-gradient(135deg, rgba(27, 68, 112, 0.93) 0%, rgba(43, 90, 138, 0.86) 100%);
+  --eb-hero-edge: 0 0 0 1px rgba(255, 255, 255, 0.14) inset, 0 1px 0 0 rgba(255, 255, 255, 0.28) inset,
+    0 18px 40px -20px rgba(0, 28, 58, 0.55);
 }
 
 [data-theme='dark'] {
@@ -112,9 +198,10 @@
   --eb-raised: #19212c;
   --eb-line: #232c38;
   --eb-strong-line: #34404f;
-  --eb-heading: #f2f5f9;
-  --eb-body: #c2cad5;
-  --eb-subtle: #8a95a5;
+  /* Dark mode text: pure white (owner's choice, 2 Dec 2026); hints a little softer so numbers lead */
+  --eb-heading: #ffffff;
+  --eb-body: #ffffff;
+  --eb-subtle: #c9d3e0;
 
   --eb-accent: #7fa8da;
   --eb-accent-2: #5b93d6;
@@ -140,7 +227,7 @@
 
   --eb-sidebar: #0d1219;
   --eb-sidebar-raised: rgba(255, 255, 255, 0.05);
-  --eb-sidebar-text: #c2cad5;
+  --eb-sidebar-text: #ffffff;
   --eb-sidebar-muted: #7d8796;
   --eb-sidebar-logo: #ffffff;
   --eb-sidebar-edge: #2a3441;
@@ -162,6 +249,77 @@
   --eb-card-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07) inset, 0 1px 0 0 rgba(255, 255, 255, 0.05) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
   --eb-card-shadow-hover: 0 0 0 1px rgba(255, 255, 255, 0.1) inset, 0 1px 0 0 rgba(255, 255, 255, 0.06) inset, 0 6px 14px -4px rgba(0, 0, 0, 0.6);
   --eb-accent-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.6);
+
+  /* Glass, dark mode: deep navy night with soft blue light; frame glass is smoky, not milky */
+  --eb-page-bg:
+    /* Premium dark (owner's choice, 2 Dec 2026): Apple "space black". Near-black graphite with a
+       cool silver light from the top right and a faint deep-navy glow low left. No warm tones. */
+    radial-gradient(45% 55% at 88% 4%, rgba(150, 160, 178, 0.32) 0%, transparent 70%),
+    radial-gradient(40% 45% at 60% 28%, rgba(90, 100, 118, 0.22) 0%, transparent 72%),
+    /* a little cool colour: midnight blue top left, brand navy low left, deep indigo low right */
+    radial-gradient(45% 40% at 8% 6%, rgba(40, 78, 130, 0.2) 0%, transparent 70%),
+    radial-gradient(55% 50% at 6% 88%, rgba(20, 52, 100, 0.28) 0%, transparent 70%),
+    radial-gradient(50% 45% at 94% 98%, rgba(54, 50, 120, 0.18) 0%, transparent 70%),
+    linear-gradient(180deg, #1a1c20 0%, #111214 55%, #0a0a0c 100%);
+  --eb-pill-water: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 100%);
+  --eb-pill-water-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.07) 100%);
+  --eb-pill-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 100%);
+  --eb-pill-water-edge: 0 0 0 1px rgba(255, 255, 255, 0.14) inset, 0 -2px 4px 0 rgba(255, 255, 255, 0.06) inset,
+    0 4px 10px -4px rgba(0, 0, 0, 0.6);
+  --eb-pill-water-glow: 0 0 16px rgba(120, 170, 230, 0.18);
+  /* Dark mode: a brighter frosted-white drop (like iOS dark segmented controls), white text */
+  --eb-pill-active-water: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.16) 100%);
+  --eb-pill-shine: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 100%) top / 100% 50% no-repeat;
+  --eb-pill-active-ink: #ffffff;
+  --eb-pill-active-edge: 0 0 0 1px rgba(255, 255, 255, 0.22) inset, 0 1px 0 0 rgba(255, 255, 255, 0.3) inset,
+    0 6px 14px -5px rgba(0, 0, 0, 0.6);
+  --eb-grain-opacity: 0.05;
+  --eb-water-opacity: 0;
+  --eb-hero-up: #7ee2a8;
+  --eb-hero-down: #ffa39b;
+  --eb-icon-tile: linear-gradient(180deg, #4a7db5 0%, #1b4470 100%);
+  --eb-icon-tile-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.2) inset, 0 2px 6px -2px rgba(0, 0, 0, 0.6);
+  --eb-capsule-border: rgba(255, 255, 255, 0.16);
+  --eb-capsule-bg: rgba(255, 255, 255, 0.08);
+  --eb-capsule-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.14) inset, 0 2px 8px -3px rgba(0, 0, 0, 0.6);
+  --eb-popover-bg: rgba(30, 37, 50, 0.85);
+  --eb-popover-solid: #19212c;
+  --eb-popover-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 1px 0 0 rgba(255, 255, 255, 0.08) inset,
+    0 24px 48px -16px rgba(0, 0, 0, 0.75), 0 8px 16px -8px rgba(0, 0, 0, 0.4);
+  --eb-popover-row-hover: rgba(255, 255, 255, 0.08);
+  /* Smoky Vision Pro glass: dark grey tint, heavy blur, so white text reads over the bright room */
+  --eb-surface: rgba(255, 255, 255, 0.05); /* neutral smoky glass: lighter than the black page, no tint */
+  --eb-surface-blur: blur(calc(var(--eb-blur) + 14px)) saturate(140%);
+  --eb-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.04) 100%);
+  --eb-table-bg: rgba(255, 255, 255, 0.035);
+  --eb-control-bg: rgba(255, 255, 255, 0.1); /* Vision Pro buttons: lighter frosted pills on smoky glass */
+  --eb-control-hover: rgba(255, 255, 255, 0.16);
+  --eb-control-edge: 0 0 0 1px rgba(255, 255, 255, 0.09) inset, 0 1px 0 0 rgba(255, 255, 255, 0.12) inset;
+  --eb-control-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.6);
+  --eb-seg-track: rgba(0, 0, 0, 0.22);
+  --eb-seg-selected-bg: rgba(255, 255, 255, 0.92);
+  --eb-seg-selected-ink: #0b1a2e;
+  --eb-seg-selected-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --eb-nav-current-bg: linear-gradient(180deg, #3d6fa6 0%, #1b4470 100%);
+  --eb-nav-current-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.22) inset, 0 6px 16px -6px rgba(0, 0, 0, 0.7);
+  --eb-field-bg: rgba(16, 22, 31, 0.9);
+  /* Vision Pro edge: bright rim on the top-left, faint on the bottom-right, soft floating shadow */
+  --eb-surface-shadow: inset 1.5px 1.5px 1px 0 rgba(255, 255, 255, 0.22), inset -1px -1px 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 18px 40px -18px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.18);
+  --eb-surface-shadow-hover: inset 1.5px 1.5px 1px 0 rgba(255, 255, 255, 0.28), inset -1px -1px 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 1px rgba(255, 255, 255, 0.11) inset,
+    0 26px 50px -20px rgba(0, 0, 0, 0.6), 0 3px 10px rgba(0, 0, 0, 0.2);
+  --eb-glass-bg: rgba(255, 255, 255, 0.05);
+  --eb-glass-solid: #121821;
+  --eb-glass-edge: inset 1.5px 1.5px 1px 0 rgba(255, 255, 255, 0.22), inset -1px -1px 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+  --eb-glass-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.18);
+  --eb-glass-blur: blur(calc(var(--eb-blur) + 14px)) saturate(140%);
+  --eb-hero-total-glass: linear-gradient(135deg, rgba(11, 34, 64, 0.9) 0%, rgba(18, 52, 94, 0.82) 100%);
+  --eb-hero-product-glass: linear-gradient(135deg, rgba(23, 55, 92, 0.9) 0%, rgba(34, 74, 118, 0.82) 100%);
+  --eb-hero-edge: 0 0 0 1px rgba(255, 255, 255, 0.1) inset, 0 1px 0 0 rgba(255, 255, 255, 0.16) inset,
+    0 18px 40px -20px rgba(0, 0, 0, 0.8);
 
   --eb-btn-primary-bg: #e8eef6;
   --eb-btn-primary-hover: #ffffff;
@@ -192,6 +350,12 @@
 }
 
 /* Tailwind names → the active palette. "inline" makes classes use the live variable. */
+/* Glass blur strength: one fixed value for every frosted surface (the blur picker was removed,
+   owner's choice 2 Dec 2026). */
+:root {
+  --eb-blur: 26px;
+}
+
 @theme inline {
   --color-page: var(--eb-page);
   --color-card: var(--eb-card);
@@ -232,9 +396,12 @@
 }
 
 @theme {
-  --font-sans: 'Inter Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', 'Helvetica Neue', Arial, sans-serif;
-  --radius-card: 0.75rem; /* 12px, as Polaris cards */
+  /* iOS fonts (owner's choice, 2 Dec 2026): Apple's SF Pro on Mac / iPhone / iPad (built into the system,
+     nothing downloaded); Inter (bundled, the closest open match) everywhere else. Inter's optical sizing
+     gives large text the tighter "Display" shapes, as SF Pro Display does. */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', 'Segoe UI', Roboto, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter Variable', 'Segoe UI', Roboto, sans-serif;
+  --radius-card: 1.25rem; /* 20px: iPhone-like corners (glass theme, 1 Dec 2026) */
 }
 
 /* Gradient fills (Tailwind can't map a gradient to a colour name, so these are plain classes). */

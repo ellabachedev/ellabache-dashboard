@@ -1,19 +1,18 @@
 /*
- * Controls in the Shopify Polaris style, built from Polaris' own values (polaris-react Button,
- * FilterPill and polaris-tokens shadows). Colours come from tokens.css (light + dark).
+ * Controls in iPhone (iOS) style for the glass theme (owner's choice, 1 Dec 2026; replaces the
+ * Shopify Polaris controls). Colours come from tokens.css (light + dark).
  *
- * How Polaris buttons feel: a crisp "bevel" (light top edge, darker bottom edge). Hover tints the
- * face; pressing flips the bevel inward (an inset shadow), so the button looks pushed into the page.
+ * How they feel: rounded pills; frosted glass for everyday buttons; solid navy for the main
+ * action; a segmented control is a soft track with the selected option as a solid white pill;
+ * pressing gently shrinks the button (off when the user prefers reduced motion).
  *
- *   .btn + .btn-primary | .btn-secondary | .btn-ghost (Polaris "tertiary"), .btn-sm, .btn-icon
- *       → use through components/Button.jsx
- *   .btn-group        joined buttons (Polaris segmented ButtonGroup); add .is-pressed to the selected one;
+ *   .btn + .btn-primary | .btn-secondary | .btn-ghost, .btn-sm, .btn-icon → components/Button.jsx
+ *   .btn-group        segmented control; add .is-pressed to the selected option;
  *                     add .btn-group-grid to show 4 options as a 2 x 2 grid on phones
- *                     (selected = brand fill: navy in light mode, white in dark mode)
- *   .pill / .is-active   filter pill (Polaris Filters): dashed when empty, solid when a filter is on
- *   .field            text input (Polaris TextField)
- *   .nav-item / .is-current   sidebar row (current page = white key with navy text)
- *   .sidebar-surface  the sidebar panel itself
+ *   .pill / .is-active   filter pill: frosted when empty, navy-tinted when a filter is on
+ *   .field            text input (kept nearly solid: inputs should not be see-through)
+ *   .nav-item / .is-current   sidebar row (current page = frosted white pill)
+ *   The sidebar panel itself (.sidebar-surface) is in theme/glass.css.
  */
 @layer components {
   .btn {
@@ -21,239 +20,266 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.25rem;
-    min-height: 1.75rem; /* Polaris medium: 28px */
-    padding: 0 0.75rem;
-    border-radius: 0.5rem; /* Polaris border-radius-200 */
-    font-size: 0.75rem;
-    font-weight: 550;
+    gap: 0.3rem;
+    min-height: 2rem; /* 32px */
+    padding: 0 0.95rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
     line-height: 1;
     white-space: nowrap;
     user-select: none;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    /* Hover colours fade on Apple's smooth curve; size changes settle like a spring */
     transition:
-      background 0.1s ease,
-      box-shadow 0.1s ease,
-      color 0.1s ease;
+      background 0.25s var(--eb-ease-ios),
+      box-shadow 0.25s var(--eb-ease-ios),
+      color 0.25s var(--eb-ease-ios),
+      transform 0.45s var(--eb-spring);
   }
+  /* Keyboard focus: a soft translucent navy ring (iOS style) instead of a hard outline */
   .btn:focus-visible {
-    outline: 2px solid var(--eb-accent);
+    outline: 3px solid color-mix(in srgb, var(--eb-accent) 30%, transparent);
     outline-offset: 1px;
   }
   .btn:disabled {
     opacity: 0.5;
-    box-shadow: none;
     pointer-events: none;
   }
+  /* iOS press: a quick squeeze while held, then a springy release (the transition above) */
+  .btn:active {
+    transform: scale(0.95);
+    transition-duration: 0.08s;
+  }
 
-  /* Primary: navy with Polaris' soft top-light gradient */
+  /* Primary: solid brand navy (light blue key with navy text in dark mode) */
   .btn-primary {
-    background: var(--eb-btn-gradient), var(--eb-btn-primary-bg);
+    background: var(--eb-btn-primary-bg);
     color: var(--eb-btn-primary-ink);
-    box-shadow: var(--eb-btn-primary-shadow);
+    box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.18) inset, var(--eb-control-shadow);
   }
   .btn-primary:hover {
-    background: var(--eb-btn-gradient), var(--eb-btn-primary-hover);
-    box-shadow: var(--eb-btn-primary-shadow-hover);
-  }
-  .btn-primary:active {
-    background: var(--eb-btn-gradient), var(--eb-btn-primary-active);
-    box-shadow: var(--eb-btn-primary-pressed);
+    background: var(--eb-btn-primary-hover);
   }
 
-  /* Secondary: white with the bevel */
+  /* Secondary: frosted glass pill */
   .btn-secondary {
-    background: var(--eb-btn-secondary-bg);
-    color: var(--eb-btn-secondary-ink);
-    box-shadow: var(--eb-btn-secondary-shadow);
+    background: var(--eb-control-bg);
+    -webkit-backdrop-filter: blur(calc(var(--eb-blur) * 0.8)) saturate(160%);
+    backdrop-filter: blur(calc(var(--eb-blur) * 0.8)) saturate(160%);
+    color: var(--eb-heading);
+    box-shadow: var(--eb-control-edge), var(--eb-control-shadow);
   }
   .btn-secondary:hover {
-    background: var(--eb-btn-secondary-hover);
-    box-shadow: var(--eb-btn-secondary-shadow-hover);
+    background: var(--eb-control-hover);
   }
-  .btn-secondary:active {
-    background: var(--eb-btn-secondary-active);
-    box-shadow: var(--eb-btn-secondary-pressed);
-  }
-  /* Selected (switched on): filled with the brand colour, like a primary button */
+  /* Switched on (outside a segmented control): solid brand fill */
   .btn-secondary.is-pressed,
   .btn-secondary.is-pressed:hover {
-    background: var(--eb-btn-gradient), var(--eb-btn-primary-bg);
+    background: var(--eb-btn-primary-bg);
     color: var(--eb-btn-primary-ink);
-    box-shadow: var(--eb-btn-primary-pressed);
   }
 
-  /* Ghost = Polaris tertiary: no fill until hovered */
+  /* Ghost: no fill until hovered */
   .btn-ghost {
     background: transparent;
-    color: var(--eb-btn-secondary-ink);
+    color: var(--eb-heading);
   }
   .btn-ghost:hover {
-    background: var(--eb-btn-tertiary-hover);
-  }
-  .btn-ghost:active {
-    background: var(--eb-btn-tertiary-active);
+    background: var(--eb-control-bg);
   }
 
   .btn-sm {
-    min-height: 1.5rem; /* Polaris micro: 24px */
-    padding: 0 0.5rem;
+    min-height: 1.625rem; /* 26px */
+    padding: 0 0.7rem;
+    font-size: 0.75rem;
   }
   .btn-icon {
-    width: 1.75rem;
+    width: 2rem;
     padding: 0;
   }
   .btn-sm.btn-icon {
-    width: 1.5rem;
+    width: 1.625rem;
   }
 
-  /* Segmented group: one bevel around joined buttons, thin dividers between them */
+  /* Segmented control = the same 2D water capsule as the filter pills (owner's choice, 2 Dec 2026):
+     frosted glass track with a glossy top (::before); the selected option is a navy water drop.
+     Used for the quick periods and the date range in the filter bar (and the Trends switches). */
   .btn-group {
+    position: relative;
+    isolation: isolate; /* gloss layer sits behind the options but above the glass */
     display: inline-flex;
+    gap: 2px;
     max-width: 100%;
     overflow-x: auto;
-    border-radius: 0.5rem;
-    box-shadow: var(--eb-btn-secondary-shadow);
-    background: var(--eb-btn-secondary-bg);
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--eb-pill-water);
+    -webkit-backdrop-filter: blur(14px) saturate(170%);
+    backdrop-filter: blur(14px) saturate(170%);
+    box-shadow: var(--eb-pill-water-edge);
     scrollbar-width: none;
+  }
+  .btn-group::before {
+    content: '';
+    position: absolute;
+    inset: 1.5px 14px auto;
+    height: 50%;
+    z-index: -1;
+    border-radius: 999px;
+    background: var(--eb-pill-gloss);
+    pointer-events: none;
   }
   .btn-group > .btn {
     flex-shrink: 0;
-    border-radius: 0;
-    box-shadow: none;
+    min-height: 1.75rem;
     background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    color: var(--eb-body);
+    font-weight: 550;
   }
-  .btn-group > .btn + .btn {
-    border-left: 1px solid var(--eb-line);
+  .btn-group > .btn:hover {
+    background: var(--eb-control-bg);
+    color: var(--eb-heading);
   }
-  .btn-group > .btn:first-child {
-    border-radius: 0.5rem 0 0 0.5rem;
+  /* Selected option (and a date while its calendar is open): navy water drop with a soft top shine */
+  .btn-group > .btn.is-pressed,
+  .btn-group > .btn.is-pressed:hover,
+  .btn-group > .btn:focus-within {
+    background: var(--eb-pill-shine), var(--eb-pill-active-water);
+    color: var(--eb-pill-active-ink);
+    box-shadow: var(--eb-pill-active-edge);
+    font-weight: 650;
   }
-  /* Phones: .btn-group-grid turns the row into a 2 x 2 grid (1px gaps show as divider lines) */
+  .btn-group > .btn.is-pressed {
+    animation: eb-seg-select 0.4s var(--eb-spring);
+  }
+  .btn-group > .btn.is-pressed svg,
+  .btn-group > .btn:focus-within svg {
+    color: inherit;
+  }
+  /* Phones: .btn-group-grid turns the row into a 2 x 2 grid */
   @media (width < 40rem) {
     .btn-group-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 1px;
       width: 100%;
-      overflow: hidden;
-      background: var(--eb-line);
-    }
-    .btn-group-grid > .btn,
-    .btn-group-grid > .btn:first-child,
-    .btn-group-grid > .btn:last-child {
-      border-radius: 0;
-      background: var(--eb-btn-secondary-bg);
-    }
-    .btn-group-grid > .btn + .btn {
-      border-left: 0;
+      border-radius: 1rem;
     }
     .btn-group-grid > .btn {
       min-height: 2rem;
     }
   }
-  .btn-group > .btn:last-child {
-    border-radius: 0 0.5rem 0.5rem 0;
-  }
-  .btn-group > .btn:hover {
-    background: var(--eb-btn-secondary-hover);
-  }
-  .btn-group > .btn:active {
-    background: var(--eb-btn-secondary-active);
-    box-shadow: var(--eb-btn-secondary-pressed);
-  }
-  .btn-group > .btn.is-pressed,
-  .btn-group > .btn.is-pressed:hover {
-    background: var(--eb-btn-gradient), var(--eb-btn-primary-bg);
-    color: var(--eb-btn-primary-ink);
-    box-shadow: var(--eb-btn-primary-pressed);
-    font-weight: 600;
-  }
-  /* No divider line next to the filled segment */
-  .btn-group > .btn.is-pressed + .btn,
-  .btn-group > .btn + .btn.is-pressed {
-    border-left-color: transparent;
-  }
 
-  /* Filter pill (Polaris Filters): dashed when empty, solid border on hover and when active */
+  /* Filter pill = a 2D water capsule (owner's choice, 2 Dec 2026): frosted glass with a soft
+     top-to-bottom gradient, a glossy light reflection across the top half (::before), a bright
+     rim and a soft glow under it. When a filter is on, the water is tinted brand navy. */
   .pill {
+    position: relative;
+    isolation: isolate; /* keeps the gloss layer behind the text but above the glass */
     display: inline-flex;
     align-items: center;
-    min-height: 1.5rem;
-    border: 1px dashed var(--eb-pill-border);
-    border-radius: 0.5rem;
-    background: var(--eb-card);
+    min-height: 2rem;
+    border-radius: 999px;
+    background: var(--eb-pill-water);
+    -webkit-backdrop-filter: blur(14px) saturate(170%);
+    backdrop-filter: blur(14px) saturate(170%);
     color: var(--eb-heading);
     font-size: 0.75rem;
+    font-weight: 550;
+    box-shadow: var(--eb-pill-water-edge);
     transition:
-      background 0.1s ease,
-      border-color 0.1s ease;
+      background 0.25s var(--eb-ease-ios),
+      box-shadow 0.25s var(--eb-ease-ios),
+      transform 0.45s var(--eb-spring);
+  }
+  /* Glossy reflection: light sitting on the top of the drop */
+  .pill::before {
+    content: '';
+    position: absolute;
+    inset: 1.5px 10px auto;
+    height: 52%;
+    z-index: -1;
+    border-radius: 999px;
+    background: var(--eb-pill-gloss);
+    pointer-events: none;
   }
   .pill:hover {
-    border-style: solid;
-    background: transparent;
+    background: var(--eb-pill-water-hover);
+    box-shadow: var(--eb-pill-water-edge), var(--eb-pill-water-glow);
   }
-  .pill:active,
-  .pill:has(> button:active) {
-    background: var(--eb-raised);
+  .pill:active {
+    transform: scale(0.96);
+    transition-duration: 0.08s;
   }
   .pill.is-active {
-    border-style: solid;
-    background: var(--eb-card);
+    background: var(--eb-pill-shine), var(--eb-pill-active-water);
+    color: var(--eb-pill-active-ink);
+    box-shadow: var(--eb-pill-active-edge);
+  }
+  .pill.is-active svg {
+    opacity: 0.85;
   }
 
-  /* Text input (Polaris TextField) */
+  /* Text input: nearly solid so typed text stays readable */
   .field {
-    border: 1px solid var(--eb-input-border);
-    border-radius: 0.5rem;
-    background: var(--eb-card);
+    border: 1px solid var(--eb-line);
+    border-radius: 999px;
+    background: var(--eb-field-bg);
     color: var(--eb-heading);
-    transition: border-color 0.1s ease;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
   }
   .field:hover {
-    border-color: var(--eb-input-border-hover);
+    border-color: var(--eb-strong-line);
   }
+  /* Focus: a light navy border and a soft glow, not a hard dark outline */
   .field:focus,
   .field:focus-within {
-    border-color: var(--eb-accent);
-    outline: 2px solid var(--eb-accent);
-    outline-offset: 1px;
+    border-color: color-mix(in srgb, var(--eb-accent) 40%, transparent);
+    outline: none;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--eb-accent) 14%, transparent);
   }
 
-  /* Sidebar (Shopify admin style): rows are flat until hovered; the current page is a white key
-     with the Polaris card bevel and navy text. Colours: --eb-sidebar-* in tokens.css. */
+  /* Sidebar rows: flat until hovered; the current page is a frosted white pill. */
   .nav-item {
     color: var(--eb-sidebar-text);
+    border-radius: 0.75rem;
     transition:
-      background 0.12s ease,
-      box-shadow 0.12s ease,
-      color 0.12s ease;
+      background 0.25s var(--eb-ease-ios),
+      box-shadow 0.25s var(--eb-ease-ios),
+      color 0.25s var(--eb-ease-ios),
+      transform 0.45s var(--eb-spring);
   }
   .nav-item:hover {
-    background: var(--eb-sidebar-raised);
+    background: var(--eb-control-bg);
     color: var(--eb-heading);
   }
   .nav-item:active {
-    background: var(--eb-sidebar-raised);
-    box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.12) inset;
+    transform: scale(0.97);
+    transition-duration: 0.08s;
   }
   .nav-item.is-current,
   .nav-item.is-current:hover {
-    background: var(--eb-sidebar-active-bg);
+    background: var(--eb-nav-current-bg);
     color: var(--eb-sidebar-active-ink);
-    box-shadow: var(--eb-sidebar-active-shadow);
+    box-shadow: var(--eb-nav-current-shadow);
   }
-  /* Press: the key sinks in gently (1px, same depth as the buttons) */
-  .nav-item.is-current:active {
-    background: var(--eb-sidebar-pressed);
-    box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.14) inset;
-  }
+}
 
-  /* The sidebar panel: flat light grey with a hairline edge against the page */
-  .sidebar-surface {
-    background: var(--eb-sidebar);
-    box-shadow: -1px 0 0 0 var(--eb-sidebar-edge) inset;
+/* The selected segment pops in with a tiny spring when it changes */
+@keyframes eb-seg-select {
+  from {
+    transform: scale(0.92);
+    opacity: 0.6;
+  }
+  to {
+    transform: none;
+    opacity: 1;
   }
 }
 
@@ -263,5 +289,13 @@
   .field,
   .nav-item {
     transition: none;
+  }
+  .btn:active,
+  .pill:active,
+  .nav-item:active {
+    transform: none;
+  }
+  .btn-group > .btn.is-pressed {
+    animation: none;
   }
 }

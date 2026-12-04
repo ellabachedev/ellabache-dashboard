@@ -3,11 +3,10 @@ import EChart from '../../components/EChart.jsx'
 import { tooltipStyle } from '../../theme/chartColors.js'
 import { formatCount, formatMonth } from '../../utils/format.js'
 
-// Short axis label: "Oct 26"; a month still in progress gets a star ("Nov 26*").
+// Short axis label: "Oct 26" (same three-letter month names as the rest of the dashboard).
 const axisMonth = (row) => {
-  const [year, month] = row.month.split('-').map(Number)
-  const label = new Date(year, month - 1, 1).toLocaleDateString('en-AU', { month: 'short', year: '2-digit' })
-  return row.to_date ? `${label}*` : label
+  const [month, year] = formatMonth(row.month).split(' ')
+  return `${month} ${year.slice(2)}`
 }
 
 // Line chart: one measure per month this year (navy) against the same month last year (grey, dashed).

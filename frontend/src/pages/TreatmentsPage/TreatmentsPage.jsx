@@ -9,7 +9,7 @@ const CONFIG = {
   filterFields: FILTER_FIELDS,
   kpiSections: KPI_SECTIONS,
   help: METRIC_HELP,
-  breakdowns: { title: 'Where treatment revenue comes from', totalLabel: 'Total treatment revenue', list: BREAKDOWNS },
+  breakdowns: { title: 'Where treatment sales come from', totalLabel: 'Total treatment sales', list: BREAKDOWNS },
   itemsLabels: ITEMS_LABELS,
 }
 

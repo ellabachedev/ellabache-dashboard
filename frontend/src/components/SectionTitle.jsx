@@ -7,7 +7,7 @@ export default function SectionTitle({ title, note, tags, children }) {
     <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         <div>
-          <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-heading sm:text-[1.375rem]">{title}</h2>
+          <h2 className="font-display text-xl font-semibold tracking-[-0.012em] text-heading sm:text-[1.375rem]">{title}</h2>
           {note && <p className="mt-0.5 text-sm text-body">{note}</p>}
           <TagList tags={tags} className="mt-2.5" />
         </div>

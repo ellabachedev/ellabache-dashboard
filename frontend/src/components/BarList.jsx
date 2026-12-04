@@ -3,13 +3,19 @@ import { formatPercent } from '../utils/format.js'
 // Ranked list: each row is "label …… value  share" with a slim bar underneath, starting at zero.
 // Crisp HTML (not a canvas chart): text stays sharp, selectable and readable by screen readers.
 // bars: [{ label, value, share, muted }]. `muted` rows ("Others", unknown) use a grey bar.
-export default function BarList({ bars, format, valueLabel = 'Value' }) {
+// nameLabel / valueLabel / shareLabel: the column headings, each sitting over its own column.
+export default function BarList({ bars, format, nameLabel = 'Name', valueLabel = 'Value', shareLabel = 'Share' }) {
   const max = Math.max(...bars.map((bar) => bar.value ?? 0), 0)
+  const showShare = bars.some((bar) => bar.share !== null && bar.share !== undefined)
   return (
     <div>
-      <div className="mb-3 flex justify-between text-xs font-medium text-subtle">
-        <span>Name</span>
-        <span>{valueLabel}</span>
+      {/* Column headings, like a table header: small capitals over a fine line */}
+      <div className="mb-3 flex items-baseline justify-between gap-3 border-b border-line pb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-subtle">
+        <span>{nameLabel}</span>
+        <span className="flex shrink-0 items-baseline gap-2">
+          <span>{valueLabel}</span>
+          {showShare && <span className="w-9 text-right">{shareLabel}</span>}
+        </span>
       </div>
       <ul className="space-y-3.5">
         {bars.map((bar) => {

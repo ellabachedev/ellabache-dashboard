@@ -16,12 +16,12 @@ export const KPI_SECTIONS = [
   {
     id: 'treatments',
     title: 'Treatment sales',
-    note: 'Salon treatments only, no products.',
+    note: 'Treatments done in salons (facials, waxing, tinting…), no products.',
     tags: [{ label: 'Salons only', icon: Store }],
     variant: 'product',
-    hero: { key: 'revenue', label: 'Treatment revenue' },
-    aovLabel: 'Average spend per visit',
-    cells: kpiCells('Treatment visits'),
+    hero: { key: 'revenue', label: 'Treatment sales' },
+    aovLabel: 'Average treatment spend per visit',
+    cells: kpiCells('Salon visits with treatments'),
   },
 ]
 
@@ -34,7 +34,7 @@ export const BREAKDOWNS = [
 // Text for the ranked table.
 export const ITEMS_LABELS = {
   section: 'Treatment performance',
-  card: 'Revenue by treatment',
+  card: 'Sales by treatment',
   item: 'Treatment',
   orders: 'Visits',
   quantity: 'Treatments done',

@@ -33,9 +33,11 @@ function KpiSection({ config, data, help = {} }) {
           extras={extras}
         />
         <KpiGrid className="grid-cols-2 md:grid-cols-3 xl:col-span-8">
-          {config.cells.map((cell) => (
+          {config.cells.map((cell, index) => (
             <KpiCard
               key={cell.key}
+              // Cards arrive one by one after the hero block (120 ms apart)
+              delay={150 + index * 120}
               label={cell.label}
               help={help[cell.key]}
               kpi={data[cell.key]}

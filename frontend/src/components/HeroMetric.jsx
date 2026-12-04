@@ -1,3 +1,4 @@
+import AnimatedNumber from './AnimatedNumber.jsx'
 import ChangeChip from './ChangeChip.jsx'
 import InfoLabel from './InfoLabel.jsx'
 
@@ -41,15 +42,15 @@ function YearBars({ kpi, format }) {
 export default function HeroMetric({ label, help, kpi, format, variant = 'total', extras = [], className = '' }) {
   return (
     <div
-      className={`theme-fade hover-lift grid gap-8 rounded-card p-6 shadow-card md:grid-cols-2 md:gap-12 md:p-7 xl:flex xl:flex-col xl:justify-between xl:gap-8 ${VARIANTS[variant]} ${className}`}
+      className={`card-in theme-fade hover-lift grid gap-8 rounded-card p-6 shadow-card md:grid-cols-2 md:gap-12 md:p-7 xl:flex xl:flex-col xl:justify-between xl:gap-8 ${VARIANTS[variant]} ${className}`}
     >
       <div>
         <p className="text-sm font-semibold opacity-90">
           <InfoLabel label={label} help={help} />
         </p>
         {/* Proportional digits for big standalone numbers */}
-        <p className="font-display mt-5 text-[2.75rem] font-extrabold leading-none tracking-[-0.04em] sm:text-[3.5rem]">
-          {format(kpi.value)}
+        <p className="font-display mt-5 text-[2.75rem] font-bold leading-none tracking-[-0.01em] sm:text-[3.5rem]">
+          <AnimatedNumber value={kpi.value} format={format} />
         </p>
         <div className="mt-4">
           <ChangeChip change={kpi.change} previousText={format(kpi.previous)} onHero />

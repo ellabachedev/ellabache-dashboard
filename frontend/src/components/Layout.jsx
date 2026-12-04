@@ -71,7 +71,7 @@ function MenuItem({ item, active, search }) {
         {...linkProps}
         aria-current={active ? 'page' : undefined}
         title={item.path ? item.label : `${item.label} (coming soon)`}
-        className={`nav-item group relative flex h-9 cursor-pointer select-none items-center justify-center gap-2.5 rounded-lg text-[0.8125rem] wide:justify-start wide:px-2.5 ${
+        className={`nav-item group relative flex h-10 cursor-pointer select-none items-center justify-center gap-3 rounded-xl text-[0.8125rem] wide:justify-start wide:px-2.5 ${
           active ? 'is-current font-semibold' : item.path ? 'font-medium' : 'font-medium opacity-60'
         }`}
       >
@@ -81,7 +81,7 @@ function MenuItem({ item, active, search }) {
           strokeWidth={active ? 2.25 : 1.75}
           aria-hidden="true"
           className={`shrink-0 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 ${
-            active ? '' : 'text-sidebar-muted group-hover:text-heading'
+            active ? 'text-white' : 'text-sidebar-muted group-hover:text-heading'
           }`}
         />
         <span className="hidden flex-1 truncate wide:inline">{item.label}</span>
@@ -93,7 +93,7 @@ function MenuItem({ item, active, search }) {
 // Small "EB" monogram for the narrow icon rail, where the full wordmark would be too small to read.
 function Monogram() {
   return (
-    <span className="font-display flex h-9 w-9 items-center justify-center rounded-lg bg-sidebar-logo text-xs font-bold tracking-tight text-sidebar">
+    <span className="ios-icon font-display h-10! w-10! rounded-xl! text-xs font-bold tracking-tight">
       EB
     </span>
   )
@@ -110,7 +110,7 @@ function CollapseButton({ collapsed, onToggle }) {
       aria-label={label}
       aria-expanded={!collapsed}
       title={label}
-      className="nav-item mb-1 hidden h-9 w-full items-center justify-center gap-2.5 rounded-lg text-[0.8125rem] font-medium focus:outline-none focus-visible:outline-2 focus-visible:outline-accent xl:flex wide:justify-start wide:px-2.5"
+      className="nav-item mb-2 hidden h-10 w-full items-center justify-center gap-3 rounded-xl text-[0.8125rem] font-medium focus:outline-none focus-visible:outline-2 focus-visible:outline-accent xl:flex wide:justify-start wide:px-2.5"
     >
       <Icon size={17} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-sidebar-muted" />
       <span className="hidden wide:inline">Collapse</span>
@@ -120,7 +120,9 @@ function CollapseButton({ collapsed, onToggle }) {
 
 function Sidebar({ activePage, dateSearch, collapsed, onToggle }) {
   return (
-    <aside className="sticky top-0 flex h-screen flex-col overflow-y-auto px-3 py-5">
+    // Floating iOS-style glass pane: a small gap around it, rounded corners, stays in view while scrolling.
+    <aside className="sticky top-0 h-screen p-3">
+      <div className="sidebar-surface flex h-full flex-col overflow-y-auto rounded-[1.5rem] px-3 py-5">
       {/* Brand */}
       <div className="flex justify-center px-1 pb-7 wide:block wide:px-2.5">
         <span className="wide:hidden">
@@ -138,7 +140,7 @@ function Sidebar({ activePage, dateSearch, collapsed, onToggle }) {
       <nav aria-label="Pages" className="mb-6 flex-1 space-y-5">
         {MENU.map((group) => (
           <div key={group.section}>
-            <p className="hidden px-2.5 pb-1.5 text-xs font-semibold text-sidebar-muted wide:block">
+            <p className="hidden px-3 pb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-sidebar-muted wide:block">
               {group.section}
             </p>
             {/* Thin divider replaces the group label on the icon rail */}
@@ -155,7 +157,7 @@ function Sidebar({ activePage, dateSearch, collapsed, onToggle }) {
       <CollapseButton collapsed={collapsed} onToggle={onToggle} />
 
       {/* Who is using it */}
-      <div className="flex items-center justify-center gap-2.5 border-t border-sidebar-edge px-1 pt-3 wide:justify-start wide:px-2.5">
+      <div className="flex items-center justify-center gap-2.5 rounded-2xl p-1.5 wide:justify-start wide:bg-[var(--eb-control-bg)] wide:p-2.5 wide:shadow-[var(--eb-control-edge)]">
         <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sidebar-logo text-[0.625rem] font-bold text-sidebar">
           MT
           <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-success ring-2 ring-sidebar" />
@@ -164,6 +166,7 @@ function Sidebar({ activePage, dateSearch, collapsed, onToggle }) {
           <span className="block truncate text-[0.8125rem] font-semibold text-heading">Marketing team</span>
           <span className="block truncate text-xs text-sidebar-muted">Internal · prototype</span>
         </span>
+      </div>
       </div>
     </aside>
   )
@@ -200,8 +203,8 @@ export default function Layout({ children }) {
   return (
     // data-sidebar drives the "wide:" variant used inside the sidebar.
     <div className="flex min-h-screen" data-sidebar={collapsed ? 'collapsed' : 'expanded'}>
-      {/* Outer column paints the sidebar full height; the inner menu stays in view while scrolling. */}
-      <div className="sidebar-surface hidden w-[76px] shrink-0 transition-[width] duration-200 ease-out lg:block wide:w-64">
+      {/* Column that holds the floating glass sidebar (the gap around the pane is part of the width). */}
+      <div className="hidden w-[88px] shrink-0 transition-[width] duration-300 ease-[var(--eb-ease-ios)] lg:block wide:w-[272px]">
         <Sidebar
           activePage={activePage}
           dateSearch={dateSearch}
@@ -212,13 +215,13 @@ export default function Layout({ children }) {
 
       <main className="min-w-0 flex-1">
         {/* Phones and tablets: the sidebar is hidden, so show the brand in a slim top bar. */}
-        <div className="flex items-center gap-3 border-b border-sidebar-edge bg-sidebar px-4 py-3.5 lg:hidden">
+        <div className="glass flex items-center gap-3 px-4 py-3.5 lg:hidden">
           <BrandLogo className="h-5 w-auto text-sidebar-logo" />
           <span aria-hidden="true" className="h-4 w-px bg-sidebar-edge" />
           <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-sidebar-muted">Analytics</p>
         </div>
         {/* Phones: the sidebar is hidden, so built pages get simple tabs under the brand bar. */}
-        <nav aria-label="Pages" className="flex gap-1 border-b border-sidebar-edge bg-sidebar px-3 pb-2 lg:hidden">
+        <nav aria-label="Pages" className="glass flex gap-1 px-3 pb-2 lg:hidden">
           {BUILT_PAGES.map((item) => (
             <Link
               key={item.id}

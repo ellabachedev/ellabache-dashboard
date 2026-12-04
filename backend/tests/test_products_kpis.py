@@ -44,7 +44,7 @@ def test_like_for_like_dates_when_salon_data_lags(fake_bq):
     params = fake_bq.calls_for("products_kpis")[0]["params"]
     assert params["current_end"] == date(2026, 11, 23)
     assert params["previous_end"] == date(2025, 11, 23)
-    assert any("both years stop on the same day" in note for note in response.notes)
+    assert response.notes == []  # dates are shown in the period chip, not as a note
 
 
 def test_shopify_only_uses_shopify_freshness(fake_bq):

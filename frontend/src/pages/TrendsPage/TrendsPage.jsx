@@ -22,9 +22,9 @@ import { useTrends } from './useTrends.js'
 const TrendChart = lazy(() => import('./TrendChart.jsx'))
 
 const CARDS = [
-  { key: 'customers', label: 'Customers', icon: Users },
-  { key: 'new_customers', label: 'New customers', icon: UserPlus },
-  { key: 'returning_customers', label: 'Returning customers', icon: UserCheck },
+  { key: 'customers', label: 'Unique customers', icon: Users },
+  { key: 'new_customers', label: 'New to this channel', icon: UserPlus },
+  { key: 'returning_customers', label: 'Returning to this channel', icon: UserCheck },
 ]
 const NEW_MEANING_TAG = { label: 'New = first purchase in this channel', icon: Info }
 
@@ -63,7 +63,7 @@ export default function TrendsPage() {
 
       <div className="space-y-14">
         <Reveal step={0}>
-          <section aria-label="Filters" className="theme-fade card-surface flex flex-wrap items-center gap-2 p-3">
+          <section aria-label="Filters" className="theme-fade glass glass-panel relative z-30 flex flex-wrap items-center gap-2 p-3">
             <SegmentedControl label="Period" options={PERIODS} value={period} onChange={(v) => choose('period', v)} />
             <SegmentedControl label="Channel" options={CHANNELS} value={channel} onChange={(v) => choose('channel', v)} />
           </section>
@@ -82,9 +82,10 @@ export default function TrendsPage() {
             {query.isError && <ErrorBlock error={query.error} onRetry={query.refetch} />}
             {latestFull && (
               <KpiGrid className="grid-cols-1 sm:grid-cols-3">
-                {CARDS.map((card) => (
+                {CARDS.map((card, index) => (
                   <KpiCard
                     key={card.key}
+                    delay={index * 140}
                     label={card.label}
                     help={TRENDS_HELP[card.key]}
                     kpi={latestFull[card.key]}
@@ -101,19 +102,20 @@ export default function TrendsPage() {
           <section>
             <SectionTitle
               title="Month by month"
-              note="This year against the same month last year. * = month still in progress."
+              note="Full months only, this year against the same month last year. The month in progress is in the table below."
               tags={[channelTag, SOURCE_TAG]}
             />
             <div className="grid gap-4 xl:grid-cols-2">
               {[
-                { measure: 'new_customers', title: 'New customers' },
-                { measure: 'returning_customers', title: 'Returning customers' },
+                { measure: 'new_customers', title: 'New to this channel' },
+                { measure: 'returning_customers', title: 'Returning to this channel' },
               ].map((chart) => (
                 <div key={chart.measure} className="min-w-0">
                   <ChartCard title={`${chart.title} per month`} query={query} isEmpty={(data) => monthsFor(data, channel).length === 0}>
                     {(data) => (
                       <Suspense fallback={<LoadingBlock height="h-64" />}>
-                        <TrendChart months={monthsFor(data, channel)} measure={chart.measure} label={chart.title} />
+                        {/* Full months only: a month still in progress would look like a sudden crash */}
+                        <TrendChart months={monthsFor(data, channel).filter((m) => !m.to_date)} measure={chart.measure} label={chart.title} />
                       </Suspense>
                     )}
                   </ChartCard>

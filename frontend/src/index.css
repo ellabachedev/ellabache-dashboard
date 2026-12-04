@@ -2,6 +2,7 @@
 @import './theme/tokens.css';
 @import './theme/buttons.css';
 @import './theme/motion.css';
+@import './theme/glass.css';
 
 /* "wide:" = wide screen (xl, 1280px+) AND the sidebar is open (Layout sets data-sidebar).
    Used inside the sidebar so collapsing turns it into the icon rail. */
@@ -16,6 +17,7 @@
 body {
   margin: 0;
   min-height: 100vh;
+  /* Solid page colour underneath; the gradient sits on body::before (below) */
   background: var(--eb-page);
   color: var(--eb-body);
   font-family: var(--font-sans);
@@ -24,8 +26,53 @@ body {
   -webkit-font-smoothing: antialiased;
   /* Optical sizing: the browser picks display shapes for big text, text shapes for small text */
   font-optical-sizing: auto;
-  /* Inter: single-storey "a" (cv11) and open digits (ss01) for a cleaner, modern look */
-  font-feature-settings: 'cv11', 'ss01';
+  /* Plain shapes (no stylistic alternates), so Inter looks as close to Apple's SF Pro as possible */
+  font-feature-settings: normal;
+  /* SF Pro / Inter read best slightly tighter at body sizes, as on iOS */
+  letter-spacing: -0.006em;
+  text-rendering: optimizeLegibility;
+}
+
+/* Calm, still gradient behind the glass (tokens.css). A fixed layer instead of
+   background-attachment: fixed, which iPhone Safari ignores. It stays put while the page scrolls. */
+body::before {
+  content: '';
+  position: fixed;
+  /* A little bigger than the window, so the blurred edges never show */
+  inset: -8%;
+  z-index: -1;
+  background: var(--eb-page-bg);
+  /* Still (never animated): blur the gradient so the navy feels like soft light behind glass */
+  filter: blur(40px) saturate(115%);
+  /* See-through, so the plain page colour softens the blue (raise towards 1 for stronger colour) */
+  opacity: 1;
+  pointer-events: none;
+}
+
+/* Matte, frosted-glass grain over the background: very fine noise at low strength (an inline SVG,
+   no download). Sits behind all content and never catches clicks. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--eb-grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.55 0 0 0 0 0.65 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Water background image (public/water-bg.svg): a calm, lit water surface in neutral grey.
+   "overlay" keeps the page colour and only adds the light and shade of the waves.
+   Still, never animated; strength is --eb-water-opacity in tokens.css. */
+html::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--eb-water-opacity, 0);
+  background: url('/water-bg.svg') center / cover no-repeat;
+  mix-blend-mode: overlay;
 }
 
 h1,
@@ -44,18 +91,26 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
-/* Display font (Plus Jakarta Sans) for headings and big numbers; it has its own shapes, so
-   Inter's feature switches are turned off here. */
+/* Display style for headings and big numbers: SF Pro Display on Apple devices, Inter's display cut elsewhere. */
 .font-display {
   font-family: var(--font-display);
   font-feature-settings: normal;
 }
 
-/* The standard panel (Polaris card): white, 12px corners, bevel shadow instead of a border. */
+/* Every layout panel: frosted glass (translucent + blur), 20px iPhone-like corners, a light top
+   edge and a soft lifted shadow. Tables inside stay nearly solid (.table-surface). See theme/glass.css. */
 .card-surface {
-  background: var(--eb-card);
+  /* Liquid Glass: diagonal light sheen over the translucent glass colour */
+  background: var(--eb-glass-sheen), var(--eb-surface);
+  -webkit-backdrop-filter: var(--eb-surface-blur);
+  backdrop-filter: var(--eb-surface-blur);
   border-radius: var(--radius-card);
-  box-shadow: var(--eb-card-shadow);
+  box-shadow: var(--eb-surface-shadow);
+}
+
+/* Tables (dense rows of small numbers) stay nearly solid inside their glass panel. */
+.table-surface {
+  background: var(--eb-table-bg);
 }
 
 /* Cards that respond to hover: a deeper shadow and a 2px rise. */
@@ -65,7 +120,7 @@ h3 {
     transform 0.2s ease;
 }
 .card-hover:hover {
-  box-shadow: var(--eb-card-shadow-hover);
+  box-shadow: var(--eb-surface-shadow-hover);
 }
 @media (prefers-reduced-motion: no-preference) {
   .card-hover:hover {

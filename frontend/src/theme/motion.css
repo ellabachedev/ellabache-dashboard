@@ -69,3 +69,98 @@
       border-color 0.2s ease;
   }
 }
+
+/*
+ * iOS-style motion (glass theme, 1 Dec 2026).
+ *  --eb-ease-ios     Apple's smooth deceleration curve, for hovers and fades
+ *  --eb-spring       a small overshoot, so things settle like a spring (button release, popups)
+ *  .pop              popup that springs open and fades out on close (needs data-state="open|closed",
+ *                    see hooks/usePresence.js). Set --pop-origin to where it grows from.
+ */
+:root {
+  --eb-ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --eb-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+@keyframes eb-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes eb-pop-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96) translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pop {
+    transform-origin: var(--pop-origin, top left);
+  }
+  .pop[data-state='open'] {
+    animation: eb-pop-in 0.32s var(--eb-spring) backwards;
+  }
+  /* "forwards" is fine here: the popup is removed as soon as this ends */
+  .pop[data-state='closed'] {
+    animation: eb-pop-out 0.16s var(--eb-ease-ios) forwards;
+    pointer-events: none;
+  }
+
+  /* Cards and hero blocks lift with the same smooth curve */
+  .card-hover,
+  .hover-lift {
+    transition-timing-function: var(--eb-ease-ios);
+    transition-duration: 0.3s;
+  }
+}
+
+/* Content (charts, lists, tables) arriving: fades up from a soft blur into focus, like iOS. */
+@keyframes eb-data-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* backwards (not both): once finished it stops applying, so menus are never trapped underneath */
+  .data-in {
+    animation: eb-data-in 0.55s var(--eb-ease-ios) backwards;
+  }
+}
+
+/* Score cards arrive one after another (set --delay per card): rise, scale up slightly and come
+   into focus. Slower than other content so each number registers. */
+@keyframes eb-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card-in {
+    animation: eb-card-in 0.8s var(--eb-ease-ios) backwards;
+    animation-delay: var(--delay, 0ms);
+  }
+}

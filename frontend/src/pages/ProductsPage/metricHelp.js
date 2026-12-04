@@ -6,14 +6,15 @@ export const METRIC_HELP = {
   total: TOTAL_HELP,
   products: {
     revenue: {
-      term: 'Product revenue',
-      text: 'Money from retail products sold in salons and online. No treatments.',
+      term: 'Product sales',
+      text: 'Money from retail products (creams, cleansers, gift sets…) sold in salons and online. No treatments.',
       note: 'Includes gift cards sold in salons, because the salon system records them as products.',
     },
-    aov: aovHelp('transaction that included a product'),
+    aov: aovHelp('Average product spend per order', 'order with products'),
     transactions: {
-      term: 'Product transactions',
-      text: 'Sales that included at least one product. A receipt with 2 products and a treatment counts once.',
+      term: 'Orders with products',
+      text: 'How many orders included at least one product.',
+      example: 'A receipt with 2 creams and a facial = 1 order with products.',
     },
     ...customerHelp({ bought: 'a product', onlyNote: ' (products only)' }),
   },

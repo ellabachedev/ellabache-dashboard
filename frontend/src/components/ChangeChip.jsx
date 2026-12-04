@@ -1,35 +1,40 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react'
-import { TONES } from '../theme/tones.js'
+import { Minus, Triangle } from 'lucide-react'
 import { formatChange } from '../utils/format.js'
 
-// "vs last year" chip: arrow AND colour, so it still reads in greyscale.
-// onHero = drawn on a gradient hero block (translucent white).
-// compact = chip only (the card shows last year's value on its own line).
+// Change vs the same dates last year, iOS Stocks style: a small filled triangle and the rate in
+// green (up) or red (down), no background. Arrow AND colour, so it still reads in greyscale.
+// onHero = drawn on a navy hero block (lighter green / red so it stays readable on navy).
+// compact = rate only (no "vs … last year" text).
 export default function ChangeChip({ change, previousText, onHero = false, compact = false }) {
-  const note = onHero ? 'opacity-80' : 'text-body'
+  const note = onHero ? 'opacity-80' : 'text-subtle'
   if (change === null || change === undefined) {
     return <span className={`text-xs ${note}`}>No data last year</span>
   }
   const flat = change === 0
   const up = change > 0
-  const Arrow = flat ? ArrowRight : up ? ArrowUpRight : ArrowDownRight
-  let tone = flat ? TONES.neutral.chip : up ? TONES.success.chip : TONES.danger.chip
-  if (onHero) tone = TONES.onHero.chip
-  const chip = (
+  let colour = flat ? 'text-body' : up ? 'text-success-ink' : 'text-danger-ink'
+  if (onHero) colour = flat ? 'text-white' : up ? 'text-[var(--eb-hero-up)]' : 'text-[var(--eb-hero-down)]'
+
+  const rate = (
     <span
-      className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold ${tone}`}
+      className={`inline-flex items-center gap-1 text-[0.8125rem] font-semibold tabular-nums ${colour}`}
       title={compact ? 'Change vs same dates last year' : undefined}
     >
-      <Arrow size={13} strokeWidth={2.5} aria-hidden="true" />
+      {flat ? (
+        <Minus size={11} strokeWidth={3} aria-hidden="true" />
+      ) : (
+        // Filled triangle: points up for growth, turned over for a fall
+        <Triangle size={9} fill="currentColor" strokeWidth={0} aria-hidden="true" className={up ? '' : 'rotate-180'} />
+      )}
       {formatChange(change)}
     </span>
   )
-  if (compact) return chip
+  if (compact) return rate
   return (
-    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs" title={`Last year: ${previousText}`}>
-      {chip}
-      {/* Short note so the chip line never wraps; the section says "vs same dates last year" */}
-      <span className={`whitespace-nowrap ${note}`}>from {previousText}</span>
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs" title={`Same dates last year: ${previousText}`}>
+      {rate}
+      {/* Says exactly what the second number is: the same dates last year */}
+      <span className={`whitespace-nowrap ${note}`}>vs {previousText} last year</span>
     </span>
   )
 }

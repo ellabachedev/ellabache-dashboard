@@ -1,8 +1,7 @@
-import { CalendarDays } from 'lucide-react'
 import { useState } from 'react'
 import { useDebouncedValue } from '../hooks/useDebouncedValue.js'
 import { useSalesItems } from '../hooks/useSalesQueries.js'
-import { formatCount, formatDateRange } from '../utils/format.js'
+import { formatCount } from '../utils/format.js'
 import ChartCard from './ChartCard.jsx'
 import DataTable from './DataTable.jsx'
 import SearchInput from './SearchInput.jsx'
@@ -43,10 +42,9 @@ export default function ItemsTableSection({ page, filters, labels, sectionTags }
     sortDir: sort.dir,
     search,
   })
-  const period = formatDateRange(filters.start_date, filters.end_date)
   const columns = [
     { key: 'item_name', label: labels.item, sortable: true },
-    { key: 'revenue', label: 'Total revenue', numeric: true, format: money, bar: true, sortable: true },
+    { key: 'revenue', label: 'Sales', numeric: true, format: money, bar: true, sortable: true },
     { key: 'orders', label: labels.orders, numeric: true, format: formatCount, sortable: true },
     { key: 'quantity', label: labels.quantity, numeric: true, format: formatCount, sortable: true },
   ]
@@ -56,7 +54,8 @@ export default function ItemsTableSection({ page, filters, labels, sectionTags }
       <SectionTitle title={labels.section} tags={sectionTags} />
       <ChartCard
         title={labels.card}
-        tags={[{ label: period, icon: CalendarDays }, labels.scopeTag].filter(Boolean)}
+        period={{ start: filters.start_date, end: filters.end_date }}
+        tags={[labels.scopeTag].filter(Boolean)}
         query={query}
         isEmpty={(data) => data.total_rows === 0}
         emptyMessage={search ? `No items match “${search}”.` : labels.empty}

@@ -1,7 +1,6 @@
-import { CalendarDays } from 'lucide-react'
+import { ArrowRight, CalendarDays, CalendarRange, SlidersHorizontal, X } from 'lucide-react'
 import { datePresets } from '../utils/dates.js'
 import { formatDate } from '../utils/format.js'
-import Button from './Button.jsx'
 import MultiSelect from './MultiSelect.jsx'
 
 // Quick periods as joined buttons (Polaris segmented ButtonGroup). The selected one looks pressed.
@@ -39,7 +38,8 @@ function openPicker(input) {
 // top, so a click (or Enter / Space) opens the browser's calendar.
 function DateField({ label, value, text, min, max, onChange, icon = false }) {
   return (
-    <label className="btn btn-secondary focus-within:outline-2 focus-within:outline-accent">
+    // While its calendar is open / focused, the date turns into the navy water drop (buttons.css)
+    <label className="btn btn-secondary">
       {icon && <CalendarDays size={14} aria-hidden="true" className="text-subtle" />}
       {text}
       <input
@@ -78,6 +78,10 @@ function DateRange({ filters, onDateChange }) {
         max={filters.end_date}
         onChange={(start) => onDateChange(start, filters.end_date)}
       />
+      {/* "from → to" */}
+      <span aria-hidden="true" className="flex items-center text-subtle">
+        <ArrowRight size={13} />
+      </span>
       <DateField
         label="To date"
         value={filters.end_date}
@@ -89,33 +93,68 @@ function DateRange({ filters, onDateChange }) {
   )
 }
 
-// One quiet toolbar above everything it controls: period + exact dates, then a pill per filter.
+// Small label at the start of each row ("Period", "Filters"), with an icon.
+// On wide screens labels sit in a fixed left column so the controls line up; on phones they sit above.
+function RowLabel({ icon: Icon, children, className = '' }) {
+  return (
+    <span className={`flex shrink-0 items-center gap-1.5 text-[0.6875rem] font-semibold tracking-[0.06em] text-subtle uppercase sm:w-24 ${className}`}>
+      <Icon size={13} aria-hidden="true" />
+      {children}
+    </span>
+  )
+}
+
+// One structured panel above everything it controls:
+//   row 1  PERIOD   [quick periods]            [from | to dates]
+//   row 2  FILTERS  [capsule per filter …]     [n active · Clear all]
 // fields: [{ name: 'state', label: 'State' }, ...]; options: { state: ['NSW', ...] }.
 export default function FilterBar({ filters, fields, options, onFilterChange, onDateChange, onClear }) {
   const activeCount = fields.filter((field) => filters[field.name].length > 0).length
 
   return (
-    <section aria-label="Filters" className="theme-fade card-surface space-y-3 p-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <PeriodSwitch filters={filters} onDateChange={onDateChange} />
-        <DateRange filters={filters} onDateChange={onDateChange} />
+    // relative z-30: glass (backdrop blur) creates its own layer, so lift the filter bar above the
+    // sections below it; otherwise its open menus would slide underneath the score cards.
+    <section aria-label="Filters" className="theme-fade glass glass-panel relative z-30 px-4 py-1">
+      <div className="flex flex-col gap-2.5 py-3 sm:flex-row sm:items-center sm:gap-3">
+        <RowLabel icon={CalendarRange}>Period</RowLabel>
+        <div className="flex flex-1 flex-wrap items-center justify-between gap-2">
+          <PeriodSwitch filters={filters} onDateChange={onDateChange} />
+          <DateRange filters={filters} onDateChange={onDateChange} />
+        </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        {fields.map((field) => (
-          <MultiSelect
-            key={field.name}
-            label={field.label}
-            options={options?.[field.name] ?? []}
-            selected={filters[field.name]}
-            onChange={(value) => onFilterChange(field.name, value)}
-          />
-        ))}
-        {activeCount > 0 && (
-          <Button variant="ghost" size="sm" onClick={onClear}>
-            Clear all
-          </Button>
-        )}
+      {/* Hairline between the two rows */}
+      <div aria-hidden="true" className="h-px bg-[color-mix(in_srgb,var(--eb-heading)_9%,transparent)]" />
+
+      <div className="flex flex-col gap-2.5 py-3 sm:flex-row sm:items-start sm:gap-3">
+        {/* Label column: "Filters", and under it "Clear all" when any filter is on (always has room there) */}
+        <div className="flex shrink-0 items-center justify-between gap-2 sm:w-24 sm:flex-col sm:items-start sm:gap-0.5">
+          {/* sm:h-8: same height as a capsule, so the label lines up with the first row of filters */}
+          <RowLabel icon={SlidersHorizontal} className="sm:h-8">
+            Filters
+          </RowLabel>
+          {activeCount > 0 && (
+            <button
+              type="button"
+              onClick={onClear}
+              className="flex items-center gap-1 rounded-full text-xs font-semibold text-accent transition-opacity hover:opacity-75 focus:outline-none focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              <X size={12} aria-hidden="true" />
+              Clear all
+            </button>
+          )}
+        </div>
+        <div className="flex flex-1 flex-wrap items-center gap-2">
+          {fields.map((field) => (
+            <MultiSelect
+              key={field.name}
+              label={field.label}
+              options={options?.[field.name] ?? []}
+              selected={filters[field.name]}
+              onChange={(value) => onFilterChange(field.name, value)}
+            />
+          ))}
+        </div>
       </div>
     </section>
   )

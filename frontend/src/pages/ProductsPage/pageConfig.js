@@ -12,18 +12,18 @@ export const FILTER_FIELDS = [
   { name: 'data_source', label: 'Data source' },
 ]
 
-// One entry per KPI section (id = key in the API response). Labels follow the old report.
+// One entry per KPI section (id = key in the API response). Labels are plain English (2 Dec 2026).
 export const KPI_SECTIONS = [
   TOTAL_SECTION,
   {
     id: 'products',
     title: 'Product sales',
-    note: 'Products only, no treatments.',
+    note: 'Retail products only (creams, cleansers, gift sets…), no treatments.',
     tags: [{ label: 'Incl. salon gift cards', icon: Store }],
     variant: 'product',
-    hero: { key: 'revenue', label: 'Product revenue' },
-    aovLabel: 'Average order value',
-    cells: kpiCells('Product transactions'),
+    hero: { key: 'revenue', label: 'Product sales' },
+    aovLabel: 'Average product spend per order',
+    cells: kpiCells('Orders with products'),
   },
 ]
 
@@ -36,11 +36,11 @@ export const BREAKDOWNS = [
 // Text for the ranked table.
 export const ITEMS_LABELS = {
   section: 'Product performance',
-  card: 'Revenue by item',
-  item: 'Item name',
-  orders: 'Total orders',
-  quantity: 'Total quantity',
-  search: 'Search items…',
+  card: 'Sales by product',
+  item: 'Product',
+  orders: 'Orders',
+  quantity: 'Units sold',
+  search: 'Search products…',
   empty: 'No items for these filters.',
   scopeTag: { label: 'All product lines', icon: Layers },
 }

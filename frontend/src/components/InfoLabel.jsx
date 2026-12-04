@@ -1,6 +1,7 @@
 import { Headset } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { usePresence } from '../hooks/usePresence.js'
 
 const WIDTH = 320 // popover width in px (room for the guide avatar + text)
 const GUTTER = 16 // keep this far from the screen edge
@@ -27,16 +28,22 @@ export function HelpText({ help }) {
 // A metric label with a faint dotted underline. Hover (mouse), tap (touch) or focus (keyboard)
 // shows a short plain explanation. Without `help` it renders the plain label.
 export default function InfoLabel({ label, help, className = '' }) {
+  const [isOpen, setIsOpen] = useState(false)
+  // The last position is kept while the popover fades out after closing.
   const [position, setPosition] = useState(null)
+  const popover = usePresence(isOpen)
   const buttonRef = useRef(null)
   const id = useId()
 
-  const open = () => setPosition(placeNear(buttonRef.current.getBoundingClientRect()))
-  const close = () => setPosition(null)
+  const open = () => {
+    setPosition(placeNear(buttonRef.current.getBoundingClientRect()))
+    setIsOpen(true)
+  }
+  const close = () => setIsOpen(false)
 
   // Close on Escape, on scroll or resize (the label moved), or on a tap elsewhere.
   useEffect(() => {
-    if (!position) return undefined
+    if (!isOpen) return undefined
     const onKey = (event) => event.key === 'Escape' && close()
     const onTapOutside = (event) => !buttonRef.current?.contains(event.target) && close()
     window.addEventListener('keydown', onKey)
@@ -49,7 +56,7 @@ export default function InfoLabel({ label, help, className = '' }) {
       window.removeEventListener('resize', close)
       document.removeEventListener('pointerdown', onTapOutside)
     }
-  }, [position])
+  }, [isOpen])
 
   if (!help) return <span className={className}>{label}</span>
 
@@ -58,25 +65,27 @@ export default function InfoLabel({ label, help, className = '' }) {
       <button
         ref={buttonRef}
         type="button"
-        aria-expanded={Boolean(position)}
-        aria-describedby={position ? id : undefined}
+        aria-expanded={isOpen}
+        aria-describedby={isOpen ? id : undefined}
         // Mouse: show while hovering. Touch: a tap toggles it (handled by onClick).
         onPointerEnter={(event) => event.pointerType === 'mouse' && open()}
         onPointerLeave={(event) => event.pointerType === 'mouse' && close()}
         onFocus={open}
         onBlur={close}
-        onClick={() => (position ? close() : open())}
+        onClick={() => (isOpen ? close() : open())}
         className={`cursor-help rounded-sm text-left underline decoration-current/35 decoration-dotted decoration-1 underline-offset-4 hover:decoration-current/70 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${className}`}
       >
         {label}
       </button>
-      {position &&
+      {popover.mounted &&
+        position &&
         createPortal(
           <div
             id={id}
             role="tooltip"
+            data-state={popover.state}
             style={{ ...position, width: WIDTH }}
-            className="pointer-events-none fixed z-50 flex gap-3 rounded-xl border border-line bg-card p-3.5 text-left shadow-card-hover"
+            className="pop ios-popover pointer-events-none fixed z-50 flex gap-3 p-4 text-left"
           >
             {/* Small "guide" avatar: a support person explaining the number (theme colours, not an emoji) */}
             <span

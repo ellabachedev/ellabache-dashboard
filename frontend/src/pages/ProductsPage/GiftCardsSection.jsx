@@ -1,9 +1,9 @@
-import { CalendarDays, ShieldCheck, ShoppingCart } from 'lucide-react'
+import { ShieldCheck, ShoppingCart } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import ChartCard from '../../components/ChartCard.jsx'
 import SectionTitle from '../../components/SectionTitle.jsx'
 import { LoadingBlock } from '../../components/StateViews.jsx'
-import { formatCount, formatDateRange, formatMoney } from '../../utils/format.js'
+import { formatCount, formatMoney } from '../../utils/format.js'
 import { SOURCE_TAG } from '../../utils/salesPageConfig.js'
 import { useProductGiftCards } from './useProductsQueries.js'
 
@@ -13,7 +13,7 @@ const GiftCardValueChart = lazy(() => import('./GiftCardValueChart.jsx'))
 // Three headline figures beside the chart.
 function Totals({ data }) {
   const items = [
-    { label: 'Gift card revenue', value: formatMoney(data.total_revenue) },
+    { label: 'Gift card sales', value: formatMoney(data.total_revenue) },
     { label: 'Orders', value: formatCount(data.total_orders) },
     { label: 'Cards sold', value: formatCount(data.total_quantity) },
   ]
@@ -32,7 +32,6 @@ function Totals({ data }) {
 // Shopify gift card sales per value ($50 … $500). Aggregates only: no customer details.
 export default function GiftCardsSection({ filters }) {
   const query = useProductGiftCards(filters)
-  const period = formatDateRange(filters.start_date, filters.end_date)
 
   return (
     <section>
@@ -45,8 +44,8 @@ export default function GiftCardsSection({ filters }) {
         ]}
       />
       <ChartCard
-        title="Revenue by gift card value"
-        tags={[{ label: period, icon: CalendarDays }]}
+        title="Sales by gift card value"
+        period={{ start: filters.start_date, end: filters.end_date }}
         query={query}
         isEmpty={(data) => data.rows.length === 0}
         emptyMessage="No online gift card sales for these filters."

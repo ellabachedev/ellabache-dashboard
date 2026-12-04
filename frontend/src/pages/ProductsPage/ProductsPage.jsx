@@ -1,13 +1,12 @@
 import SalesPage from '../../components/SalesPage.jsx'
-import GiftCardsSection from './GiftCardsSection.jsx'
-import ProductChannelSplit from './ProductChannelSplit.jsx'
 import { METRIC_HELP } from './metricHelp.js'
 import { BREAKDOWNS, FILTER_FIELDS, ITEMS_LABELS, KPI_SECTIONS } from './pageConfig.js'
+import SalesByChannel from './SalesByChannel.jsx'
 
 const CONFIG = {
   page: 'products',
   title: 'Products',
-  // Follows the "Data source" filter, e.g. "…across salons and Shopify (online)."
+  // Follows the "Data source" filter, e.g. "…across salons and Shopify."
   subtitle: (scope) => `Product sales across ${scope.text}.`,
   filterFields: FILTER_FIELDS,
   kpiSections: KPI_SECTIONS,
@@ -16,13 +15,12 @@ const CONFIG = {
   itemsLabels: ITEMS_LABELS,
 }
 
-// Customer Sales – Products: the shared sales page, plus gift cards sold (salons vs online) at the end.
+// Customer Sales – Products: the shared sales page, plus "Sales by channel" after the KPI cards.
 export default function ProductsPage() {
   return (
     <SalesPage
       config={CONFIG}
-      renderAfterKpis={(filters, scope) => <ProductChannelSplit filters={filters} scope={scope} />}
-      renderExtra={(filters, scope) => <GiftCardsSection filters={filters} scope={scope} />}
+      renderAfterKpis={(filters, scope) => <SalesByChannel filters={filters} scope={scope} />}
     />
   )
 }

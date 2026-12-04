@@ -1,4 +1,3 @@
-import { Scissors, Store } from 'lucide-react'
 import { kpiCells, TOTAL_SECTION } from '../../utils/salesPageConfig.js'
 
 // Filters shown on this page (names match the API). Same set as the old report's Treatments page.
@@ -17,7 +16,6 @@ export const KPI_SECTIONS = [
     id: 'treatments',
     title: 'Treatment sales',
     note: 'Treatments done in salons (facials, waxing, tinting…), no products.',
-    tags: [{ label: 'Salons only', icon: Store }],
     variant: 'product',
     hero: { key: 'revenue', label: 'Treatment sales' },
     aovLabel: 'Average treatment value per visit',
@@ -40,5 +38,5 @@ export const ITEMS_LABELS = {
   quantity: 'Treatments done',
   search: 'Search treatments…',
   empty: 'No treatments for these filters.',
-  scopeTag: { label: 'All treatments', icon: Scissors },
+  subtitle: 'Every treatment, ranked by sales',
 }

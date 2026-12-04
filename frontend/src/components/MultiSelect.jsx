@@ -18,8 +18,14 @@ export default function MultiSelect({ label, options, selected, onChange }) {
 
   const openMenu = () => {
     const rect = boxRef.current.getBoundingClientRect()
-    // Keep the 288px-wide menu on screen near the right edge.
-    setPlace({ top: rect.bottom + 8, left: Math.min(rect.left, window.innerWidth - 288 - 16) })
+    // Keep the 288px-wide menu on screen near the right edge, and no taller than the space below
+    // the pill: on short windows the list scrolls inside the menu (scrolling the page closes it).
+    const top = rect.bottom + 8
+    setPlace({
+      top,
+      left: Math.min(rect.left, window.innerWidth - 288 - 16),
+      maxHeight: Math.max(160, window.innerHeight - top - 16),
+    })
     setOpen(true)
   }
 
@@ -90,8 +96,8 @@ export default function MultiSelect({ label, options, selected, onChange }) {
         <div
           ref={menuRef}
           data-state={menu.state}
-          style={{ top: place.top, left: place.left }}
-          className="pop ios-popover fixed z-50 w-72 overflow-hidden"
+          style={{ top: place.top, left: place.left, maxHeight: place.maxHeight }}
+          className="pop ios-popover fixed z-50 flex w-72 flex-col overflow-hidden"
         >
           <div className="border-b border-line px-3 py-2.5">
             <p className="text-xs font-semibold text-heading">{label}</p>
@@ -107,7 +113,8 @@ export default function MultiSelect({ label, options, selected, onChange }) {
               />
             )}
           </div>
-          <ul className="max-h-64 overflow-y-auto p-1.5">
+          {/* min-h-0: lets the list shrink to the menu's height and scroll inside it */}
+          <ul className="max-h-64 min-h-0 overflow-y-auto p-1.5">
             {visible.map((option) => {
               const checked = selected.includes(option)
               return (

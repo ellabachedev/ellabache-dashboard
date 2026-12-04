@@ -1,4 +1,4 @@
-import { Gift, Globe, Layers } from 'lucide-react'
+import { Gift } from 'lucide-react'
 import { kpiCells, TOTAL_SECTION } from '../../utils/salesPageConfig.js'
 
 // Filters shown on this page (names match the API).
@@ -20,10 +20,7 @@ export const KPI_SECTIONS = [
     title: 'Product sales',
     note: 'Retail products only (creams, cleansers, gift sets…), no treatments.',
     // Follows the "Data source" filter (utils/channelScope.js).
-    tags: (scope) => [
-      { label: scope.label, icon: Globe },
-      { label: scope.salons ? 'Incl. salon gift cards' : 'Incl. gift cards', icon: Gift },
-    ],
+    tags: (scope) => [{ label: scope.salons ? 'Incl. salon gift cards' : 'Incl. gift cards', icon: Gift }],
     variant: 'product',
     hero: { key: 'revenue', label: 'Product sales' },
     aovLabel: 'Average product order value',
@@ -46,5 +43,5 @@ export const ITEMS_LABELS = {
   quantity: 'Units sold',
   search: 'Search products…',
   empty: 'No items for these filters.',
-  scopeTag: { label: 'All product lines', icon: Layers },
+  subtitle: 'Every product line, ranked by sales',
 }

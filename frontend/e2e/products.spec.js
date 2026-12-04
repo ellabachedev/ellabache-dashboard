@@ -12,7 +12,7 @@ test('shows verified October numbers and every section', async ({ page }) => {
   await expect(page.getByText('$2.98M').first()).toBeVisible()
 
   // Every section renders.
-  for (const heading of ['Total sales', 'Product sales', 'Product sales breakdown', 'Product performance', 'Gift cards sold']) {
+  for (const heading of ['Total sales', 'Product sales', 'Sales by channel', 'Product sales breakdown', 'Product performance']) {
     await expect(page.getByRole('heading', { name: heading, exact: true }).first()).toBeVisible()
   }
 

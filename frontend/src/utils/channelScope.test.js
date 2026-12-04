@@ -6,13 +6,13 @@ describe('channelScope', () => {
     expect(channelScope([])).toEqual({
       salons: true,
       online: true,
-      label: 'Salons + Shopify (online)',
-      text: 'salons and Shopify (online)',
+      label: 'Salons + Shopify',
+      text: 'salons and Shopify',
     })
   })
 
   it('Shopify only', () => {
-    expect(channelScope(['Shopify']).label).toBe('Shopify (online)')
+    expect(channelScope(['Shopify']).label).toBe('Shopify')
   })
 
   it('either Shortcuts system = salons', () => {
@@ -23,6 +23,6 @@ describe('channelScope', () => {
   it('forScope accepts plain values and functions', () => {
     const scope = channelScope(['Shopify'])
     expect(forScope('fixed', scope)).toBe('fixed')
-    expect(forScope((s) => s.text, scope)).toBe('Shopify (online)')
+    expect(forScope((s) => s.text, scope)).toBe('Shopify')
   })
 })

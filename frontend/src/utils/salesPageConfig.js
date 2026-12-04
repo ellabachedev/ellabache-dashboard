@@ -1,4 +1,4 @@
-import { Ban, BadgeDollarSign, Database, Globe, Receipt, Repeat, UserCheck, UserPlus, Users } from 'lucide-react'
+import { Ban, BadgeDollarSign, Database, Receipt, Repeat, UserCheck, UserPlus, Users } from 'lucide-react'
 import { formatCount, formatMoney } from './format.js'
 
 // Settings shared by the sales pages (Products, Treatments).
@@ -29,8 +29,8 @@ export const TOTAL_SECTION = {
   title: 'Total sales',
   // note and tags follow the "Data source" filter (scope = utils/channelScope.js).
   note: (scope) => `Everything sold in ${scope.text} in this period.`,
+  // The note already names the channels, so the only tag is what is left out.
   tags: (scope) => [
-    { label: scope.label, icon: Globe },
     // Salon gift cards are not revenue (is_revenue = 0); Shopify gift cards are, so they count here.
     // Shipping is only on Shopify orders. Full detail (incl. account payments) is in the explanation.
     { label: excludedText(scope), icon: Ban },

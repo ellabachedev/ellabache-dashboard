@@ -3,42 +3,23 @@ import { formatCount, formatMoney, formatPercent } from '../utils/format.js'
 import ChangeChip from './ChangeChip.jsx'
 import ChartCard from './ChartCard.jsx'
 import InfoLabel from './InfoLabel.jsx'
+import { ChannelSplitSkeleton } from './Skeleton.jsx'
 
 // The two channels, in the order shown. key = API field. Names: CLAUDE.md "Channel names".
 const CHANNELS = [
   { key: 'salons', label: 'Salons', icon: Store },
-  { key: 'online', label: 'Shopify (online)', icon: Globe },
+  { key: 'online', label: 'Shopify', icon: Globe },
 ]
 
-// Headline: the total of both channels, with the change vs the same dates last year.
-function Headline({ total, label, icon: Icon, help }) {
-  return (
-    <div>
-      <p className="flex items-center gap-2 text-xs font-medium text-body">
-        <span className="ios-icon ios-icon-sm" aria-hidden="true">
-          <Icon size={11} strokeWidth={2.25} />
-        </span>
-        <InfoLabel label={label} help={help} />
-      </p>
-      <p className="font-display mt-2 text-3xl font-extrabold tracking-[-0.025em] text-heading">
-        {formatMoney(total.revenue.value)}
-      </p>
-      <div className="mt-1.5">
-        <ChangeChip change={total.revenue.change} previousText={formatMoney(total.revenue.previous)} />
-      </div>
-      <p className="mt-3 text-xs text-subtle">{formatCount(total.orders.value)} orders</p>
-    </div>
-  )
-}
-
-// One channel: label, sales, share of the total, change, and a slim bar (share of the total).
+// One channel: label + sales + share on one line, a slim bar (share of the total), then the
+// change vs last year and the orders.
 function ChannelRow({ channel, data, total, help }) {
   const share = total > 0 ? data.revenue.value / total : 0
   const Icon = channel.icon
   return (
     <li>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <span className="flex items-center gap-2 text-sm font-medium text-heading">
+      <div className="flex items-baseline justify-between gap-4">
+        <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-heading">
           <span className="ios-icon ios-icon-sm" aria-hidden="true">
             <Icon size={11} strokeWidth={2.25} />
           </span>
@@ -46,7 +27,7 @@ function ChannelRow({ channel, data, total, help }) {
         </span>
         <span className="flex items-baseline gap-3 tabular-nums">
           <span className="text-sm font-semibold text-heading">{formatMoney(data.revenue.value)}</span>
-          <span className="w-12 text-right text-xs text-subtle">{formatPercent(share, 0)}</span>
+          <span className="w-9 text-right text-xs text-subtle">{formatPercent(share, 0)}</span>
         </span>
       </div>
       {/* Bars start at zero: width = this channel's share of the total */}
@@ -61,27 +42,35 @@ function ChannelRow({ channel, data, total, help }) {
   )
 }
 
-// Panel: a headline total beside Salons and Shopify (online), each with its share and change vs
-// last year. query: TanStack Query result of a channel-split endpoint ({ period, total, salons,
-// online }). scope: channels left in by the "Data source" filter (only those rows are shown).
-// headline: { label, icon }; help: { total, salons, online } hover explanations.
-export default function ChannelSplitCard({ query, scope, headline, help = {}, emptyMessage }) {
+// Panel: one total (title + big number + change) above Salons and Shopify, each with its
+// share and change vs last year. Built to sit two side by side.
+// query: TanStack Query result of a channel-split endpoint ({ total, salons, online }).
+// scope: channels left in by the "Data source" filter (only those rows are shown).
+// title: the measure ("Product sales"); help: { total, salons, online } hover explanations.
+export default function ChannelSplitCard({ query, scope, title, help = {}, emptyMessage }) {
   const channels = CHANNELS.filter((channel) => scope[channel.key])
-  const period = query.data?.period
 
   return (
     <ChartCard
-      title={channels.length === 2 ? 'Salons vs Shopify' : channels[0].label}
-      period={period ? { start: period.start_date, end: period.end_date } : undefined}
+      title={<InfoLabel label={title} help={help.total} />}
+      skeleton={<ChannelSplitSkeleton />}
       query={query}
       isEmpty={(data) => !data.total.revenue.value && !data.total.revenue.previous}
       emptyMessage={emptyMessage}
     >
       {(data) => (
-        // Headline on the left and the channels on the right on wide screens; stacked on phones.
-        <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10">
-          <Headline total={data.total} label={headline.label} icon={headline.icon} help={help.total} />
-          <ul className="space-y-5">
+        <div>
+          {/* The total, then the channels that make it up */}
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+            <p className="font-display text-3xl font-extrabold tracking-[-0.025em] text-heading">
+              {formatMoney(data.total.revenue.value)}
+            </p>
+            <span className="pb-1 text-xs text-subtle">{formatCount(data.total.orders.value)} orders</span>
+          </div>
+          <div className="mt-1">
+            <ChangeChip change={data.total.revenue.change} previousText={formatMoney(data.total.revenue.previous)} />
+          </div>
+          <ul className="mt-6 space-y-5 border-t border-line pt-5">
             {channels.map((channel) => (
               <ChannelRow
                 key={channel.key}

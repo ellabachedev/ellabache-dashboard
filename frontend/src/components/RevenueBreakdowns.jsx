@@ -1,10 +1,11 @@
-import { ListOrdered } from 'lucide-react'
 import { useMemo } from 'react'
 import { useSalesBreakdown } from '../hooks/useSalesQueries.js'
 import { formatMoney } from '../utils/format.js'
+import { SOURCE_TAG } from '../utils/salesPageConfig.js'
 import BarList from './BarList.jsx'
 import ChartCard from './ChartCard.jsx'
 import SectionTitle from './SectionTitle.jsx'
+import { BarListSkeleton } from './Skeleton.jsx'
 
 // Left column heading for each breakdown.
 const NAME_LABELS = { category: 'Category', state: 'State', salon: 'Salon', item: 'Item' }
@@ -27,12 +28,11 @@ function BreakdownPanel({ page, filters, by, title, totalLabel }) {
   )
 
   return (
+    // No date chip: the page period is shown once, under the page title.
     <ChartCard
       title={title}
-      period={{ start: filters.start_date, end: filters.end_date }}
-      tags={[
-        { label: 'Top 10', icon: ListOrdered },
-      ]}
+      subtitle="Top 10 by sales"
+      skeleton={<BarListSkeleton />}
       query={query}
       isEmpty={(data) => data.bars.length === 0}
     >
@@ -54,10 +54,10 @@ function BreakdownPanel({ page, filters, by, title, totalLabel }) {
 
 // A row of ranked "Revenue by …" panels for a sales page.
 // page: 'products' | 'treatments'; breakdowns: [{ by, title }]; totalLabel: e.g. "Total product revenue".
-export default function RevenueBreakdowns({ page, filters, breakdowns, title, note, tags, totalLabel }) {
+export default function RevenueBreakdowns({ page, filters, breakdowns, title, totalLabel }) {
   return (
     <section>
-      <SectionTitle title={title} note={note} tags={tags} />
+      <SectionTitle title={title} tags={[SOURCE_TAG]} />
       {/* 1 column on phones, 2 on mid widths (last panel spans both), 3 on wide screens */}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {breakdowns.map((chart, index) => (

@@ -1,14 +1,13 @@
 import { SearchX } from 'lucide-react'
 import Button from './Button.jsx'
+import { ChartSkeleton } from './Skeleton.jsx'
 
 // Loading, empty and error placeholders used by every panel.
 
+// Generic loading placeholder: a chart-shaped skeleton (owner's choice, 4 Dec 2026: skeletons,
+// not spinners). Panels with a known shape pass their own skeleton (components/Skeleton.jsx).
 export function LoadingBlock({ height = 'h-32' }) {
-  return (
-    <div className={`${height} animate-pulse rounded-card bg-raised`} role="status">
-      <span className="sr-only">Loading…</span>
-    </div>
-  )
+  return <ChartSkeleton height={height} />
 }
 
 export function EmptyBlock({ message = 'No data for these filters.' }) {

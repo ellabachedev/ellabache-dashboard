@@ -1,4 +1,6 @@
 import { EmptyBlock, ErrorBlock, LoadingBlock } from './StateViews.jsx'
+// skeleton (optional): placeholder in the shape of this panel's content (components/Skeleton.jsx),
+// shown under the header while the data loads. Without it: a generic chart-shaped skeleton.
 import { toIsoDate } from '../utils/dates.js'
 import { formatDateRange } from '../utils/format.js'
 import PeriodChip from './PeriodChip.jsx'
@@ -22,18 +24,20 @@ export default function ChartCard({
   emptyMessage,
   actions,
   flush = false,
+  skeleton,
   children,
 }) {
   const empty = !query.isPending && !query.isError && isEmpty?.(query.data)
   let body
-  if (query.isPending) body = <LoadingBlock height="h-64" />
+  if (query.isPending) body = skeleton ?? <LoadingBlock height="h-64" />
   else if (query.isError) body = <ErrorBlock error={query.error} onRetry={query.refetch} />
   else if (empty) body = <EmptyBlock message={emptyMessage} />
   // data-in: the content fades up from a soft blur into focus when it first appears (theme/motion.css)
   else body = <div className="data-in h-full">{children(query.data)}</div>
 
   const refreshing = query.isFetching && !query.isPending
-  const padded = !flush || query.isPending || query.isError || empty
+  // A flush panel's own skeleton (the table) brings its own padding, like the real table.
+  const padded = !flush || (query.isPending && !skeleton) || query.isError || empty
 
   return (
     <section className="theme-fade card-surface flex h-full flex-col overflow-hidden">

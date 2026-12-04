@@ -2,18 +2,19 @@
  * Motion: small, quick and purposeful. Everything here switches off for people who set
  * "reduce motion" on their computer.
  *
- *  .animate-in   section fades up as the page loads (set --delay for a gentle stagger)
+ *  .animate-in   section slides up as the page loads (set --delay for a gentle stagger)
  *  .bar-grow     a bar grows from zero to its length when it first appears
  *  .hover-lift   a card rises 2px with a soft shadow on hover
  *  .theme-fade   colours cross-fade when switching light / dark
  */
+/* Slide only, no opacity (4 Dec 2026): fading a section that holds frosted-glass panels makes
+   Chrome draw the glass blur before the text, so for a moment the page showed empty glass boxes.
+   The content inside each panel still fades in (.data-in), which is safe. */
 @keyframes eb-fade-up {
   from {
-    opacity: 0;
     transform: translateY(8px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -141,6 +142,40 @@
   /* backwards (not both): once finished it stops applying, so menus are never trapped underneath */
   .data-in {
     animation: eb-data-in 0.55s var(--eb-ease-ios) backwards;
+  }
+}
+
+/* Skeleton placeholders (owner's choice, 4 Dec 2026): soft grey shapes where the data will appear,
+   with a slow light sweep. Colour from the theme, so it works in light and dark mode. Static (no
+   sweep) for people who prefer less motion. Shapes: components/Skeleton.jsx. */
+.skeleton {
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--eb-heading) 8%, transparent);
+}
+/* On the navy hero blocks: a faint white shape instead of a dark one */
+.skeleton-on-hero {
+  background-color: rgb(255 255 255 / 0.14);
+}
+@keyframes eb-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton,
+  .skeleton-on-hero {
+    background-image: linear-gradient(
+      100deg,
+      transparent 30%,
+      color-mix(in srgb, var(--eb-card) 55%, transparent) 50%,
+      transparent 70%
+    );
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: eb-shimmer 1.6s ease-in-out infinite;
   }
 }
 

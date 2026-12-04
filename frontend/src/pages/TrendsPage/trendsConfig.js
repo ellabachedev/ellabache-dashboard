@@ -10,11 +10,11 @@ export const PERIODS = [
 export const DEFAULT_PERIOD = '24'
 
 // Channel values match the API. Labels: one name per channel on every page, "Salons" and
-// "Shopify (online)" (owner's choice, 4 Dec 2026).
+// "Shopify" (owner's choice, 4 Dec 2026).
 export const CHANNELS = [
   { value: 'all', label: 'All channels' },
   { value: 'salons', label: 'Salons' },
-  { value: 'online', label: 'Shopify (online)' },
+  { value: 'online', label: 'Shopify' },
 ]
 export const DEFAULT_CHANNEL = 'all'
 

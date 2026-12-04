@@ -5,7 +5,9 @@ import { formatCount } from '../utils/format.js'
 import ChartCard from './ChartCard.jsx'
 import DataTable from './DataTable.jsx'
 import SearchInput from './SearchInput.jsx'
+import { SOURCE_TAG } from '../utils/salesPageConfig.js'
 import SectionTitle from './SectionTitle.jsx'
+import { TableSkeleton } from './Skeleton.jsx'
 
 const PAGE_SIZE = 15
 
@@ -19,8 +21,8 @@ const money = (value) =>
   })
 
 // Ranked table of items (products or treatments) for a sales page: sort, search, paging.
-// labels: { section, card, item, orders, quantity, search, empty, scopeTag } (text shown on the page).
-export default function ItemsTableSection({ page, filters, labels, sectionTags }) {
+// labels: { section, card, subtitle, item, orders, quantity, search, empty } (text shown on the page).
+export default function ItemsTableSection({ page, filters, labels }) {
   const [offset, setOffset] = useState(0)
   const [sort, setSort] = useState({ by: 'revenue', dir: 'desc' })
   const [searchText, setSearchText] = useState('')
@@ -51,11 +53,12 @@ export default function ItemsTableSection({ page, filters, labels, sectionTags }
 
   return (
     <section>
-      <SectionTitle title={labels.section} tags={sectionTags} />
+      <SectionTitle title={labels.section} tags={[SOURCE_TAG]} />
+      {/* No date chip: the page period is shown once, under the page title. */}
       <ChartCard
         title={labels.card}
-        period={{ start: filters.start_date, end: filters.end_date }}
-        tags={[labels.scopeTag].filter(Boolean)}
+        subtitle={labels.subtitle}
+        skeleton={<TableSkeleton />}
         query={query}
         isEmpty={(data) => data.total_rows === 0}
         emptyMessage={search ? `No items match “${search}”.` : labels.empty}

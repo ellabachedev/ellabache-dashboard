@@ -23,7 +23,7 @@ const MENU = [
       { id: 'products', label: 'Products', icon: ShoppingBag, path: '/products' },
       { id: 'treatments', label: 'Treatments', icon: Sparkles, path: '/treatments' },
       { id: 'salons', label: 'Salons YoY', icon: Store, path: '/salons' },
-      { id: 'gifts', label: 'Gift products', icon: Gift },
+      { id: 'gifts', label: 'Gift products', icon: Gift, path: '/gifts' },
     ],
   },
   {
@@ -211,13 +211,18 @@ export default function Layout({ children }) {
           <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-sidebar-muted">Analytics</p>
         </div>
         {/* Phones: the sidebar is hidden, so built pages get simple tabs under the brand bar. */}
-        <nav aria-label="Pages" className="glass flex gap-1 px-3 pb-2 lg:hidden">
+        {/* The tabs scroll sideways inside the bar when there are more than fit (5 pages since 8 Dec
+            2026), so the page itself never gets wider than the phone */}
+        <nav
+          aria-label="Pages"
+          className="glass flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden"
+        >
           {BUILT_PAGES.map((item) => (
             <Link
               key={item.id}
               to={`${item.path}${dateSearch}`}
               aria-current={item.id === activePage ? 'page' : undefined}
-              className={`nav-item rounded-lg px-3 py-1.5 text-[0.8125rem] ${
+              className={`nav-item shrink-0 rounded-lg px-3 py-1.5 text-[0.8125rem] whitespace-nowrap ${
                 item.id === activePage ? 'is-current font-semibold' : 'font-medium'
               }`}
             >

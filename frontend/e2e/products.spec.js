@@ -55,3 +55,14 @@ test('the theme switch toggles dark mode', async ({ page }) => {
   await page.getByRole('button', { name: /Switch to (dark|light) mode/ }).click()
   await expect(html).not.toHaveAttribute('data-theme', before)
 })
+
+test('the date picker picks a from-to range in one calendar', async ({ page }) => {
+  await page.goto(OCTOBER)
+  await page.getByRole('button', { name: /^Date range:/ }).click()
+  // The calendar opens on Sep–Oct (the end date's month on the right)
+  await page.getByRole('button', { name: 'Monday 5 October 2026', exact: true }).click()
+  await page.getByRole('button', { name: 'Sunday 18 October 2026', exact: true }).click()
+  await page.getByRole('button', { name: 'Apply' }).click()
+  await expect(page).toHaveURL(/start_date=2026-10-05&end_date=2026-10-18/)
+  await expect(page.getByRole('button', { name: /^Date range:/ })).toHaveText(/5–18 Oct 2026/)
+})

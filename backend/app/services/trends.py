@@ -1,23 +1,33 @@
-"""Trends page: monthly customers, new and returning per channel, vs the same month last year."""
+"""Trends page: monthly customers, new and returning per channel, vs the same month last year.
+
+Rebuilt 8 Dec 2026 (owner's choice) from the sales data (customer_transactions), like every other
+page, instead of retool_reporting.customer_counts_monthly, whose salon figures left out the
+Shortcuts POS salons. Rules: queries/trends/monthly.sql and docs/metrics.md.
+"""
 
 from datetime import date, timedelta
+from typing import Any
 
 from app.cache import cached
 from app.clients import bigquery as bq
-from app.schemas.common import KpiValue
 from app.schemas.trends import ChannelTrend, TrendMonth, TrendsResponse
 from app.services import metrics
-from app.services.periods import cache_ttl_for, today_in_business_timezone
+from app.services.freshness import SALES_TABLE, get_complete_through
+from app.services.periods import cache_ttl_for, same_date_last_year, today_in_business_timezone
 from app.services.status import data_status
 
-TRENDS_TABLE = "retool_reporting.customer_counts_monthly"
-# Upstream source label -> channel name used by the API. Fixed order for the page.
-CHANNELS: dict[str, str] = {
-    "Online and Shortcuts ERP": "all",
-    "Shortcuts ERP": "salons",
-    "Online": "online",
-}
+CHANNELS = ("all", "salons", "online")  # fixed order for the page
 MAX_MONTHS = 120
+
+
+def add_months(month: date, n: int) -> date:
+    """First day of the month n months after `month` (n may be negative)."""
+    index = month.year * 12 + month.month - 1 + n
+    return date(index // 12, index % 12 + 1, 1)
+
+
+def last_day(month: date) -> date:
+    return add_months(month, 1) - timedelta(days=1)
 
 
 def get_trends(start_month: date, end_month: date) -> TrendsResponse:
@@ -28,55 +38,68 @@ def get_trends(start_month: date, end_month: date) -> TrendsResponse:
     if months > MAX_MONTHS:
         raise ValueError(f"at most {MAX_MONTHS} months")
 
-    def compute() -> list[dict]:
-        sql = bq.load_sql("trends/monthly.sql").format(table=bq.table(TRENDS_TABLE))
+    # Stop at the last day every source has complete data (and never after today)
+    complete = get_complete_through(()) or today_in_business_timezone()
+    end_date = min(last_day(end_month), complete)
+    end_month = end_date.replace(day=1)
+    in_progress = end_date < last_day(end_month)
+    ly_month, ly_end_date = add_months(end_month, -12), same_date_last_year(end_date)
+
+    def compute() -> list[dict[str, Any]]:
+        sql = bq.load_sql("trends/monthly.sql").format(table=bq.table(SALES_TABLE))
         params = [
-            bq.scalar("start_month", "DATE", start_month),
-            bq.scalar("end_month", "DATE", end_month),
+            # A year before the first month, so every month has its "last year" value
+            bq.scalar("window_start", "DATE", add_months(start_month, -12)),
+            bq.scalar("end_date", "DATE", end_date),
+            bq.scalar("ly_month", "DATE", ly_month),
+            bq.scalar("ly_end_date", "DATE", ly_end_date),
         ]
         return bq.run_query(sql, params, label="trends_monthly")
 
-    # Cache time follows the last day of the end month (short while that month is still running).
-    last_day = (end_month.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
-    key = ("trends_monthly", start_month, end_month)
-    result = cached(key, cache_ttl_for(last_day), compute)
-    current_month = today_in_business_timezone().replace(day=1)
+    result = cached(("trends_monthly", start_month, end_date), cache_ttl_for(end_date), compute)
+    rows = {(r["kind"], r["month"], r["channel"]): r for r in result.value}
 
-    by_channel: dict[str, list[TrendMonth]] = {name: [] for name in CHANNELS.values()}
-    for row in result.value:
-        channel = CHANNELS.get(row["source"])
-        if channel is None:
-            continue
-        to_date = row["month"] >= current_month
-        by_channel[channel].append(
-            TrendMonth(
-                month=row["month"],
-                to_date=to_date,
-                customers=_kpi(row, "customer_count", to_date),
-                new_customers=_kpi(row, "new_customer_count", to_date),
-                returning_customers=_kpi(row, "returning_customer_count", to_date),
+    channels = []
+    for channel in CHANNELS:
+        series = []
+        month = start_month
+        while month <= end_month:
+            to_date = in_progress and month == end_month
+            now = rows.get(("month", month, channel), {})
+            # A month in progress is compared with the same days last year, never the full month
+            before = rows.get(
+                ("ly_to_date", ly_month, channel)
+                if to_date
+                else ("month", add_months(month, -12), channel),
+                {},
             )
-        )
+            series.append(_month(month, to_date, now, before))
+            month = add_months(month, 1)
+        channels.append(ChannelTrend(channel=channel, months=series))
 
-    has_partial = any(m.to_date for months_ in by_channel.values() for m in months_)
     return TrendsResponse(
         start_month=start_month,
         end_month=end_month,
-        channels=[ChannelTrend(channel=c, months=m) for c, m in by_channel.items()],
-        notes=[_PARTIAL_NOTE] if has_partial else [],
+        channels=channels,
+        notes=[_PARTIAL_NOTE] if in_progress else [],
         status=data_status(result),
     )
 
 
-_PARTIAL_NOTE = (
-    "This month is still in progress, so it is not compared with last year's full month."
-)
+_PARTIAL_NOTE = "This month is still in progress, so it is compared with the same days last year."
 
 
-def _kpi(row: dict, column: str, to_date: bool) -> KpiValue:
-    """Value with last year's same month. A month still in progress gets no change (rule: never
-    compare a partial month with a full one)."""
-    value, previous = row.get(column), row.get(f"ly_{column}")
-    if to_date:
-        return KpiValue(value=value, previous=previous, change=None)
-    return metrics.kpi(value, previous)
+def _month(month: date, to_date: bool, now: dict[str, Any], before: dict[str, Any]) -> TrendMonth:
+    def returning(row: dict[str, Any]) -> int | None:
+        if row.get("customers") is None or row.get("new_customers") is None:
+            return None
+        return row["customers"] - row["new_customers"]
+
+    return TrendMonth(
+        month=month,
+        to_date=to_date,
+        customers=metrics.kpi(now.get("customers"), before.get("customers")),
+        new_customers=metrics.kpi(now.get("new_customers"), before.get("new_customers")),
+        returning_customers=metrics.kpi(returning(now), returning(before)),
+        new_with_contact=metrics.kpi(now.get("new_with_contact"), before.get("new_with_contact")),
+    )

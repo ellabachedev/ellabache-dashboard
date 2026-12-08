@@ -76,21 +76,32 @@ Verified 1–23 Nov 2026 (check: `sql/checks/treatments_kpis.sql`): revenue $1,3
 · customers 14,984 · new 1,007 · new customer revenue $95,472.54. Including the 52 Typeform rows would give 16,989 visits,
 so Looker leaves them out too.
 
-## Trends page (built 27 Nov 2026)
+## Trends page (built 27 Nov 2026; rebuilt from the sales data 8 Dec 2026)
 
-Source: `retool_reporting.customer_counts_monthly` (built upstream; the old report's Trends page reads it too), one row per
-month and `source`: 'Online' → Online, 'Shortcuts ERP' → Salons, 'Online and Shortcuts ERP' → All channels. `ly_*` columns =
-same month last year. Implemented in `backend/app/services/trends.py`.
+Source since 8 Dec 2026 (owner's choice): `retool_reporting.customer_transactions`, like every other page
+(`queries/trends/monthly.sql`, `services/trends.py`). It replaced `retool_reporting.customer_counts_monthly`.
 
-| Metric | Definition | Status |
-|---|---|---|
-| Customers (Online) | Distinct Shopify customers in the month | Verified Oct 2026: 1,764 |
-| New customers (Online) | **First purchase in that channel** (first online order, even if they visited a salon before) | Verified Oct 2026: 528 |
-| Customers / New (Salons, All) | Not reproduced. Salon customers ≈ customers with a treatment (Oct 2026: 19,862 vs 19,880) but other months differ; new ≠ first treatment or first salon visit | **[ASK]** who builds the table and the rule |
-| Month in progress | Shown as "to date", **no year-on-year change** (last year's value is a full month) | — |
-| `cost` column | Same value for every source each month (Oct 2026 $18,942.98): probably total marketing spend. Looker's "CCA" chart likely = cost ÷ new customers | **[ASK]** source and meaning; not shown on the page |
+**Why:** the old table's "Shortcuts ERP" (salons) = **Shortcuts Enterprise only**; it left out the ~9 Shortcuts POS
+salons. Nov 2026: old salons 19,716 = exactly the Enterprise customers; with POS 22,726 (= Salons page). Online was right.
 
-"New" on Trends ≠ "new" on Products/Treatments (new to Ella Baché anywhere). The page says so in a tag and the hover help.
+| Metric | Definition |
+|---|---|
+| Channels | online = `Shopify`; salons = `Shortcuts Enterprise` + `Shortcuts POS`; all = both. `Typeform` rows (booking forms, not purchases; Nov 2026: 64 customers) left out |
+| Customers | Distinct `customer_identifier` who bought in the channel that month |
+| New to this channel | Their **first-ever purchase in that channel** (full history, ~0.9 GB per query, cached) was that month; for "all" = first purchase anywhere |
+| New (with email/phone) | The same, only customers with `customer_email_phone` (quirk 10) |
+| Returning | Customers − new |
+| Month in progress | Compared with the **same days last year** (e.g. 1–7 Dec 2026 vs 1–7 Dec 2025), never the full month |
+
+Verified 8 Dec 2026 (golden test): Online Oct 2026 1,764 customers / 528 new and Nov 2026 3,472 / 1,027 (= old table);
+Salons Oct 2026 22,925 vs 25,441 last year and Nov 22,726 vs 25,245 (= Salons page and the old Looker Salons chart; every
+2026 month matches it within 1–2 customers of late data). Salons new Oct 2026 3,166 (new to salons) vs 2,611 on the
+Salons page (new to Ella Baché): different definitions, both explained on the pages.
+
+`cost` column of the old table (probably total marketing spend; Looker's "CCA" chart) is no longer read. **[ASK]** if it
+is needed, where it comes from.
+
+"New" on Trends ≠ "new" on Products/Treatments (new to Ella Baché anywhere). The page says so in the note and hover help.
 
 ## How "new customer" is decided (checked in BigQuery 26 Nov 2026)
 
@@ -208,3 +219,31 @@ Verified with direct BigQuery queries on 25 Nov 2026, independent of the app cod
 | Product Transactions | Products rule, salons only | 6,576 |
 | Top item revenue | "Gift Certificate" / "Rejuvenating Skin Collection Xmas 2026" | $91,297.48 / $52,205.01 |
 | Shopify gift cards | Gift card rule | $50,900.00 |
+
+## Gift products page (built 8 Dec 2026)
+
+Source: Shopify orders and line items synced into BigQuery (`raw.shopify_orders`, `raw.shopify_order_lineitems`)
++ the manual gift list `raw.gift_products` for the gift type. **No BOGOS or Shopify API** (owner's choice, 8 Dec 2026).
+Days are **Sydney** days; test orders and deleted rows left out; cancelled orders kept (as on the Looker page).
+
+| Metric | Definition | Implemented in |
+|---|---|---|
+| Gift line | Shopify order line priced **$0** (BOGOS adds gifts as "🎁 … (100% off)" at $0). Nov 2026: all 3,364 lines of the gift list are $0 and no other line is | `queries/gifts/gift_lines.sql` |
+| Gift type | Gift list (Sample → **Bonus Mini**, GWP) → else title ("GWP" → GWP; "Sample"/"Bonus"/"Mini" → Bonus Mini) → else **Unclassified** (shown as a note). The list misses at least SKU 43800 "Bonus Firming Neck Cream" (Oct 2026, 47 units), which the title rule catches | same |
+| Orders with a gift | Distinct Shopify orders with ≥ 1 gift line | `services/gifts_calc.py` |
+| Gift order sales | Sum of `total_price` (paid incl. shipping and GST) of those orders, **each order once** | same |
+| AOV with / without a gift, uplift | Sales ÷ orders; "without" = all Shopify orders minus gift orders; uplift = with ÷ without − 1 (correlation: gifts need a minimum spend) | same |
+| Offers (worked out, no BOGOS) | Each gift SKU's run of days, split when it stops > 3 days; runs of the same type that start and end within 2 days, are given together in ≥ 50% of orders **and** about as often (≥ 70%) form one offer. A "spend more" tier (fewer orders, all of which also got the base gift) is its own offer. Offers with < 10 orders shown grey at the end | same |
+
+Checked 8 Dec 2026, **8 Nov – 7 Dec 2026**:
+- Same counting as the Looker page's source view (`retool_reporting.gift_product_view`) on **UTC** days reproduces Looker exactly:
+  1,219 orders, 1,200 GWP units, 2,335 Bonus Mini units.
+- On Sydney days (this page): **1,215 gift orders, $312,861.25 gift order sales, AOV $257.50, 2,335 Bonus Mini, 1,177 GWP**
+  (golden test). AOV without a gift $152.62 (+69%).
+- **Looker's "Total Sales" $983.0K and AOV $806.43 are wrong**: the view repeats the order value on every gift line,
+  so an order with 3 minis counts 3×. Counted once per order the same 1,219 orders are $314,135 (AOV $257.70).
+- **Gift type filter** (Bonus Mini / GWP, added 8 Dec 2026): gift figures, offers and products use only the chosen
+  types; "without a gift" always = orders with **no gift of any type**. Same period: Bonus Mini 799 orders, $219,043,
+  AOV $274.15; GWP 682 orders, $184,073, AOV $269.90; 266 orders got both; AOV with no gift $152.62 in every view.
+- Offers found match BOGOS: "GWP 43778 + 43817" (298 orders) and "GWP 43617 + 43879" (98 orders, the "spend more" tier),
+  both from 23 Nov.

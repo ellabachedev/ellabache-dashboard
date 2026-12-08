@@ -1,27 +1,26 @@
 import { useState } from 'react'
+import ChangeChip from '../../components/ChangeChip.jsx'
 import DataTable from '../../components/DataTable.jsx'
-import { formatChange, formatCount, formatMonth } from '../../utils/format.js'
+import { formatCount, formatMonth } from '../../utils/format.js'
 
 const PAGE_SIZE = 12
 
-// A change cell: the same "▲ / ▼" + colour as the KPI chips (arrow and colour, never colour alone).
-function Change({ value }) {
-  if (value === null || value === undefined) return <span className="text-subtle">—</span>
-  const tone = value > 0 ? 'text-success-ink' : value < 0 ? 'text-danger-ink' : 'text-body'
-  return <span className={`font-medium ${tone}`}>{`${value > 0 ? '▲' : value < 0 ? '▼' : ''} ${formatChange(value)}`}</span>
-}
+// Change vs last year: the same small ▲ / ▼ + colour as everywhere else (never colour alone)
+const change = (value) => <ChangeChip change={value} compact />
 
 const COLUMNS = [
   { key: 'label', label: 'Month' },
-  { key: 'customers', label: 'Customers', numeric: true, format: formatCount },
-  { key: 'customers_change', label: 'vs last year', numeric: true, format: (v) => <Change value={v} /> },
-  { key: 'new_customers', label: 'New', numeric: true, format: formatCount, bar: true },
-  { key: 'new_change', label: 'vs last year', numeric: true, format: (v) => <Change value={v} /> },
+  { key: 'customers', label: 'Customers', numeric: true, format: formatCount, bar: true },
+  { key: 'customers_change', label: 'vs LY', numeric: true, format: change },
+  { key: 'new_customers', label: 'New', numeric: true, format: formatCount },
+  { key: 'new_change', label: 'vs LY', numeric: true, format: change },
+  { key: 'new_with_contact', label: 'New (email/phone)', numeric: true, format: formatCount },
   { key: 'returning_customers', label: 'Returning', numeric: true, format: formatCount },
-  { key: 'returning_change', label: 'vs last year', numeric: true, format: (v) => <Change value={v} /> },
+  { key: 'returning_change', label: 'vs LY', numeric: true, format: change },
 ]
 
-// Month-by-month table for one channel, newest month first, 12 months per page.
+// Month-by-month table for one channel, newest month first, 12 months per page. The month in
+// progress is compared with the same days last year (from the API).
 export default function MonthlyTable({ months }) {
   const [offset, setOffset] = useState(0)
   const rows = [...months].reverse().map((row) => ({
@@ -30,6 +29,7 @@ export default function MonthlyTable({ months }) {
     customers_change: row.customers.change,
     new_customers: row.new_customers.value,
     new_change: row.new_customers.change,
+    new_with_contact: row.new_with_contact.value,
     returning_customers: row.returning_customers.value,
     returning_change: row.returning_customers.change,
   }))

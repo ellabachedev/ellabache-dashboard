@@ -5,6 +5,7 @@ import DataTable from '../../components/DataTable.jsx'
 import SearchInput from '../../components/SearchInput.jsx'
 import { TableSkeleton } from '../../components/Skeleton.jsx'
 import { formatCount } from '../../utils/format.js'
+import { sortRows } from '../../utils/sortRows.js'
 import { monthFilters, monthsBetween } from './months.js'
 import { useSalonsSummary } from './useSalonsQueries.js'
 
@@ -39,20 +40,6 @@ function flatten(row) {
     flat[`${key}_change`] = row[key].change
   }
   return flat
-}
-
-// Sort: numbers high-to-low or low-to-high; empty values (no last year) always last; the
-// "No salon recorded" row after everything.
-function sortRows(rows, { by, dir }) {
-  const sign = dir === 'asc' ? 1 : -1
-  return [...rows].sort((a, b) => {
-    if (isNoSalon(a) !== isNoSalon(b)) return isNoSalon(a) ? 1 : -1
-    const x = a[by]
-    const y = b[by]
-    if (x === null || x === undefined) return 1
-    if (y === null || y === undefined) return -1
-    return typeof x === 'string' ? sign * x.localeCompare(y) : sign * (x - y)
-  })
 }
 
 // "Whole period" or one month, as a compact dropdown.
@@ -98,7 +85,8 @@ export default function SalonsTable({ filters }) {
   const rows = useMemo(() => {
     const all = (query.data?.salons ?? []).map(flatten)
     const term = search.trim().toLowerCase()
-    return sortRows(term ? all.filter((row) => row.salon.toLowerCase().includes(term)) : all, sort)
+    // "No salon recorded" stays at the very end whatever the sort
+    return sortRows(term ? all.filter((row) => row.salon.toLowerCase().includes(term)) : all, sort, isNoSalon)
   }, [query.data, sort, search])
 
   const changeSort = (by, dir) => {

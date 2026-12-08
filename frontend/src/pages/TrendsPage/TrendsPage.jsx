@@ -1,4 +1,4 @@
-import { Info, Repeat, UserCheck, UserPlus, Users } from 'lucide-react'
+import { BadgeCheck, UserCheck, UserPlus, Users } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { useSearchParams } from 'react-router'
 import ChartCard from '../../components/ChartCard.jsx'
@@ -24,9 +24,10 @@ const TrendChart = lazy(() => import('../../components/MonthlyTrendChart.jsx'))
 const CARDS = [
   { key: 'customers', label: 'Total customers', icon: Users },
   { key: 'new_customers', label: 'New to this channel', icon: UserPlus },
+  // The more reliable new count (CLAUDE.md quirk 10), added 8 Dec 2026
+  { key: 'new_with_contact', label: 'New (with email/phone)', icon: BadgeCheck },
   { key: 'returning_customers', label: 'Returning to this channel', icon: UserCheck },
 ]
-const NEW_MEANING_TAG = { label: 'New = first purchase in this channel', icon: Info }
 
 // The chosen channel's months from the API answer.
 const monthsFor = (data, channel) => data?.channels.find((c) => c.channel === channel)?.months ?? []
@@ -44,7 +45,6 @@ export default function TrendsPage() {
   const months = monthsFor(query.data, channel)
   const latestFull = [...months].reverse().find((m) => !m.to_date)
   const channelLabel = CHANNELS.find((c) => c.value === channel).label
-  const channelTag = { label: channelLabel, icon: Repeat }
 
   return (
     <>
@@ -75,13 +75,15 @@ export default function TrendsPage() {
           <section>
             <SectionTitle
               title={latestFull ? `Latest full month: ${formatMonth(latestFull.month)}` : 'Latest full month'}
-              note="Changes vs the same month last year."
-              tags={[channelTag, NEW_MEANING_TAG, SOURCE_TAG]}
+              // Said once (owner's rule, 4 Dec 2026): the channel shows in the switch above, "new" is
+              // explained in the note and the hover help, the source in the tag
+              note="Changes vs the same month last year. New = first purchase in the chosen channel."
+              tags={[SOURCE_TAG]}
             />
             {query.isPending && <LoadingBlock height="h-36" />}
             {query.isError && <ErrorBlock error={query.error} onRetry={query.refetch} />}
             {latestFull && (
-              <KpiGrid className="grid-cols-1 sm:grid-cols-3">
+              <KpiGrid className="grid-cols-2 xl:grid-cols-4">
                 {CARDS.map((card, index) => (
                   <KpiCard
                     key={card.key}
@@ -102,8 +104,8 @@ export default function TrendsPage() {
           <section>
             <SectionTitle
               title="Month by month"
-              note="Full months only, this year against the same month last year. The month in progress is in the table below."
-              tags={[channelTag, SOURCE_TAG]}
+              note="Full months only, this year against the same month last year. The month in progress is in the table below (vs the same days last year)."
+              tags={[SOURCE_TAG]}
             />
             <div className="grid gap-4 xl:grid-cols-2">
               {[
@@ -127,7 +129,7 @@ export default function TrendsPage() {
 
         <Reveal step={3}>
           <section>
-            <SectionTitle title="Monthly table" tags={[channelTag, SOURCE_TAG]} />
+            <SectionTitle title="Monthly table" tags={[SOURCE_TAG]} />
             <ChartCard
               title={`${channelLabel}, newest month first`}
               query={query}

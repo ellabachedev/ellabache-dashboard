@@ -1,69 +1,77 @@
-"""Trends page: channels, year-on-year change, and no comparison for the month in progress."""
+"""Trends page (rebuilt 8 Dec 2026 from the sales data): channels, year-on-year pairing, and the
+month in progress compared with the same days last year."""
 
 from datetime import date
 
 from fastapi.testclient import TestClient
+from pytest import approx
 
 from app.main import app
-from app.services import trends
 from app.services.trends import get_trends
 
 
-def _row(
-    month: date, source: str, customers: int, new: int, ly_customers: int, ly_new: int
-) -> dict:
+def _row(kind, month, channel, customers, new, new_contact=None):
     return {
+        "kind": kind,
         "month": month,
-        "source": source,
-        "customer_count": customers,
-        "new_customer_count": new,
-        "returning_customer_count": customers - new,
-        "ly_customer_count": ly_customers,
-        "ly_new_customer_count": ly_new,
-        "ly_returning_customer_count": ly_customers - ly_new,
+        "channel": channel,
+        "customers": customers,
+        "new_customers": new,
+        "new_with_contact": new if new_contact is None else new_contact,
     }
 
 
-# Oct 2026 values from customer_counts_monthly (checked 27 Nov 2026); Nov 2026 = month to date.
+# Online Oct / Nov 2026 values verified in BigQuery 8 Dec 2026 (same as the old upstream table)
 ROWS = [
-    _row(date(2026, 10, 1), "Online", 1764, 528, 2000, 632),
-    _row(date(2026, 10, 1), "Shortcuts ERP", 19862, 2803, 22000, 3568),
-    _row(date(2026, 10, 1), "Online and Shortcuts ERP", 21554, 3210, 23900, 4042),
-    _row(date(2026, 11, 1), "Online", 2675, 763, 3000, 1134),
-    _row(date(2026, 11, 1), "Unknown source", 1, 1, 1, 1),
+    _row("month", date(2025, 10, 1), "online", 2000, 632),
+    _row("month", date(2026, 10, 1), "online", 1764, 528),
+    _row("month", date(2026, 10, 1), "salons", 22972, 3170, 2187),
+    _row("month", date(2026, 10, 1), "all", 24656, 3553, 2570),
+    _row("month", date(2026, 11, 1), "online", 2675, 763),  # month in progress (to 23 Nov)
+    _row("month", date(2025, 11, 1), "online", 4000, 1300),  # full Nov 2025: must NOT be used
+    _row("ly_to_date", date(2025, 11, 1), "online", 3000, 900),  # 1-23 Nov 2025
 ]
 
 
-def test_channels_in_order_with_yoy_change(fake_bq, monkeypatch):
-    monkeypatch.setattr(trends, "today_in_business_timezone", lambda: date(2026, 11, 27))
+def test_channels_in_order_with_yoy_change(fake_bq):
     fake_bq.responses["trends_monthly"] = ROWS
-    response = get_trends(date(2026, 10, 1), date(2026, 11, 1))
+    response = get_trends(date(2026, 10, 1), date(2026, 10, 1))
 
     assert [c.channel for c in response.channels] == ["all", "salons", "online"]
-    online = response.channels[2].months
-    october = online[0]
-    assert october.new_customers.value == 528
-    assert round(october.new_customers.change, 4) == round(528 / 632 - 1, 4)
+    october = response.channels[2].months[0]
     assert october.to_date is False
+    assert october.customers.value == 1764
+    assert october.new_customers.change == approx(528 / 632 - 1)
+    assert october.returning_customers.value == 1764 - 528
+    assert october.returning_customers.previous == 2000 - 632
+    salons = response.channels[1].months[0]
+    assert salons.new_with_contact.value == 2187
 
 
-def test_month_in_progress_is_not_compared(fake_bq, monkeypatch):
-    monkeypatch.setattr(trends, "today_in_business_timezone", lambda: date(2026, 11, 27))
+def test_month_in_progress_is_compared_with_the_same_days_last_year(fake_bq):
+    # Test freshness: every source complete to 23 Nov 2026 (tests/conftest.py)
     fake_bq.responses["trends_monthly"] = ROWS
     response = get_trends(date(2026, 10, 1), date(2026, 11, 30))
 
     november = response.channels[2].months[1]
     assert november.to_date is True
-    assert november.new_customers.change is None
-    assert november.new_customers.previous == 1134
-    assert response.notes  # explains why there is no change for this month
+    assert november.customers.previous == 3000  # 1-23 Nov 2025, not the full month (4,000)
+    assert november.customers.change == approx(2675 / 3000 - 1)
+    assert response.notes
+    params = fake_bq.calls_for("trends_monthly")[0]["params"]
+    assert params["end_date"] == date(2026, 11, 23)
+    assert params["ly_month"] == date(2025, 11, 1)
+    assert params["ly_end_date"] == date(2025, 11, 23)
 
 
-def test_months_are_rounded_and_range_checked(fake_bq):
+def test_query_window_starts_a_year_early_and_range_is_checked(fake_bq):
     fake_bq.responses["trends_monthly"] = []
     get_trends(date(2026, 1, 15), date(2026, 3, 20))
-    params = fake_bq.calls_for("trends_monthly")[0]["params"]
-    assert params == {"start_month": date(2026, 1, 1), "end_month": date(2026, 3, 1)}
+    call = fake_bq.calls_for("trends_monthly")[0]
+    assert call["params"]["window_start"] == date(2025, 1, 1)
+    assert call["params"]["end_date"] == date(2026, 3, 31)
+    # Salons = both Shortcuts systems; Typeform booking forms are not purchases
+    assert "'Shopify', 'Shortcuts Enterprise', 'Shortcuts POS'" in call["sql"]
 
     client = TestClient(app)
     bad = client.get(

@@ -14,6 +14,7 @@ from datetime import date
 import pytest
 
 from app.services.filters import SalesFilters
+from app.services.gifts import get_gifts
 from app.services.products_gift_cards import get_gift_cards
 from app.services.sales_channel_split import get_channel_split
 from app.services.sales_kpis import get_products_kpis
@@ -22,6 +23,7 @@ from app.services.salons_monthly import get_salons_monthly
 from app.services.salons_summary import get_salons_summary
 from app.services.treatments_add_on import get_add_on_rate
 from app.services.treatments_new_customers import get_new_customer_treatments
+from app.services.trends import get_trends
 
 pytestmark = [
     pytest.mark.integration,
@@ -100,6 +102,30 @@ def test_salons_monthly_october():
     assert october.all.customers.previous == pytest.approx(25441, rel=0.005)
     assert october.active.customers.value == pytest.approx(22323, rel=0.005)
     assert october.inactive.customers.value == pytest.approx(606, rel=0.02)
+
+
+def test_trends_match_salons_page_and_old_online_figures():
+    # Rebuilt Trends (8 Dec 2026): salons = both Shortcuts systems, so they match the Salons page
+    # (Oct 2026 22,925 vs 25,441 last year); online is unchanged from the old upstream table.
+    channels = {
+        c.channel: c.months[0] for c in get_trends(date(2026, 10, 1), date(2026, 10, 1)).channels
+    }
+    assert channels["salons"].customers.value == pytest.approx(22925, rel=0.005)
+    assert channels["salons"].customers.previous == pytest.approx(25441, rel=0.005)
+    assert channels["online"].customers.value == pytest.approx(1764, rel=0.005)
+    assert channels["online"].new_customers.value == pytest.approx(528, rel=0.01)
+
+
+def test_gift_products_match_looker_counts():
+    # 8 Nov - 7 Dec 2026 (Sydney days). Same gift orders and units as the old Looker page's
+    # source view on Sydney days (checked 8 Dec 2026); sales counted once per order ($312,861),
+    # where Looker added the order value once per gift line ($983K).
+    result = get_gifts(SalesFilters(start_date=date(2026, 11, 8), end_date=date(2026, 12, 7)))
+    k = result.kpis
+    assert k.gift_orders.value == pytest.approx(1215, rel=0.01)
+    assert k.gift_sales.value == pytest.approx(312861.25, rel=0.01)
+    assert k.units_bonus_mini.value == pytest.approx(2335, rel=0.01)
+    assert k.units_gwp.value == pytest.approx(1177, rel=0.01)
 
 
 def test_gift_cards_sold_by_channel_october():

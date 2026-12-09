@@ -8,7 +8,18 @@ from fastapi.responses import JSONResponse
 from app.clients.bigquery import DataSourceError
 from app.config import get_settings
 from app.frontend import mount_frontend
-from app.routers import filters, gifts, health, products, salons, treatments, trends
+from app.routers import (
+    ecommerce,
+    filters,
+    gifts,
+    health,
+    lifetime,
+    nps,
+    products,
+    salons,
+    treatments,
+    trends,
+)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -21,6 +32,9 @@ app.include_router(treatments.router, prefix="/api")
 app.include_router(trends.router, prefix="/api")
 app.include_router(salons.router, prefix="/api")
 app.include_router(gifts.router, prefix="/api")
+app.include_router(lifetime.router, prefix="/api")
+app.include_router(nps.router, prefix="/api")
+app.include_router(ecommerce.router, prefix="/api")
 
 
 @app.middleware("http")

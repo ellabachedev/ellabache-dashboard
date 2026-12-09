@@ -19,12 +19,13 @@ const COLUMNS = [
   { key: 'returning_change', label: 'vs LY', numeric: true, format: change },
 ]
 
-// Month-by-month table for one channel, newest month first, 12 months per page. The month in
-// progress is compared with the same days last year (from the API).
+// Month-by-month table for one channel, newest month first, 12 months per page. A month only partly
+// in the dates (or in progress) is compared with the same days last year (from the API).
 export default function MonthlyTable({ months }) {
   const [offset, setOffset] = useState(0)
-  const rows = [...months].reverse().map((row) => ({
-    label: `${formatMonth(row.month)}${row.to_date ? ' (to date)' : ''}`,
+  // A month only partly in the dates: the newest is "to date", an earlier one was cut by the start date
+  const rows = [...months].reverse().map((row, index) => ({
+    label: `${formatMonth(row.month)}${row.to_date ? (index === 0 ? ' (to date)' : ' (part month)') : ''}`,
     customers: row.customers.value,
     customers_change: row.customers.change,
     new_customers: row.new_customers.value,

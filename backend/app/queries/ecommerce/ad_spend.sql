@@ -1,0 +1,42 @@
+-- Ad spend per month and platform, for the chosen dates and the same dates last year.
+-- Both tables are loaded daily by Hevo. Rules copied from Looker's retool_reporting.channel_costs:
+--   Google Ads spend = cost of campaigns whose name has neither "store location" nor "college",
+--                      each campaign-day rounded to cents (matches Looker month by month).
+--   Meta Ads spend   = spend of the "Ella Baché Brand" ad account only.
+-- Note: Looker's Google Ads column read raw.campaign__custom0, which stopped in March 2026;
+-- raw.google_ads_campaign_all_fields has the same numbers and is still updated.
+WITH google AS (
+  SELECT
+    PARSE_DATE('%Y/%m/%d', __hevo_report_date) AS day,
+    'google' AS platform,
+    IF(cost_micros > 0, ROUND(cost_micros / 1000000, 2), 0) AS spend
+  FROM {google_table}
+  -- __hevo_report_date is text 'YYYY/MM/DD', so the date filter compares text in that format
+  WHERE __hevo_report_date BETWEEN FORMAT_DATE('%Y/%m/%d', @previous_start)
+                               AND FORMAT_DATE('%Y/%m/%d', @current_end)
+    AND LOWER(name) NOT LIKE '%store location%'
+    AND LOWER(name) NOT LIKE '%college%'
+),
+meta AS (
+  SELECT
+    CAST(date_start AS DATE) AS day,
+    'meta' AS platform,
+    CAST(spend AS FLOAT64) AS spend
+  FROM {meta_table}
+  WHERE CAST(date_start AS DATE) BETWEEN @previous_start AND @current_end
+    AND (account_id = 473269746572764 OR account_name = 'Ella Baché Brand')
+),
+all_spend AS (
+  SELECT day, platform, spend FROM google
+  UNION ALL
+  SELECT day, platform, spend FROM meta
+)
+SELECT
+  IF(day BETWEEN @current_start AND @current_end, 'current', 'previous') AS period,
+  platform,
+  DATE_TRUNC(day, MONTH) AS month,
+  ROUND(SUM(spend), 2) AS spend
+FROM all_spend
+WHERE day BETWEEN @current_start AND @current_end
+   OR day BETWEEN @previous_start AND @previous_end
+GROUP BY period, platform, month

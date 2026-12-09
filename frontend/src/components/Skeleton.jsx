@@ -138,3 +138,20 @@ export function KpiSectionSkeleton() {
     </Loading>
   )
 }
+
+// A row of score cards without a hero block (e.g. Ecommerce channels, NPS). className = grid columns.
+export function KpiCardsSkeleton({ count = 5, className = 'grid-cols-2 lg:grid-cols-5' }) {
+  return (
+    <Loading>
+      <div className={`grid gap-2.5 sm:gap-3 ${className}`}>
+        {Array.from({ length: count }, (_, i) => (
+          <div key={i} className="card-surface flex min-h-28 flex-col p-3 sm:p-4">
+            <Bone className="h-3 w-24" />
+            <Bone className="mt-4 h-7 w-20 rounded-lg" />
+            <Bone className="mt-auto h-2.5 w-28" />
+          </div>
+        ))}
+      </div>
+    </Loading>
+  )
+}

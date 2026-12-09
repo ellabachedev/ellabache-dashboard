@@ -1,12 +1,9 @@
 import { useCallback } from 'react'
 import EChart from '../../components/EChart.jsx'
 import { tooltipStyle } from '../../theme/chartColors.js'
-import { formatCount, formatMoney, formatMoneyShort } from '../../utils/format.js'
+import { formatCount, formatMoney, formatMoneyAxis, formatMoneyShort } from '../../utils/format.js'
 
 // Axis money without decimals: $80K, $1.5M (CLAUDE.md)
-const axisMoney = (value) =>
-  value.toLocaleString('en-AU', { style: 'currency', currency: 'AUD', notation: 'compact', currencyDisplay: 'narrowSymbol' })
-
 // Short name under a column: drops "Sample" / "Bonus" / "GWP" (the colour and legend show the
 // type) and cuts long names; the tooltip shows the full name.
 function shortName(title) {
@@ -39,7 +36,7 @@ export default function GiftColumnsChart({ products, measure }) {
           min: 0, // columns always start at zero
           splitNumber: 4,
           splitLine: { lineStyle: { color: c.grid } },
-          axisLabel: { color: c.subtle, fontSize: 11, formatter: isMoney ? axisMoney : (v) => formatCount(v) },
+          axisLabel: { color: c.subtle, fontSize: 11, formatter: isMoney ? formatMoneyAxis : (v) => formatCount(v) },
         },
         tooltip: {
           trigger: 'axis',

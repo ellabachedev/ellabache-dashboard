@@ -92,11 +92,14 @@ salons. Nov 2026: old salons 19,716 = exactly the Enterprise customers; with POS
 | New (with email/phone) | The same, only customers with `customer_email_phone` (quirk 10) |
 | Returning | Customers − new |
 | Month in progress | Compared with the **same days last year** (e.g. 1–7 Dec 2026 vs 1–7 Dec 2025), never the full month |
+| Dates and filters (9 Dec 2026) | Any dates (date picker, up to 10 years; opens on the last 12 full months) vs the same dates last year; each month is cut to the dates, so a part month is compared with the same days. **Salon** and **Data source** filters only choose *who is counted*; "new" still means first purchase in the channel at any salon / system (a customer new to one salon but known at another is returning) |
 
 Verified 8 Dec 2026 (golden test): Online Oct 2026 1,764 customers / 528 new and Nov 2026 3,472 / 1,027 (= old table);
 Salons Oct 2026 22,925 vs 25,441 last year and Nov 22,726 vs 25,245 (= Salons page and the old Looker Salons chart; every
 2026 month matches it within 1–2 customers of late data). Salons new Oct 2026 3,166 (new to salons) vs 2,611 on the
 Salons page (new to Ella Baché): different definitions, both explained on the pages.
+Verified 9 Dec 2026 (golden test): Data source = Shortcuts Enterprise only, Oct 2026 salons = 19,865 = the old table's
+"Shortcuts ERP" exactly (Sep 20,378, Nov 19,716 also equal).
 
 `cost` column of the old table (probably total marketing spend; Looker's "CCA" chart) is no longer read. **[ASK]** if it
 is needed, where it comes from.
@@ -247,3 +250,109 @@ Checked 8 Dec 2026, **8 Nov – 7 Dec 2026**:
   AOV $274.15; GWP 682 orders, $184,073, AOV $269.90; 266 orders got both; AOV with no gift $152.62 in every view.
 - Offers found match BOGOS: "GWP 43778 + 43817" (298 orders) and "GWP 43617 + 43879" (98 orders, the "spend more" tier),
   both from 23 Nov.
+
+## Lifetime value page (`/lifetime-value`, built 9 Dec 2026)
+
+Each customer counted once. Two views:
+
+| Section | Who | Source | Definitions |
+|---|---|---|---|
+| Customers who bought in these dates | email or phone present, bought in the dates (Shopify / Shortcuts Enterprise / POS), shipping lines left out; Salon / State / Data source filters choose who | `customer_transactions` (~1.2 GB, cached) | value, orders, lifespan = their whole history **up to the period end** (all channels, shipping out); average order value = sales ÷ orders **in the dates**; bought only once = one order so far; vs the same dates last year |
+| All customers | everyone with `total_orders > 0` (682,583, all have email or phone) | `sv_customer` (~55 MB) | average value = SUM(`total_order_value`) ÷ customers; median (approx.); orders = SUM(`total_orders`) ÷ customers; AOV = value ÷ orders; lifespan = first to last order per customer; spend bands; Salons only / Shopify only / both (44,333 with $0 spend in no group) |
+
+Verified [BQ, 9 Dec 2026]: all customers 682,583, $489.85 average, median ~$130.9, 6.54 orders, AOV $74.88, 1.56
+years, 42.3% once; 1.4% of customers ($5,000+) bring 28.4% of all spend, 40.9% (under $100) bring 3.7%.
+Salons and Shopify customers (18,460) average $2,558 vs $477 salons only and $326 Shopify only.
+Customers who bought 1-30 Nov 2026: 24,779 (Nov 2025: 27,275), value to 30 Nov $2,864.37, median $1,155,
+34.6 orders, AOV $87.35, lifespan 5.0 years. Last 12 months (Dec 2025 – Nov 2026): 107,612, $1,457, 18.1 orders.
+Looker's "Exclude Account" filter was not reproduced (its rule was not visible) [ASK].
+
+### Looker check (9 Dec 2026)
+
+How the old Looker page works (read in the report's edit mode, 9 Dec 2026; nothing changed there). All cards
+follow the page dates (e.g. 1-9 Dec 2026):
+
+| Card | Looker setup | What it really measures |
+|---|---|---|
+| APV | sales ÷ distinct transactions in the dates | average order value in the chosen dates |
+| Purchase freq. (all time) | blend "Purchase Freq Blend": Table 1 = `customer_transactions` per `customer_identifier` in the **chosen dates** (filters: Is Transactional Data Sources, Exclude Account, Exclude WalkIn Customer, Exclude Shipping); Table 2 = the same customers' distinct transactions over **all dates** (only shipping excluded); inner join on `customer_identifier`; SUM(no_of_orders) ÷ SUM(no_of_customers) | **all-time orders of the customers who bought in the chosen dates** |
+| Lifetime value | (SUM(item_amount) ÷ SUM(no_of_transactions)) × (SUM(no_of_orders) ÷ SUM(no_of_customers)) on that blend | APV of the chosen dates × all-time orders of those customers |
+| Purchase freq. / customer value (12 months) | blend "Purchase Freq (12 mnth) Blend": Table 2 has a **fixed** custom range 1 Dec 2025 – 9 Dec 2026 | the "vs last year" comparison uses the same fixed window, so it is not like-for-like (+624%) |
+| Avg customer lifespan | `customer_transactions`, AVG(`customer_lifespan`), filters Is Transactional Data Sources + Exclude WalkIn Customer | **average per item row**, not per customer (a bug) |
+
+Reproduced in BigQuery for 1-9 Dec 2026 [BQ]: 7,982 customers, APV $80.23 (Looker $79.36), all-time orders per
+customer 38.82 (Looker 38.80), lifetime value $3,115 (Looker $3.08K). So frequency and lifetime value are
+computed correctly **for the customers active in the dates**, but that group is mostly loyal regulars, so the
+numbers are far above an average customer's. They also mix two periods (APV of the dates × all-time orders).
+
+All customers ever (with contact, `sv_customer`, each counted once) [BQ]: 682,583 buyers, 6.54 orders each, APV
+$74.88, average lifetime value $489.85, median $129.08, 42.3% one order only. Average lifespan per customer 1.58
+years (per item row 5.5; Looker 5.45).
+
+Facts [BQ, 9 Dec 2026]:
+- `customer_transactions.customer_lifespan` = years from the customer's first to last purchase (99% match), the
+  same value on every item row (100%).
+- `sv_customer.total_order_value` = all of the customer's `customer_transactions` rows added up (= Shopify +
+  Enterprise + POS parts; 99.9% of customers match); `total_orders` = distinct transactions (100%).
+- 605,615 `sv_customer` people have no purchases (value $0).
+- Rule for our page: each customer counted once; say which customers (all buyers, or those active in the dates).
+
+
+## NPS over time page (`/nps`, built 9 Dec 2026)
+
+Source: `raw.stamped_nps_comment` (Stamped survey, one row per answer, 0-10 score; ~1,600 rows, tiny).
+Not `raw.stamped_nps` (monthly summaries with duplicate / odd ranges, e.g. 1-30 and 1-31 Mar 2026, 18-22 May 2026).
+
+| Metric | Definition |
+|---|---|
+| Promoters / Passives / Detractors | score 9-10 / 7-8 / 0-6 |
+| NPS | (promoters − detractors) ÷ answers × 100, rounded half away from zero (as Looker; Stamped's summary truncates: Oct 2026 78 vs 79) |
+| Month | answer date in Sydney time; a month only partly in the dates is compared with the same days last year |
+| Changes | NPS and shares in **points** (85 → 83 = −2 pts); answers as a %; more detractors shows red |
+| Comments | date, score, group, comment, our reply; **no names or emails** (Looker's table shows both) |
+
+Verified [BQ + Looker "NPS Over Time", 9 Dec 2026]: all 36 months Jan 2024 – Dec 2026 match Looker (e.g. Oct 2026
+79 from 28 answers: 23 / 4 / 1; Nov 2026 55 from 20: 14 / 3 / 3; Mar 2024 73 from 98). Last 12 months
+(Dec 2025 – Nov 2026): NPS 79 from 321 answers vs 85 from 351 a year earlier.
+Small samples: 3-98 answers a month (often < 20), so one answer moves a month by 5-10 points; the page says so.
+Our replies can contain a customer's first name ("Good afternoon …") [ASK whether to show replies].
+
+## Ecommerce channels page (`/ecommerce`, built 9 Dec 2026)
+
+Four sections, one source each (one API call each, so a slow source only affects its section).
+Dates: any range up to 366 days, vs the same dates last year. Opens on the last 30 days to yesterday.
+
+| Section | Source | Definition |
+|---|---|---|
+| Online store | Shopify Analytics (ShopifyQL `FROM sales, sessions`) | Shopify's own Sessions, Orders, Total sales, Average order value, Conversion rate (the same numbers as Shopify admin › Analytics). Conversion change in points |
+| Where visitors come from | GA4 Data API, `sessionCustomChannelGroup:5827662466` ("Session EB Channel Grouping", Looker's list) | Sessions, GA4 purchases and revenue, and `shortcuts_booking_success` events per channel |
+| Online treatment bookings | GA4 Data API, events | Booking conversion rate = `shortcuts_booking_success` ÷ `shortcuts_booknow_click` (events). Steps: Book now → salon → therapist → treatment → date/time → booked |
+| Ad spend | BigQuery `raw.google_ads_campaign_all_fields` + `raw.ad_insights_custom_report` (Hevo, daily) | Google Ads: campaigns without "store location" / "college" in the name, each campaign-day rounded to cents. Meta: "Ella Baché Brand" ad account (473269746572764) only. Rules copied from Looker's `retool_reporting.channel_costs` |
+
+Why these sources (owner, 9 Dec 2026):
+- Store numbers from Shopify, not GA4: GA4 misses orders (Looker's own note), and the owner asked for
+  "accurate data according to Shopify". The BigQuery GA4 export is not used (owner: not accurate).
+- Shopify cannot split sessions into new vs returning visitors, and its own channel list puts most
+  visits under "direct", so channels come from GA4's EB grouping.
+- GA4 counts about twice Shopify's sessions (1–8 Dec 2026: GA4 73,814 vs Shopify 36,879); most of
+  the extra is GA4 "Direct" (38,298 on 1–9 Dec vs 8,455 a year earlier), probably bots Shopify
+  filters out. Do not compare sessions across the two sources.
+- Booking steps exist only from 15 Jun 2026: no last-year comparison before Jun 2027 (page note).
+  More people choose a salon than click "Book now" (other buttons open the widget), so a step can
+  pass 100% of clicks.
+- Looker's Google Ads column read `raw.campaign__custom0`, which stopped in March 2026 (Looker shows
+  "–" from Apr 2026). `google_ads_campaign_all_fields` has the same numbers and continues.
+- Meta's "Ella Bache College" and "Ella Baché" accounts are left out, as in Looker [ASK if wanted].
+- Not built yet (Looker had them): new vs returning conversion (GA4 only), paid search branded vs
+  non-branded revenue (GA4 keyword contains "ell" or "bach"), revenue excluding gift cards.
+
+### Checks (9 Dec 2026)
+| Check | Ours | Looker |
+|---|---|---|
+| Google Ads Feb 2026 / Nov 2025 | $11,154.71 / $29,734.35 | same |
+| Meta Ads Feb 2026 / Sep 2025 / Nov 2025 | $13,933.65 / $14,348.52 / $31,428.83 | same |
+| GA4 bookings by channel 1–9 Dec 2026 | Untracked 302, Organic Search 256, Direct 105, Email 47, Paid Search 37, Paid Social 33 | same (Organic 252 at Looker's earlier load) |
+| GA4 booking steps 1–9 Dec 2026 | Book now 4,642, Booked 797 → 17.2% | Booked 793 |
+| Shopify 1–30 Nov 2026 | 150,732 sessions, 3,741 orders, $704,854.85, conversion 2.44% (Nov 2025: 2.91%) | (Shopify admin) |
+
+Golden test: `test_ad_spend_matches_looker_channel_costs`; end-to-end: `frontend/e2e/ecommerce.spec.js`.

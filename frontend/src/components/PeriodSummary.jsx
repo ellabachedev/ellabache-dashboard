@@ -26,7 +26,10 @@ export default function PeriodSummary({ period, status, toDate = false, labels }
   const showUpdated = status && !status.stale
 
   return (
-    <div className="glass glass-capsule inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 rounded-full py-1 pr-3.5 pl-1 text-[0.8125rem] whitespace-nowrap">
+    // rounded-2xl, not rounded-full: one line still looks like a pill (16px = half its height), but when
+    // it wraps onto two lines (narrow screens) the corners stay small, so the calendar icon is not
+    // cut by a big round end.
+    <div className="glass glass-capsule inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 rounded-2xl py-1 pr-3.5 pl-1.5 text-[0.8125rem] whitespace-nowrap">
       <span className="ios-icon ios-icon-sm" aria-hidden="true">
         <CalendarDays size={11} strokeWidth={2.25} />
       </span>

@@ -8,12 +8,12 @@ export const SOURCE_TAG = { label: 'BigQuery', icon: Database }
 // The six cards next to each hero block (key = API field). transactionsLabel names the first card.
 export function kpiCells(transactionsLabel) {
   return [
-    { key: 'transactions', label: transactionsLabel, icon: Receipt, format: formatCount },
-    { key: 'customers', label: 'Total customers', icon: Users, format: formatCount },
-    { key: 'new_customers', label: 'New customers', icon: UserPlus, format: formatCount },
-    { key: 'returning_customers', label: 'Returning customers', icon: UserCheck, format: formatCount },
-    { key: 'new_customer_revenue', label: 'New customer sales', icon: BadgeDollarSign, format: formatMoney },
-    { key: 'returning_customer_revenue', label: 'Returning customer sales', icon: Repeat, format: formatMoney },
+    { key: 'transactions', tone: 'orders', label: transactionsLabel, icon: Receipt, format: formatCount },
+    { key: 'customers', tone: 'customers', label: 'Total customers', icon: Users, format: formatCount },
+    { key: 'new_customers', tone: 'customers', label: 'New customers', icon: UserPlus, format: formatCount },
+    { key: 'returning_customers', tone: 'customers', label: 'Returning customers', icon: UserCheck, format: formatCount },
+    { key: 'new_customer_revenue', tone: 'sales', label: 'New customer sales', icon: BadgeDollarSign, format: formatMoney },
+    { key: 'returning_customer_revenue', tone: 'sales', label: 'Returning customer sales', icon: Repeat, format: formatMoney },
   ]
 }
 

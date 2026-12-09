@@ -10,12 +10,12 @@ import { GIFTS_HELP } from './metricHelp.js'
 
 // Score cards (key = API field in `kpis`).
 const CARDS = [
-  { key: 'gift_orders', label: 'Orders with a gift', icon: Receipt, format: formatCount },
-  { key: 'gift_share', label: 'Share of Shopify orders', icon: Percent, format: (v) => formatPercent(v, 0) },
-  { key: 'gift_sales', label: 'Gift order sales', icon: Wallet, format: formatMoney },
-  { key: 'gift_aov', label: 'AOV with a gift', icon: ShoppingBag, format: formatMoney },
-  { key: 'units_bonus_mini', label: 'Bonus Minis given', icon: Sparkles, format: formatCount },
-  { key: 'units_gwp', label: 'GWPs given', icon: Gift, format: formatCount },
+  { key: 'gift_orders', tone: 'orders', label: 'Orders with a gift', icon: Receipt, format: formatCount },
+  { key: 'gift_share', tone: 'rate', label: 'Share of Shopify orders', icon: Percent, format: (v) => formatPercent(v, 0) },
+  { key: 'gift_sales', tone: 'sales', label: 'Gift order sales', icon: Wallet, format: formatMoney },
+  { key: 'gift_aov', tone: 'rate', label: 'AOV with a gift', icon: ShoppingBag, format: formatMoney },
+  { key: 'units_bonus_mini', tone: 'orders', label: 'Bonus Minis given', icon: Sparkles, format: formatCount },
+  { key: 'units_gwp', tone: 'orders', label: 'GWPs given', icon: Gift, format: formatCount },
 ]
 
 // "Orders with a gift spent 70% more ($257 vs $151 without a gift)": the AOV uplift from the API.
@@ -69,6 +69,7 @@ export default function GiftKpis({ query, giftTypes = [] }) {
             kpi={kpis[card.key]}
             format={card.format}
             icon={card.icon}
+            tone={card.tone}
           />
         ))}
       </KpiGrid>

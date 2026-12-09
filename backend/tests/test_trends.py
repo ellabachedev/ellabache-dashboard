@@ -1,5 +1,5 @@
-"""Trends page (rebuilt 8 Dec 2026 from the sales data): channels, year-on-year pairing, and the
-month in progress compared with the same days last year."""
+"""Trends page (rebuilt 8 Dec 2026 from the sales data; dates + salon / data source filters since
+9 Dec 2026): channels, year-on-year pairing, partial months vs the same days last year."""
 
 from datetime import date
 
@@ -7,12 +7,13 @@ from fastapi.testclient import TestClient
 from pytest import approx
 
 from app.main import app
+from app.services.filters import TrendsFilters
 from app.services.trends import get_trends
 
 
-def _row(kind, month, channel, customers, new, new_contact=None):
+def _row(period, month, channel, customers, new, new_contact=None):
     return {
-        "kind": kind,
+        "period": period,
         "month": month,
         "channel": channel,
         "customers": customers,
@@ -21,21 +22,24 @@ def _row(kind, month, channel, customers, new, new_contact=None):
     }
 
 
-# Online Oct / Nov 2026 values verified in BigQuery 8 Dec 2026 (same as the old upstream table)
+# Online Oct 2026 values verified in BigQuery 8 Dec 2026 (same as the old upstream table)
 ROWS = [
-    _row("month", date(2025, 10, 1), "online", 2000, 632),
-    _row("month", date(2026, 10, 1), "online", 1764, 528),
-    _row("month", date(2026, 10, 1), "salons", 22972, 3170, 2187),
-    _row("month", date(2026, 10, 1), "all", 24656, 3553, 2570),
-    _row("month", date(2026, 11, 1), "online", 2675, 763),  # month in progress (to 23 Nov)
-    _row("month", date(2025, 11, 1), "online", 4000, 1300),  # full Nov 2025: must NOT be used
-    _row("ly_to_date", date(2025, 11, 1), "online", 3000, 900),  # 1-23 Nov 2025
+    _row("previous", date(2025, 10, 1), "online", 2000, 632),
+    _row("current", date(2026, 10, 1), "online", 1764, 528),
+    _row("current", date(2026, 10, 1), "salons", 22925, 3166, 2183),
+    _row("current", date(2026, 10, 1), "all", 24610, 3551, 2568),
+    _row("current", date(2026, 11, 1), "online", 2675, 763),  # in progress (to 23 Nov)
+    _row("previous", date(2025, 11, 1), "online", 3000, 900),  # 1-23 Nov 2025 (same days)
 ]
+
+
+def _filters(start, end, **choices):
+    return TrendsFilters(start_date=start, end_date=end, **choices)
 
 
 def test_channels_in_order_with_yoy_change(fake_bq):
     fake_bq.responses["trends_monthly"] = ROWS
-    response = get_trends(date(2026, 10, 1), date(2026, 10, 1))
+    response = get_trends(_filters(date(2026, 10, 1), date(2026, 10, 31)))
 
     assert [c.channel for c in response.channels] == ["all", "salons", "online"]
     october = response.channels[2].months[0]
@@ -44,37 +48,60 @@ def test_channels_in_order_with_yoy_change(fake_bq):
     assert october.new_customers.change == approx(528 / 632 - 1)
     assert october.returning_customers.value == 1764 - 528
     assert october.returning_customers.previous == 2000 - 632
-    salons = response.channels[1].months[0]
-    assert salons.new_with_contact.value == 2187
+    assert response.channels[1].months[0].new_with_contact.value == 2183
+    assert response.notes == []
 
 
 def test_month_in_progress_is_compared_with_the_same_days_last_year(fake_bq):
     # Test freshness: every source complete to 23 Nov 2026 (tests/conftest.py)
     fake_bq.responses["trends_monthly"] = ROWS
-    response = get_trends(date(2026, 10, 1), date(2026, 11, 30))
+    response = get_trends(_filters(date(2026, 10, 1), date(2026, 11, 30)))
 
     november = response.channels[2].months[1]
     assert november.to_date is True
-    assert november.customers.previous == 3000  # 1-23 Nov 2025, not the full month (4,000)
+    assert november.customers.previous == 3000
     assert november.customers.change == approx(2675 / 3000 - 1)
     assert response.notes
     params = fake_bq.calls_for("trends_monthly")[0]["params"]
-    assert params["end_date"] == date(2026, 11, 23)
-    assert params["ly_month"] == date(2025, 11, 1)
-    assert params["ly_end_date"] == date(2025, 11, 23)
+    assert params["current_end"] == date(2026, 11, 23)
+    assert params["previous_start"] == date(2025, 10, 1)
+    assert params["previous_end"] == date(2025, 11, 23)
 
 
-def test_query_window_starts_a_year_early_and_range_is_checked(fake_bq):
+def test_a_month_cut_by_the_dates_is_marked_to_date(fake_bq):
     fake_bq.responses["trends_monthly"] = []
-    get_trends(date(2026, 1, 15), date(2026, 3, 20))
+    response = get_trends(_filters(date(2026, 9, 15), date(2026, 10, 31)))
+    september, october = response.channels[0].months
+    assert september.to_date is True and october.to_date is False
+
+
+def test_salon_and_data_source_filters_only_choose_who_is_counted(fake_bq):
+    fake_bq.responses["trends_monthly"] = []
+    get_trends(
+        _filters(
+            date(2026, 10, 1),
+            date(2026, 10, 31),
+            salon=("Ipswich",),
+            data_source=("Shortcuts POS",),
+        )
+    )
     call = fake_bq.calls_for("trends_monthly")[0]
-    assert call["params"]["window_start"] == date(2025, 1, 1)
-    assert call["params"]["end_date"] == date(2026, 3, 31)
+    assert call["params"]["salon"] == ["Ipswich"]
+    assert call["params"]["data_source"] == ["Shortcuts POS"]
+    # Filters sit in the activity step; first purchases ("new") are worked out from all rows
+    activity, firsts = call["sql"].index("activity AS"), call["sql"].index("firsts AS")
+    assert call["sql"].index("salon_name IN UNNEST(@salon)") > activity > firsts
     # Salons = both Shortcuts systems; Typeform booking forms are not purchases
     assert "'Shopify', 'Shortcuts Enterprise', 'Shortcuts POS'" in call["sql"]
 
+
+def test_bad_dates_are_rejected():
     client = TestClient(app)
-    bad = client.get(
-        "/api/trends/monthly", params={"start_month": "2026-05-01", "end_month": "2026-01-01"}
+    backwards = client.get(
+        "/api/trends/monthly", params={"start_date": "2026-05-01", "end_date": "2026-01-01"}
     )
-    assert bad.status_code == 422
+    assert backwards.status_code == 422
+    too_long = client.get(
+        "/api/trends/monthly", params={"start_date": "2010-01-01", "end_date": "2026-01-01"}
+    )
+    assert too_long.status_code == 422

@@ -28,6 +28,18 @@ class Settings(BaseSettings):
     # Longest date range a page may ask for (keeps "same dates last year" from overlapping).
     max_range_days: int = 366
 
+    # GA4 Data API (Ecommerce channels page). Login: the app's Google login, or a service account it
+    # may borrow (impersonate) when set, e.g. one that is a Viewer in GA4. No key files.
+    ga4_property_id: str = "320573631"
+    ga4_impersonate_account: str = ""
+    ga4_timeout_seconds: float = 30.0
+
+    # Shopify Admin API (read-only custom app). Real values only in backend/.env or Secret Manager.
+    shopify_store: str = ""
+    shopify_access_token: str = ""
+    shopify_api_version: str = "2025-10"
+    shopify_timeout_seconds: float = 30.0
+
     # Built React files (npm run build). Served by FastAPI when the folder exists.
     frontend_dist_dir: Path = _REPO_ROOT / "frontend" / "dist"
 

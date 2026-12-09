@@ -199,3 +199,46 @@
     animation-delay: var(--delay, 0ms);
   }
 }
+
+/* Phone menu drawer (Layout.jsx): the sidebar slides in from the left over a dimmed page and
+   slides back out (data-state from hooks/usePresence.js). */
+@keyframes eb-drawer-in {
+  from {
+    transform: translateX(-104%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes eb-drawer-out {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(-104%);
+  }
+}
+@keyframes eb-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes eb-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drawer[data-state='open'] {
+    animation: eb-drawer-in 0.38s var(--eb-ease-ios) backwards;
+  }
+  .drawer[data-state='closed'] {
+    animation: eb-drawer-out 0.22s var(--eb-ease-ios) forwards;
+  }
+  .drawer-scrim[data-state='open'] {
+    animation: eb-fade-in 0.3s var(--eb-ease-ios) backwards;
+  }
+  .drawer-scrim[data-state='closed'] {
+    animation: eb-fade-out 0.22s var(--eb-ease-ios) forwards;
+  }
+}

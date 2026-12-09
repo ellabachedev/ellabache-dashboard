@@ -28,3 +28,9 @@ def new_customers(customers: int | None, returning_customers: int | None) -> int
     if customers is None or returning_customers is None:
         return None
     return customers - returning_customers
+
+
+def points_change(current: float | None, previous: float | None) -> KpiValue:
+    """A score or rate compared in points, not percent: 2.4% → 2.1% = change −0.003 (0.3 points)."""
+    change = None if current is None or previous is None else current - previous
+    return KpiValue(value=current, previous=previous, change=change)

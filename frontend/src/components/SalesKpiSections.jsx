@@ -90,6 +90,7 @@ function KpiSection({ config, data, help = {}, scope, share }) {
               kpi={data[cell.key]}
               format={cell.format}
               icon={cell.icon}
+              tone={cell.tone}
             />
           ))}
         </KpiGrid>

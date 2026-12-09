@@ -41,9 +41,10 @@ export function datePresets(today = new Date()) {
   return [
     { id: 'today', label: 'Today', start: today, end: today },
     { id: 'yesterday', label: 'Yesterday', start: new Date(y, m, d - 1), end: new Date(y, m, d - 1) },
-    { id: 'last-7', label: 'Last 7 days', start: new Date(y, m, d - 6), end: today },
-    { id: 'last-30', label: 'Last 30 days', start: new Date(y, m, d - 29), end: today },
-    { id: 'last-90', label: 'Last 90 days', start: new Date(y, m, d - 89), end: today },
+    // "Last N days" end yesterday: today's sales are still syncing, so a part day would look low.
+    { id: 'last-7', label: 'Last 7 days', start: new Date(y, m, d - 7), end: new Date(y, m, d - 1) },
+    { id: 'last-30', label: 'Last 30 days', start: new Date(y, m, d - 30), end: new Date(y, m, d - 1) },
+    { id: 'last-90', label: 'Last 90 days', start: new Date(y, m, d - 90), end: new Date(y, m, d - 1) },
     { id: 'mtd', label: 'Month to date', start: new Date(y, m, 1), end: today },
     { id: 'last-month', label: 'Last month', start: new Date(y, m - 1, 1), end: new Date(y, m, 0) },
     { id: 'last-12-months', label: 'Last 12 months', start: new Date(y, m - 12, 1), end: new Date(y, m, 0) },
@@ -59,8 +60,8 @@ export function presetFor(start, end, today = new Date()) {
 }
 
 // A period a page can open on, by preset id (e.g. 'ytd': the Salons page opens on 1 January to
-// today, like the old Looker page). Unknown ids: Month to date.
+// today, like the old Looker page). Unknown ids: Last 30 days.
 export function namedRange(id, today = new Date()) {
   const presets = datePresets(today)
-  return presets.find((p) => p.id === id) ?? presets.find((p) => p.id === 'mtd')
+  return presets.find((p) => p.id === id) ?? presets.find((p) => p.id === 'last-30')
 }

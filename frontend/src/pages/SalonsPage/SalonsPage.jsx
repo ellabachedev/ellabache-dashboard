@@ -48,6 +48,7 @@ function SalonKpis({ query, filtered }) {
             kpi={query.data.total[card.key]}
             format={formatCount}
             icon={card.icon}
+            tone={card.tone}
           />
         ))}
       </KpiGrid>
@@ -64,23 +65,24 @@ function SalonsTrend({ filters }) {
   const query = useSalonsMonthly(filters)
   const { title } = CHART_MEASURES.find((m) => m.value === measure)
   const groupLabel = SALON_GROUPS.find((g) => g.value === group).title
-  // Subtitle: the first and last full month shown
-  const full = query.data?.months.filter((m) => !m.to_date) ?? []
-  const range = full.length ? `${formatMonth(full[0].month)} – ${formatMonth(full[full.length - 1].month)}` : ''
+  // Subtitle: the first and last month shown
+  const months = query.data?.months ?? []
+  const range = months.length ? `${formatMonth(months[0].month)} – ${formatMonth(months[months.length - 1].month)}` : ''
 
   return (
     <section>
       <SectionTitle
         title="Month by month"
-        note="Full months, each against the same month last year. A month in progress is left out (a few days would look like a drop); pick it in the table below."
+        // Part months are drawn too (since 9 Dec 2026, pages open on the last 30 days)
+        note="Each month against the same month last year. A month only partly in the dates (hollow point) is compared with the same days last year."
         tags={[SOURCE_TAG]}
       />
       <ChartCard
         title={`${title} per month, ${groupLabel}`}
         subtitle={range}
         query={query}
-        isEmpty={(data) => data.months.every((m) => m.to_date || !m.all.customers.value)}
-        emptyMessage="No full month in these dates. Pick a longer period, or see the table below."
+        isEmpty={(data) => data.months.every((m) => !m.all.customers.value)}
+        emptyMessage="No customers in these dates."
         actions={
           <div className="flex flex-wrap gap-2">
             <SegmentedControl label="Salons" options={SALON_GROUPS} value={group} onChange={setGroup} />
@@ -90,11 +92,9 @@ function SalonsTrend({ filters }) {
       >
         {(data) => (
           <Suspense fallback={<LoadingBlock height="h-64" />}>
-            {/* Full months only; the chart reads one group: { month, customers, new_customers, … } */}
+            {/* The chart reads one group: { month, to_date, customers, new_customers, … } */}
             <MonthlyTrendChart
-              months={data.months
-                .filter((m) => !m.to_date)
-                .map((m) => ({ month: m.month, to_date: false, ...m[group] }))}
+              months={data.months.map((m) => ({ month: m.month, to_date: m.to_date, ...m[group] }))}
               measure={measure}
               label={title}
             />
@@ -112,7 +112,7 @@ export default function SalonsPage() {
   // Opens on 1 January to today (owner's choice, 4 Dec 2026), like the old Looker page.
   const { filters, setFilter, setDateRange, clearChoices } = useFilters(
     FILTER_FIELDS.map((f) => f.name),
-    { defaultPreset: 'ytd' },
+    { defaultPreset: 'last-30' },
   )
   const options = useFilterOptions()
   const summary = useSalonsSummary(filters)

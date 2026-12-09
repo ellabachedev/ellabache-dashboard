@@ -95,7 +95,23 @@
   border-radius: 0.375rem;
 }
 
-/* Safety: no blur support, "reduce transparency" or "more contrast" asked for -> solid surfaces. */
+/* Score cards: the icon tile's colour says what the number is about (KpiCard sets data-tone), like
+   iPhone app icons: soft top-light gradient, white symbol, coloured glow. Same colour = same kind. */
+.kpi-grid > * { --tile: var(--eb-kpi-other); }
+.kpi-grid > [data-tone='sales'] { --tile: var(--eb-kpi-sales); }
+.kpi-grid > [data-tone='customers'] { --tile: var(--eb-kpi-customers); }
+.kpi-grid > [data-tone='orders'] { --tile: var(--eb-kpi-orders); }
+.kpi-grid > [data-tone='loyalty'] { --tile: var(--eb-kpi-loyalty); }
+.kpi-grid > [data-tone='rate'] { --tile: var(--eb-kpi-rate); }
+.kpi-grid .ios-icon {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tile) 72%, white) 0%, var(--tile) 70%);
+  color: #fff;
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.35) inset,
+    0 3px 8px -3px color-mix(in srgb, var(--tile) 75%, transparent);
+}
+
+, "reduce transparency" or "more contrast" asked for -> solid surfaces. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass,
   .sidebar-surface {

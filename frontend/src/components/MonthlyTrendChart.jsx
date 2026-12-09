@@ -41,7 +41,7 @@ export default function MonthlyTrendChart({ months, measure, label }) {
           const kpi = row[measure]
           return `<div style="font-weight:600;margin-bottom:4px">${formatMonth(row.month)}${row.to_date ? ' (to date)' : ''}</div>
             <div>${label} <b style="margin-left:8px">${formatCount(kpi.value)}</b></div>
-            <div style="color:${c.label}">Same month last year ${formatCount(kpi.previous)}</div>`
+            <div style="color:${c.label}">Same ${row.to_date ? 'days' : 'month'} last year ${formatCount(kpi.previous)}</div>`
         },
       },
       series: [

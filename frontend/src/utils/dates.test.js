@@ -17,7 +17,8 @@ describe('date picker helpers', () => {
 
   it('builds the quick choices', () => {
     const byId = Object.fromEntries(datePresets(TODAY).map((p) => [p.id, p]))
-    expect(byId['last-30']).toMatchObject({ start: '2026-11-09', end: '2026-12-08' })
+    // Ends yesterday: today's data is still syncing
+    expect(byId['last-30']).toMatchObject({ start: '2026-11-08', end: '2026-12-07' })
     expect(byId['last-month']).toMatchObject({ start: '2026-11-01', end: '2026-11-30' })
     expect(byId['last-fy']).toMatchObject({ start: '2025-07-01', end: '2026-06-30' })
     expect(byId.fytd).toMatchObject({ start: '2026-07-01', end: '2026-12-08' })

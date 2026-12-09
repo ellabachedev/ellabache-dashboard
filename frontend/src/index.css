@@ -4,13 +4,17 @@
 @import './theme/motion.css';
 @import './theme/glass.css';
 
-/* "wide:" = wide screen (xl, 1280px+) AND the sidebar is open (Layout sets data-sidebar).
-   Used inside the sidebar so collapsing turns it into the icon rail. */
+/* "wide:" = the sidebar shows full labels: wide screen (xl, 1280px+) AND the sidebar is open
+   (Layout sets data-sidebar), or the phone drawer (always full). Used inside the sidebar so
+   collapsing turns it into the icon rail. */
 @custom-variant wide {
   @media (width >= 80rem) {
     &:where([data-sidebar='expanded'] *) {
       @slot;
     }
+  }
+  &:where([data-sidebar='drawer'] *) {
+    @slot;
   }
 }
 

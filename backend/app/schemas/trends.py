@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.schemas.common import DataStatus, KpiValue
+from app.schemas.common import ComparisonPeriodInfo, DataStatus, KpiValue
 
 Channel = Literal["all", "salons", "online"]
 
@@ -13,7 +13,10 @@ Channel = Literal["all", "salons", "online"]
 class TrendMonth(BaseModel):
     month: date = Field(description="First day of the month")
     to_date: bool = Field(
-        description="True for the month still in progress: compared with the same days last year"
+        description=(
+            "True when the month is only partly in the dates (e.g. in progress): "
+            "compared with the same days last year"
+        )
     )
     customers: KpiValue
     new_customers: KpiValue = Field(description="First-ever purchase in this channel")
@@ -27,6 +30,7 @@ class ChannelTrend(BaseModel):
 
 
 class TrendsResponse(BaseModel):
+    period: ComparisonPeriodInfo
     start_month: date
     end_month: date
     channels: list[ChannelTrend]

@@ -2,6 +2,7 @@ import {
   Gem,
   Gift,
   Globe,
+  Menu,
   PanelLeftClose,
   PanelLeftOpen,
   Share2,
@@ -10,9 +11,11 @@ import {
   Sparkles,
   Store,
   TrendingUp,
+  X,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import { usePresence } from '../hooks/usePresence.js'
 import BrandLogo from './BrandLogo.jsx'
 
 // Left menu, grouped like the old report. Items with a `path` are built and clickable.
@@ -30,21 +33,18 @@ const MENU = [
     section: 'Customers',
     items: [
       { id: 'trends', label: 'Trends', icon: TrendingUp, path: '/trends' },
-      { id: 'ltv', label: 'Lifetime value', icon: Gem },
-      { id: 'nps', label: 'NPS over time', icon: Smile },
+      { id: 'ltv', label: 'Lifetime value', icon: Gem, path: '/lifetime-value' },
+      { id: 'nps', label: 'NPS over time', icon: Smile, path: '/nps' },
     ],
   },
   {
     section: 'Online',
     items: [
-      { id: 'ecommerce', label: 'Ecommerce', icon: Globe },
+      { id: 'ecommerce', label: 'Ecommerce', icon: Globe, path: '/ecommerce' },
       { id: 'sources', label: 'Sources', icon: Share2 },
     ],
   },
 ]
-
-// Pages that are built (they have a path), for the phone tabs.
-const BUILT_PAGES = MENU.flatMap((group) => group.items).filter((item) => item.path)
 
 // Keep only the chosen dates from the address bar, so switching pages keeps the same period
 // (other filters differ between pages, so they are not carried over).
@@ -60,11 +60,12 @@ function datesOnly(search) {
 // "wide:" (defined in index.css) = wide screen AND sidebar open.
 // Rows are .nav-item (theme/buttons.css): flat until hovered; the current page is a white key with
 // navy text; pressing sinks it 1px. Unbuilt pages say "coming soon" in the tooltip.
-function MenuItem({ item, active, search }) {
+// onNavigate (optional): called when the row is clicked, e.g. to close the phone drawer.
+function MenuItem({ item, active, search, onNavigate }) {
   const Icon = item.icon
   // Built pages are links (keeping the chosen dates); unbuilt ones are plain rows.
   const Row = item.path ? Link : 'span'
-  const linkProps = item.path ? { to: `${item.path}${search}` } : {}
+  const linkProps = item.path ? { to: `${item.path}${search}`, onClick: onNavigate } : {}
   return (
     <li>
       <Row
@@ -75,17 +76,14 @@ function MenuItem({ item, active, search }) {
           active ? 'is-current font-semibold' : item.path ? 'font-medium' : 'font-medium opacity-60'
         }`}
       >
-        {/* The icon nudges right on hover: a small cue that the row responds */}
-        <Icon
-          size={17}
-          strokeWidth={active ? 2.25 : 1.75}
+        {/* Icon in a liquid-glass tile, the same look as the BigQuery tag and score-card icons.
+            It nudges right on hover: a small cue that the row responds. */}
+        <span
           aria-hidden="true"
-          className={`shrink-0 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 ${
-            // Current page: same colour as its label (--eb-sidebar-active-ink: navy on a soft tint in
-            // light mode, white on a faint smoky tint in dark mode)
-            active ? 'text-current' : 'text-sidebar-muted group-hover:text-heading'
-          }`}
-        />
+          className="ios-icon transition-transform duration-200 motion-safe:group-hover:translate-x-0.5"
+        >
+          <Icon size={15} strokeWidth={active ? 2.3 : 1.9} />
+        </span>
         <span className="hidden flex-1 truncate wide:inline">{item.label}</span>
       </Row>
     </li>
@@ -120,18 +118,30 @@ function CollapseButton({ collapsed, onToggle }) {
   )
 }
 
-function Sidebar({ activePage, dateSearch, collapsed, onToggle }) {
+// The sidebar's contents. On the phone drawer `onClose` adds a close button and closes the drawer
+// when a page is picked.
+function Sidebar({ activePage, dateSearch, collapsed, onToggle, onClose }) {
   return (
     // Floating iOS-style glass pane: a small gap around it, rounded corners, stays in view while scrolling.
     <aside className="sticky top-0 h-screen p-3">
-      <div className="sidebar-surface flex h-full flex-col overflow-y-auto rounded-[1.5rem] px-3 py-5">
-      {/* Brand */}
-      <div className="flex justify-center px-1 pb-7 wide:block wide:px-2.5">
+      <div className="sidebar-surface relative flex h-full flex-col overflow-y-auto rounded-[1.5rem] px-3 py-5">
+      {onClose && (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close menu"
+          className="nav-item absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full"
+        >
+          <X size={16} aria-hidden="true" />
+        </button>
+      )}
+      {/* Brand, centred */}
+      <div className="flex justify-center px-1 pb-7">
         <span className="wide:hidden">
           <Monogram />
         </span>
         {/* Official Ella Baché wordmark (navy on the light sidebar, white in dark mode) */}
-        <div className="hidden wide:block">
+        <div className="hidden flex-col items-center text-center wide:flex">
           <BrandLogo className="h-8 w-auto text-sidebar-logo" />
           <p className="mt-2 text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-sidebar-muted">
             Analytics
@@ -149,16 +159,52 @@ function Sidebar({ activePage, dateSearch, collapsed, onToggle }) {
             <span aria-hidden="true" className="mx-auto mb-2 block h-px w-6 bg-sidebar-edge wide:hidden" />
             <ul className="space-y-0.5">
               {group.items.map((item) => (
-                <MenuItem key={item.id} item={item} active={item.id === activePage} search={dateSearch} />
+                <MenuItem
+                  key={item.id}
+                  item={item}
+                  active={item.id === activePage}
+                  search={dateSearch}
+                  onNavigate={onClose}
+                />
               ))}
             </ul>
           </div>
         ))}
       </nav>
 
-      <CollapseButton collapsed={collapsed} onToggle={onToggle} />
+      {!onClose && <CollapseButton collapsed={collapsed} onToggle={onToggle} />}
       </div>
     </aside>
+  )
+}
+
+// Phones and tablets: the sidebar slides in from the left over a dimmed page.
+// Closes with the X, a tap on the dimmed page, the Escape key, or picking a page.
+function MenuDrawer({ open, onClose, activePage, dateSearch }) {
+  const { mounted, state } = usePresence(open, 220)
+
+  // While open: Escape closes it, and the page behind does not scroll.
+  useEffect(() => {
+    if (!open) return undefined
+    const onKey = (event) => event.key === 'Escape' && onClose()
+    document.addEventListener('keydown', onKey)
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [open, onClose])
+
+  if (!mounted) return null
+  return (
+    // data-sidebar="drawer": the sidebar shows full labels here (the "wide:" variant, index.css)
+    <div className="fixed inset-0 z-50 lg:hidden" data-sidebar="drawer" role="dialog" aria-modal="true" aria-label="Menu">
+      <div data-state={state} className="drawer-scrim absolute inset-0 bg-black/30 backdrop-blur-[2px]" onClick={onClose} />
+      <div data-state={state} className="drawer absolute inset-y-0 left-0 w-[284px] max-w-[85vw]">
+        <Sidebar activePage={activePage} dateSearch={dateSearch} onClose={onClose} />
+      </div>
+    </div>
   )
 }
 
@@ -177,9 +223,19 @@ function savedCollapsed() {
 // content on the right.
 export default function Layout({ children }) {
   const [collapsed, setCollapsed] = useState(savedCollapsed)
+  const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
   const activePage = location.pathname.split('/')[1]
   const dateSearch = datesOnly(location.search)
+
+  // useCallback: the same function each render, so the drawer's Escape-key listener isn't re-added.
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+
+  // Opening another page starts at the top (the browser would keep the old scroll position).
+  // Only the page path counts, so changing a filter on the same page does not jump.
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [location.pathname])
 
   // Remember the choice in this browser.
   useEffect(() => {
@@ -204,32 +260,31 @@ export default function Layout({ children }) {
       </div>
 
       <main className="min-w-0 flex-1">
-        {/* Phones and tablets: the sidebar is hidden, so show the brand in a slim top bar. */}
-        <div className="glass flex items-center gap-3 px-4 py-3.5 lg:hidden">
-          <BrandLogo className="h-5 w-auto text-sidebar-logo" />
-          <span aria-hidden="true" className="h-4 w-px bg-sidebar-edge" />
-          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.2em] text-sidebar-muted">Analytics</p>
+        {/* Phones and tablets: a slim glass bar with the menu button (opens the sidebar from the
+            left) and the logo in the middle. */}
+        <div className="glass sticky top-0 z-40 grid grid-cols-[2.5rem_1fr_2.5rem] items-center px-3 py-2.5 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            className="nav-item flex h-10 w-10 items-center justify-center rounded-xl"
+          >
+            <span className="ios-icon" aria-hidden="true">
+              <Menu size={16} strokeWidth={2} />
+            </span>
+          </button>
+          <div className="flex flex-col items-center">
+            <BrandLogo className="h-5 w-auto text-sidebar-logo" />
+            <p className="mt-1 text-[0.5625rem] font-semibold uppercase tracking-[0.2em] text-sidebar-muted">Analytics</p>
+          </div>
         </div>
-        {/* Phones: the sidebar is hidden, so built pages get simple tabs under the brand bar. */}
-        {/* The tabs scroll sideways inside the bar when there are more than fit (5 pages since 8 Dec
-            2026), so the page itself never gets wider than the phone */}
-        <nav
-          aria-label="Pages"
-          className="glass flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden"
-        >
-          {BUILT_PAGES.map((item) => (
-            <Link
-              key={item.id}
-              to={`${item.path}${dateSearch}`}
-              aria-current={item.id === activePage ? 'page' : undefined}
-              className={`nav-item shrink-0 rounded-lg px-3 py-1.5 text-[0.8125rem] whitespace-nowrap ${
-                item.id === activePage ? 'is-current font-semibold' : 'font-medium'
-              }`}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <MenuDrawer
+          open={menuOpen}
+          onClose={closeMenu}
+          activePage={activePage}
+          dateSearch={dateSearch}
+        />
         <div className="mx-auto max-w-[1440px] px-4 pb-12 md:px-8 xl:px-10">{children}</div>
       </main>
     </div>

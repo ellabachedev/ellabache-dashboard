@@ -124,7 +124,7 @@ export default function DateRangePicker({ start, end, onChange }) {
           >
             <div className="flex min-h-0 flex-col sm:flex-row">
               {/* Quick choices: a list on wide screens, a drop-down on phones */}
-              <ul className="hidden w-36 shrink-0 border-r border-line p-1 sm:block">
+              <ul className="hidden w-36 shrink-0 border-r border-line p-1 pt-2.5 sm:block">
                 {presets.map((preset) => (
                   <li key={preset.id}>
                     <button
@@ -141,7 +141,7 @@ export default function DateRangePicker({ start, end, onChange }) {
                 ))}
               </ul>
 
-              <div className="min-w-0 flex-1 p-3">
+              <div className="min-w-0 flex-1 p-3 pt-4">
                 <select
                   aria-label="Quick date range"
                   value={draftPreset?.id ?? ''}

@@ -11,6 +11,17 @@ export function formatMoney(value) {
   return value.toLocaleString(LOCALE, { style: 'currency', currency: 'AUD', currencyDisplay: 'narrowSymbol' })
 }
 
+// Table money: whole dollars, e.g. $12,345 (CLAUDE.md §7: no cents in tables).
+export function formatMoneyWhole(value) {
+  if (value === null || value === undefined) return '—'
+  return value.toLocaleString(LOCALE, { style: 'currency', currency: 'AUD', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 })
+}
+
+// Chart axes: money without decimals, e.g. $50K, $1.2M, $800 (CLAUDE.md §7).
+export function formatMoneyAxis(value) {
+  return value.toLocaleString(LOCALE, { style: 'currency', currency: 'AUD', notation: 'compact', currencyDisplay: 'narrowSymbol' })
+}
+
 // Chart labels: like formatMoney, but small amounts in whole dollars ($800, not $800.00),
 // so labels next to "$1.75K" look consistent.
 export function formatMoneyShort(value) {
@@ -26,6 +37,25 @@ export function formatCount(value) {
     return value.toLocaleString(LOCALE, { notation: 'compact', maximumFractionDigits: 1 })
   }
   return Math.round(value).toLocaleString(LOCALE)
+}
+
+// 6.54 -> "6.5" (averages that need a decimal, e.g. orders per customer)
+export function formatDecimal(value, digits = 1) {
+  if (value === null || value === undefined) return '—'
+  return value.toLocaleString(LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits })
+}
+
+// 1.56 -> "1.6 years"
+export function formatYears(value) {
+  if (value === null || value === undefined) return '—'
+  return `${formatDecimal(value)} ${value === 1 ? 'year' : 'years'}`
+}
+
+// Change in points: -2 -> "−2 pts", 3 -> "+3 pts" (scores such as NPS)
+export function formatPoints(value, digits = 0) {
+  if (value === null || value === undefined) return '—'
+  const sign = value > 0 ? '+' : value < 0 ? '−' : ''
+  return `${sign}${Math.abs(value).toFixed(digits)} pts`
 }
 
 // 0.137 -> "13.7%"

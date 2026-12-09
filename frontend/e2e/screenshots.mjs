@@ -23,7 +23,8 @@ for (const width of widths) {
     // Wait until the page has real data: KPI numbers (the "Updated" pill appears with them) and,
     // on sales pages, the ranked table ("1–15 of N items").
     await page.getByText(/^Updated /).first().waitFor({ timeout: 60_000 })
-    if (pageName !== 'trends') await page.getByText(/ items$/).first().waitFor({ timeout: 60_000 })
+    // Pages without a ranked table skip the second wait.
+    if (!['trends', 'lifetime-value', 'nps', 'ecommerce'].includes(pageName)) await page.getByText(/ items$/).first().waitFor({ timeout: 60_000 })
     await page.waitForTimeout(1500)
     // Flag horizontal overflow (a layout bug at small widths).
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)

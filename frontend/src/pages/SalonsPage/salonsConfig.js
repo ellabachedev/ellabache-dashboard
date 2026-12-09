@@ -9,10 +9,10 @@ export const FILTER_FIELDS = [
 
 // Score cards (key = API field in `total`). Labels: business terms (CLAUDE.md section 7).
 export const CARDS = [
-  { key: 'customers', label: 'Total customers', icon: Users },
-  { key: 'new_customers', label: 'New customers', icon: UserPlus },
-  { key: 'new_with_contact', label: 'New customers (with email/phone)', icon: BadgeCheck },
-  { key: 'returning_customers', label: 'Returning customers', icon: UserCheck },
+  { key: 'customers', tone: 'customers', label: 'Total customers', icon: Users },
+  { key: 'new_customers', tone: 'customers', label: 'New customers', icon: UserPlus },
+  { key: 'new_with_contact', tone: 'customers', label: 'New customers (with email/phone)', icon: BadgeCheck },
+  { key: 'returning_customers', tone: 'customers', label: 'Returning customers', icon: UserCheck },
 ]
 
 // Salon groups the chart can show (value = API field of each month), like the old Looker page's
@@ -23,9 +23,5 @@ export const SALON_GROUPS = [
   { value: 'inactive', label: 'Inactive', title: 'inactive salons' },
 ]
 
-// Measures the chart can show (value = API field of each month; label = switch text; title = chart title).
-export const CHART_MEASURES = [
-  { value: 'customers', label: 'Total', title: 'Total customers' },
-  { value: 'new_customers', label: 'New', title: 'New customers' },
-  { value: 'returning_customers', label: 'Returning', title: 'Returning customers' },
-]
+// Chart measures (Total / New / Returning) are shared with Trends: utils/chartMeasures.js
+export { CHART_MEASURES } from '../../utils/chartMeasures.js'

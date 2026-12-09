@@ -55,12 +55,38 @@ class SalesFilters(BaseModel):
         return self
 
 
-def build_filter_sql(filters: SalesFilters) -> tuple[str, list[Param]]:
-    """Return ('AND col IN UNNEST(@name) ...', params) for every filter that has choices."""
+class TrendsFilters(BaseModel):
+    """Trends page choices: any dates up to 10 years (it shows long monthly trends), plus the salon
+    and data source pills. An empty tuple means "all"."""
+
+    model_config = ConfigDict(frozen=True)
+
+    start_date: date
+    end_date: date
+    salon: tuple[str, ...] = ()
+    data_source: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def check_dates(self) -> "TrendsFilters":
+        if self.end_date < self.start_date:
+            raise ValueError("end_date must be on or after start_date")
+        if (self.end_date - self.start_date).days + 1 > TRENDS_MAX_DAYS:
+            raise ValueError("date range can be at most 10 years")
+        return self
+
+
+TRENDS_MAX_DAYS = 3660
+
+
+def build_filter_sql(filters: BaseModel) -> tuple[str, list[Param]]:
+    """Return ('AND col IN UNNEST(@name) ...', params) for every filter that has choices.
+
+    Works for SalesFilters and TrendsFilters: a filter the model doesn't have counts as "all".
+    """
     clauses: list[str] = []
     params: list[Param] = []
     for name, expression in FILTER_COLUMNS.items():
-        values = getattr(filters, name)
+        values = getattr(filters, name, ())
         if values:
             clauses.append(f"AND {expression} IN UNNEST(@{name})")
             params.append(array(name, "STRING", values))
@@ -69,3 +95,37 @@ def build_filter_sql(filters: SalesFilters) -> tuple[str, list[Param]]:
 
 def date_range_params(start: date, end: date) -> list[Param]:
     return [scalar("start_date", "DATE", start), scalar("end_date", "DATE", end)]
+
+
+class NpsFilters(BaseModel):
+    """NPS page choices: any dates up to 10 years (few answers a month, so long trends matter)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    start_date: date
+    end_date: date
+
+    @model_validator(mode="after")
+    def check_dates(self) -> "NpsFilters":
+        if self.end_date < self.start_date:
+            raise ValueError("end_date must be on or after start_date")
+        if (self.end_date - self.start_date).days + 1 > TRENDS_MAX_DAYS:
+            raise ValueError("date range can be at most 10 years")
+        return self
+
+
+class EcommerceFilters(BaseModel):
+    """Ecommerce channels page choices: dates only, up to a year (compared with the year before)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    start_date: date
+    end_date: date
+
+    @model_validator(mode="after")
+    def check_dates(self) -> "EcommerceFilters":
+        if self.end_date < self.start_date:
+            raise ValueError("end_date must be on or after start_date")
+        if (self.end_date - self.start_date).days + 1 > get_settings().max_range_days:
+            raise ValueError(f"date range can be at most {get_settings().max_range_days} days")
+        return self

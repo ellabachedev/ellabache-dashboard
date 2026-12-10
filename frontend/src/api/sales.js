@@ -26,3 +26,8 @@ export function getSalesBreakdown(page, filters, by, topN = 10) {
 export function getFilterOptions() {
   return apiGet('/filters/options')
 }
+
+// Sales per month: the last 13 months up to the end date, vs the same months last year.
+export function getSalesMonthly(page, filters) {
+  return apiGet(`/${page}/monthly`, filters)
+}

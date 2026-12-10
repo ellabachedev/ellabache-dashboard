@@ -28,7 +28,8 @@ export const KPI_SECTIONS = [
 ]
 
 export const BREAKDOWNS = [
-  { by: 'category', title: 'By treatment category' },
+  // Top 8 + Others: the long tail of small categories is one grey row.
+  { by: 'category', title: 'By treatment category', topN: 8 },
   { by: 'state', title: 'By state' },
   { by: 'salon', title: 'By salon' },
 ]

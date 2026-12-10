@@ -60,6 +60,9 @@ def test_all_customers_summary_bands_and_groups(fake_bq):
     assert response.groups[2].avg_value == approx(2557.97, abs=0.01)
     assert response.groups[1].customers == 0
     assert response.zero_spend_customers == 44333
+    # Shares of everyone who bought; with the $0-spend slice the page's donut adds to 100%
+    assert response.zero_spend_share == approx(44333 / 682583)
+    assert response.groups[0].customer_share == approx(563591 / 682583)
     assert "today" in fake_bq.calls_for("lifetime_all")[0]["params"]
 
 

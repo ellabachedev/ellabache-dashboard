@@ -20,7 +20,11 @@ export default function TrendsChart({ query, months, channelLabel }) {
 
   return (
     <section>
-      <SectionTitle title="Month by month" note="Each month against the same month last year." tags={[SOURCE_TAG]} />
+      <SectionTitle
+        title="Month by month"
+        note="The last 13 months, each against the same month last year."
+        tags={[SOURCE_TAG]}
+      />
       <ChartCard
         // "…, all channels" / "…, salons" / "…, Shopify" (a brand name keeps its capital)
         title={`${title} per month, ${channelLabel === 'Shopify' ? channelLabel : channelLabel.toLowerCase()}`}

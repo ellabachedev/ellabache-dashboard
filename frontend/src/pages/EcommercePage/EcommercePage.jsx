@@ -3,14 +3,16 @@ import PageHeader from '../../components/PageHeader.jsx'
 import PeriodSummary from '../../components/PeriodSummary.jsx'
 import Reveal from '../../components/Reveal.jsx'
 import { useFilters } from '../../hooks/useFilters.js'
+import { useCountry } from '../../hooks/useCountry.js'
 import { ONE_YEAR_DAYS, toIsoDate } from '../../utils/dates.js'
 import { DEFAULT_PRESET, SHOPIFY_TAG, STORE_CARDS } from './ecommerceConfig.js'
 import KpiSection from './KpiSection.jsx'
 import MonthlyPerformance from './MonthlyPerformance.jsx'
 import { STORE_HELP } from './metricHelp.js'
+import CountrySwitch from './CountrySwitch.jsx'
 import CustomerTypesSection from './CustomerTypesSection.jsx'
 import StoreFunnelSection from './StoreFunnelSection.jsx'
-import { useCustomerTypes, useFunnel, useMonthly, useStore } from './useEcommerce.js'
+import { useCustomerTypes, useFunnelDetails, useMonthly, useStore } from './useEcommerce.js'
 
 // Online – Online store (Shopify + BigQuery): store performance, month by month, new vs returning
 // customers. Online bookings, Traffic sources and Ads have their own pages (owner, 10 Dec 2026),
@@ -19,9 +21,12 @@ export default function EcommercePage() {
   const { filters, setDateRange, clearChoices } = useFilters([], {
     defaultPreset: DEFAULT_PRESET,
   })
-  const store = useStore(filters)
-  const funnel = useFunnel(filters)
-  const monthly = useMonthly(filters)
+  const { country, chooseCountry } = useCountry()
+  // Visits, the funnel and conversion rates follow the country switch; sales and orders do not.
+  const visitFilters = { ...filters, country }
+  const store = useStore(visitFilters)
+  const funnelDetails = useFunnelDetails(visitFilters)
+  const monthly = useMonthly(visitFilters)
   const customerTypes = useCustomerTypes(filters)
   // Every section uses the same dates; take them from the first answer that has them.
   const first = [store, monthly, customerTypes].find((q) => q.data?.period)?.data
@@ -31,8 +36,7 @@ export default function EcommercePage() {
     <>
       <PageHeader
         section="Online"
-        title="Online store"
-        subtitle="How the online store (Shopify) is doing: sales, orders, visit to purchase and new vs returning customers."
+        title="Online store performance"
         meta={
           <PeriodSummary
             period={period}
@@ -50,6 +54,7 @@ export default function EcommercePage() {
             onDateChange={setDateRange}
             onClear={clearChoices}
             maxDays={ONE_YEAR_DAYS}
+            extra={<CountrySwitch value={country} onChange={chooseCountry} />}
           />
         </Reveal>
 
@@ -64,7 +69,7 @@ export default function EcommercePage() {
           />
         </Reveal>
         <Reveal step={2}>
-          <StoreFunnelSection query={funnel} />
+          <StoreFunnelSection filters={visitFilters} details={funnelDetails} />
         </Reveal>
         <Reveal step={3}>
           <MonthlyPerformance query={monthly} />

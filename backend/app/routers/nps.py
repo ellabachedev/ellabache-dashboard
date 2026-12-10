@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import ValidationError
 
-from app.schemas.nps import NpsCommentsResponse, NpsOverviewResponse
+from app.schemas.nps import CommentSort, NpsCommentsResponse, NpsOverviewResponse
 from app.services.filters import NpsFilters
 from app.services.nps import get_nps_overview
 from app.services.nps_comments import get_nps_comments
@@ -36,6 +36,10 @@ def nps_comments(
     search: Annotated[str, Query(max_length=100)] = "",
     limit: Annotated[int, Query(ge=1, le=50)] = 10,
     offset: Annotated[int, Query(ge=0)] = 0,
+    sort_by: CommentSort = "answered_at",
+    sort_dir: Literal["asc", "desc"] = "desc",
 ) -> NpsCommentsResponse:
-    """Answers in the dates, newest first; optional group and text search. No names or emails."""
-    return get_nps_comments(_filters(start_date, end_date), category, search.strip(), limit, offset)
+    """Answers in the dates (newest first by default); group, text search, sort. No names/emails."""
+    return get_nps_comments(
+        _filters(start_date, end_date), category, search.strip(), limit, offset, sort_by, sort_dir
+    )

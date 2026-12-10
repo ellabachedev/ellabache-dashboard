@@ -63,14 +63,15 @@ function HeaderCell({ col, sort }) {
 }
 
 // Table with numeric columns right-aligned, plus Previous / Next paging.
-// columns: [{ key, label, numeric, format, bar, sortable }]; paging: { offset, limit, total, onChange }.
+// columns: [{ key, label, numeric, format, bar, sortable }]; paging (optional): { offset, limit, total, onChange }.
 // sort (optional): { by, dir, onChange(key, dir) } makes `sortable` column headers clickable.
 // bar: true adds a slim in-cell bar so rows can be compared at a glance.
 // showRank adds a rank badge counting from the first row of the current page.
 // isMuted (optional): row -> true for rows that are not a real item (e.g. "No salon recorded"):
 // grey text and no rank.
 export default function DataTable({ columns, rows, rowKey, paging, sort, showRank = false, isMuted }) {
-  const { offset, limit, total, onChange } = paging
+  // No paging (short tables): every row shows and there is no Previous / Next footer
+  const { offset, limit, total, onChange } = paging ?? { offset: 0, limit: rows.length, total: rows.length }
   const from = total === 0 ? 0 : offset + 1
   const to = Math.min(offset + limit, total)
 
@@ -134,22 +135,24 @@ export default function DataTable({ columns, rows, rowKey, paging, sort, showRan
         </table>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-2.5 text-[0.8125rem] text-body">
-        <span className="tabular">
-          <span className="font-medium text-heading">
-            {from}–{to}
-          </span>{' '}
-          of {total.toLocaleString('en-AU')} items
-        </span>
-        <div className="flex gap-2">
-          <Button size="sm" disabled={offset === 0} onClick={() => onChange(Math.max(0, offset - limit))}>
-            <ChevronLeft size={14} aria-hidden="true" /> Previous
-          </Button>
-          <Button size="sm" disabled={to >= total} onClick={() => onChange(offset + limit)}>
-            Next <ChevronRight size={14} aria-hidden="true" />
-          </Button>
+      {paging && (
+        <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-2.5 text-[0.8125rem] text-body">
+          <span className="tabular">
+            <span className="font-medium text-heading">
+              {from}–{to}
+            </span>{' '}
+            of {total.toLocaleString('en-AU')} items
+          </span>
+          <div className="flex gap-2">
+            <Button size="sm" disabled={offset === 0} onClick={() => onChange(Math.max(0, offset - limit))}>
+              <ChevronLeft size={14} aria-hidden="true" /> Previous
+            </Button>
+            <Button size="sm" disabled={to >= total} onClick={() => onChange(offset + limit)}>
+              Next <ChevronRight size={14} aria-hidden="true" />
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

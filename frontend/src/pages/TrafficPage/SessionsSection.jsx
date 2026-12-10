@@ -2,10 +2,12 @@ import { lazy, Suspense } from 'react'
 import ChangeChip from '../../components/ChangeChip.jsx'
 import ChartCard from '../../components/ChartCard.jsx'
 import StaleWarning from '../../components/DataUpdated.jsx'
+import InfoLabel from '../../components/InfoLabel.jsx'
 import SectionTitle from '../../components/SectionTitle.jsx'
 import { LoadingBlock } from '../../components/StateViews.jsx'
 import { formatCount, formatMonth } from '../../utils/format.js'
 import { GA4_TAG } from '../EcommercePage/ecommerceConfig.js'
+import { TRAFFIC_VISITS_HELP } from '../EcommercePage/metricHelp.js'
 import YearLegend from '../EcommercePage/YearLegend.jsx'
 
 // lazy: the chart library downloads separately, after the rest of the page shows.
@@ -22,7 +24,7 @@ export default function SessionsSection({ query, country }) {
       <SectionTitle title="Visits per month" tags={[GA4_TAG]} />
       <StaleWarning status={query.data?.status} className="mb-2.5" />
       <ChartCard
-        title="Website visits (sessions)"
+        title={<InfoLabel label="Website visits (sessions)" help={TRAFFIC_VISITS_HELP} />}
         subtitle={
           country === 'all'
             ? 'All countries, one line per year (includes overseas bot traffic since May 2026)'

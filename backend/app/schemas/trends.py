@@ -10,7 +10,14 @@ from app.schemas.common import ComparisonPeriodInfo, DataStatus, KpiValue
 Channel = Literal["all", "salons", "online"]
 
 
-class TrendMonth(BaseModel):
+class TrendCounts(BaseModel):
+    customers: KpiValue
+    new_customers: KpiValue = Field(description="First-ever purchase in this channel")
+    returning_customers: KpiValue = Field(description="Customers − new")
+    new_with_contact: KpiValue = Field(description="New customers with email or phone")
+
+
+class TrendMonth(TrendCounts):
     month: date = Field(description="First day of the month")
     to_date: bool = Field(
         description=(
@@ -18,20 +25,21 @@ class TrendMonth(BaseModel):
             "compared with the same days last year"
         )
     )
-    customers: KpiValue
-    new_customers: KpiValue = Field(description="First-ever purchase in this channel")
-    returning_customers: KpiValue = Field(description="Customers − new")
-    new_with_contact: KpiValue = Field(description="New customers with email or phone")
 
 
 class ChannelTrend(BaseModel):
     channel: Channel
-    months: list[TrendMonth] = Field(description="Oldest first")
+    totals: TrendCounts = Field(
+        description="The chosen dates vs the same dates last year (score cards)"
+    )
+    months: list[TrendMonth] = Field(
+        description="The last 13 months up to the end date, oldest first (chart and table)"
+    )
 
 
 class TrendsResponse(BaseModel):
     period: ComparisonPeriodInfo
-    start_month: date
+    start_month: date = Field(description="First month of the chart (13 months up to the end date)")
     end_month: date
     channels: list[ChannelTrend]
     notes: list[str]

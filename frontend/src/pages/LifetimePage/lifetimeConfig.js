@@ -34,3 +34,5 @@ export const ALL_CARDS = [
 
 // Where customers buy (API group → label). Channel names as on every page.
 export const GROUP_LABELS = { salons: 'Salons only', shopify: 'Shopify only', both: 'Salons and Shopify' }
+// Customers with orders but $0 spend (free items only): in no group, shown as a grey slice
+export const ZERO_SPEND_LABEL = '$0 spend (free items)'

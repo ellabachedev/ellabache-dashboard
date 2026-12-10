@@ -6,7 +6,7 @@ from app.schemas.sales import ItemRow, ItemSortField, ItemsTableResponse, SortDi
 from app.services.filters import SalesFilters, build_filter_sql, date_range_params
 from app.services.freshness import SALES_TABLE
 from app.services.periods import cache_ttl_for
-from app.services.sales_sections import SECTION_SCOPES, SalesSection
+from app.services.sales_sections import LIST_SCOPES, SalesSection
 from app.services.status import data_status
 
 MAX_PAGE_SIZE = 500
@@ -43,7 +43,7 @@ def get_items_table(
             table=bq.table(SALES_TABLE),
             filters=filter_sql,
             order_by=order_by,
-            section_scope=SECTION_SCOPES[section],
+            section_scope=LIST_SCOPES[section],
         )
         params += date_range_params(filters.start_date, filters.end_date)
         params += [

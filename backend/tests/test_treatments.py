@@ -82,8 +82,15 @@ def test_treatments_endpoints_use_treatment_scope(fake_bq):
             "total_rows": 1,
         }
     ]
-    fake_bq.responses["treatments_breakdown_salon"] = [
-        {"label": "Pacific Fair", "revenue": 60000.0, "grand_total": 1368621.46, "group_count": 50}
+    fake_bq.responses["treatments_breakdown_all"] = [
+        {
+            "dimension": "salon",
+            "label": "Pacific Fair",
+            "revenue": 60000.0,
+            "grand_total": 1368621.46,
+            "group_count": 50,
+            "is_unknown": False,
+        }
     ]
     client = TestClient(app)
     params = {"start_date": "2026-11-01", "end_date": "2026-11-23"}
@@ -100,7 +107,7 @@ def test_treatments_endpoints_use_treatment_scope(fake_bq):
     breakdown = client.get("/api/treatments/breakdown", params=params | {"by": "salon"})
     assert breakdown.status_code == 200
     assert breakdown.json()["bars"][-1]["label"] == "Others"
-    assert TREATMENT_SCOPE in fake_bq.calls_for("treatments_breakdown_salon")[0]["sql"]
+    assert TREATMENT_SCOPE in fake_bq.calls_for("treatments_breakdown_all")[0]["sql"]
 
 
 def test_products_page_keeps_product_scope(fake_bq):

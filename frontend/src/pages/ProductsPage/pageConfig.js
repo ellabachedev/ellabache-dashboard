@@ -29,7 +29,8 @@ export const KPI_SECTIONS = [
 ]
 
 export const BREAKDOWNS = [
-  { by: 'category', title: 'By category' },
+  // Top 8 + Others: the long tail of small categories is one grey row.
+  { by: 'category', title: 'By category', topN: 8 },
   { by: 'state', title: 'By state' },
   { by: 'salon', title: 'By salon' },
 ]
@@ -43,5 +44,5 @@ export const ITEMS_LABELS = {
   quantity: 'Units sold',
   search: 'Search products…',
   empty: 'No items for these filters.',
-  subtitle: 'Every product line, ranked by sales',
+  subtitle: 'Every product line (gift cards not included), ranked by sales',
 }

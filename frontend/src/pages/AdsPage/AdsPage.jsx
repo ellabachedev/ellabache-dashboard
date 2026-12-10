@@ -25,8 +25,7 @@ export default function AdsPage() {
     <>
       <PageHeader
         section="Online"
-        title="Ads"
-        subtitle="What we spend on Google Ads and Meta Ads, and what that spend brings back."
+        title="Ad performance"
         meta={
           <PeriodSummary
             period={period}

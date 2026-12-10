@@ -14,12 +14,22 @@ export function formatMoney(value) {
 // Table money: whole dollars, e.g. $12,345 (CLAUDE.md §7: no cents in tables).
 export function formatMoneyWhole(value) {
   if (value === null || value === undefined) return '—'
-  return value.toLocaleString(LOCALE, { style: 'currency', currency: 'AUD', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 })
+  return value.toLocaleString(LOCALE, {
+    style: 'currency',
+    currency: 'AUD',
+    currencyDisplay: 'narrowSymbol',
+    maximumFractionDigits: 0,
+  })
 }
 
 // Chart axes: money without decimals, e.g. $50K, $1.2M, $800 (CLAUDE.md §7).
 export function formatMoneyAxis(value) {
-  return value.toLocaleString(LOCALE, { style: 'currency', currency: 'AUD', notation: 'compact', currencyDisplay: 'narrowSymbol' })
+  return value.toLocaleString(LOCALE, {
+    style: 'currency',
+    currency: 'AUD',
+    notation: 'compact',
+    currencyDisplay: 'narrowSymbol',
+  })
 }
 
 // Chart labels: like formatMoney, but small amounts in whole dollars ($800, not $800.00),

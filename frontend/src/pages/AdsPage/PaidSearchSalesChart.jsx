@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import EChart from '../../components/EChart.jsx'
-import ChartLegend from './ChartLegend.jsx'
+import ChartLegend from '../../components/ChartLegend.jsx'
 import { tooltipStyle } from '../../theme/chartColors.js'
 import { formatMoney, formatMoneyAxis, formatMonth } from '../../utils/format.js'
 import { monthAxis, monthPointSize } from '../../utils/monthAxis.js'

@@ -7,7 +7,10 @@ import { formatCount, formatMoney, formatMoneyAxis, formatMoneyShort } from '../
 // Short name under a column: drops "Sample" / "Bonus" / "GWP" (the colour and legend show the
 // type) and cuts long names; the tooltip shows the full name.
 function shortName(title) {
-  const name = title.replace(/\b(sample|bonus|gwp)\b/gi, '').replace(/\s+/g, ' ').trim()
+  const name = title
+    .replace(/\b(sample|bonus|gwp)\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim()
   return name.length > 26 ? `${name.slice(0, 25)}…` : name
 }
 
@@ -29,7 +32,15 @@ export default function GiftColumnsChart({ products, measure }) {
           axisLine: { lineStyle: { color: c.grid } },
           axisTick: { show: false },
           // Every name shown, wrapped onto two lines under its column
-          axisLabel: { color: c.label, fontSize: 11, interval: 0, width: 92, overflow: 'break', lineHeight: 14, margin: 10 },
+          axisLabel: {
+            color: c.label,
+            fontSize: 11,
+            interval: 0,
+            width: 92,
+            overflow: 'break',
+            lineHeight: 14,
+            margin: 10,
+          },
         },
         yAxis: {
           type: 'value',
@@ -78,7 +89,11 @@ export default function GiftColumnsChart({ products, measure }) {
 
   return (
     <>
-      <EChart buildOption={buildOption} height={300} ariaLabel={`Top gift products by ${isMoney ? 'order sales' : 'units given'}`} />
+      <EChart
+        buildOption={buildOption}
+        height={300}
+        ariaLabel={`Top gift products by ${isMoney ? 'order sales' : 'units given'}`}
+      />
       {/* Same numbers as text for screen readers */}
       <ul className="sr-only">
         {products.map((p) => (

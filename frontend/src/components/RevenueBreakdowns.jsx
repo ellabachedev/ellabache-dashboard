@@ -10,11 +10,12 @@ import { BarListSkeleton } from './Skeleton.jsx'
 // Left column heading for each breakdown.
 const NAME_LABELS = { category: 'Category', state: 'State', salon: 'Salon', item: 'Item' }
 
-// "Others" and "(No …)" / "(Unknown …)" buckets are not real categories: shown in grey.
+// "Others" and "(No …)" / "(Unknown …)" buckets are not real categories: shown in grey. The API
+// already lists them after the named rows, so a data gap never tops the list.
 const isBucket = (label) => label === 'Others' || label.startsWith('(')
 
-function BreakdownPanel({ page, filters, by, title, totalLabel }) {
-  const query = useSalesBreakdown(page, filters, by)
+function BreakdownPanel({ page, filters, by, title, totalLabel, topN = 10 }) {
+  const query = useSalesBreakdown(page, filters, by, topN)
   // useMemo: only rebuild the rows when new data arrives.
   const bars = useMemo(
     () =>
@@ -31,7 +32,7 @@ function BreakdownPanel({ page, filters, by, title, totalLabel }) {
     // No date chip: the page period is shown once, under the page title.
     <ChartCard
       title={title}
-      subtitle="Top 10 by sales"
+      subtitle={`Top ${topN} by sales`}
       skeleton={<BarListSkeleton />}
       query={query}
       isEmpty={(data) => data.bars.length === 0}
@@ -53,7 +54,7 @@ function BreakdownPanel({ page, filters, by, title, totalLabel }) {
 }
 
 // A row of ranked "Revenue by …" panels for a sales page.
-// page: 'products' | 'treatments'; breakdowns: [{ by, title }]; totalLabel: e.g. "Total product revenue".
+// page: 'products' | 'treatments'; breakdowns: [{ by, title, topN? }] (topN default 10); totalLabel: e.g. "Total product revenue".
 export default function RevenueBreakdowns({ page, filters, breakdowns, title, totalLabel }) {
   return (
     <section>
@@ -63,8 +64,18 @@ export default function RevenueBreakdowns({ page, filters, breakdowns, title, to
         {breakdowns.map((chart, index) => (
           // min-w-0: lets a panel shrink below its longest label (long names are cut with "…"),
           // so it never pushes the page wider than a phone screen.
-          <div key={chart.by} className={`min-w-0 ${index === breakdowns.length - 1 ? 'md:col-span-2 xl:col-span-1' : ''}`}>
-            <BreakdownPanel page={page} filters={filters} by={chart.by} title={chart.title} totalLabel={totalLabel} />
+          <div
+            key={chart.by}
+            className={`min-w-0 ${index === breakdowns.length - 1 ? 'md:col-span-2 xl:col-span-1' : ''}`}
+          >
+            <BreakdownPanel
+              page={page}
+              filters={filters}
+              by={chart.by}
+              title={chart.title}
+              totalLabel={totalLabel}
+              topN={chart.topN}
+            />
           </div>
         ))}
       </div>

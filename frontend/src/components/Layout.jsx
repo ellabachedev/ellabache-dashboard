@@ -18,34 +18,35 @@ import {
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { usePresence } from '../hooks/usePresence.js'
+import { prefetchPage } from '../pages/pageLoaders.js'
 import BrandLogo from './BrandLogo.jsx'
 
-// Left menu, grouped like the old report; names say what each page shows (owner, 10 Dec 2026). Items with a `path` are built and clickable.
+// Left menu, grouped like the old report; short business names, the same as each page title (owner, 10 Dec 2026). Items with a `path` are built and clickable.
 const MENU = [
   {
     section: 'Sales',
     items: [
       { id: 'products', label: 'Product sales', icon: ShoppingBag, path: '/products' },
       { id: 'treatments', label: 'Treatment sales', icon: Sparkles, path: '/treatments' },
-      { id: 'salons', label: 'Customers by salon', icon: Store, path: '/salons' },
-      { id: 'gifts', label: 'Free gifts', icon: Gift, path: '/gifts' },
+      { id: 'salons', label: 'Salon performance', icon: Store, path: '/salons' },
+      { id: 'gifts', label: 'Gift product performance', icon: Gift, path: '/gifts' },
     ],
   },
   {
     section: 'Customers',
     items: [
-      { id: 'trends', label: 'Monthly customers', icon: TrendingUp, path: '/trends' },
+      { id: 'trends', label: 'Customer trends', icon: TrendingUp, path: '/trends' },
       { id: 'ltv', label: 'Customer lifetime value', icon: Gem, path: '/lifetime-value' },
-      { id: 'nps', label: 'Satisfaction (NPS)', icon: Smile, path: '/nps' },
+      { id: 'nps', label: 'Net Promoter Score (NPS)', icon: Smile, path: '/nps' },
     ],
   },
   {
     section: 'Online',
     items: [
-      { id: 'ecommerce', label: 'Online store', icon: Globe, path: '/ecommerce' },
+      { id: 'ecommerce', label: 'Online store performance', icon: Globe, path: '/ecommerce' },
       { id: 'bookings', label: 'Online bookings', icon: CalendarCheck, path: '/bookings' },
-      { id: 'sources', label: 'Traffic sources', icon: Share2, path: '/traffic' },
-      { id: 'ads', label: 'Ads', icon: Megaphone, path: '/ads' },
+      { id: 'sources', label: 'Traffic & acquisition', icon: Share2, path: '/traffic' },
+      { id: 'ads', label: 'Ad performance', icon: Megaphone, path: '/ads' },
     ],
   },
 ]
@@ -69,7 +70,11 @@ function MenuItem({ item, active, search, onNavigate }) {
   const Icon = item.icon
   // Built pages are links (keeping the chosen dates); unbuilt ones are plain rows.
   const Row = item.path ? Link : 'span'
-  const linkProps = item.path ? { to: `${item.path}${search}`, onClick: onNavigate } : {}
+  // Hovering or tabbing to a link starts downloading that page, so the click feels instant.
+  const warmUp = () => prefetchPage(item.path)
+  const linkProps = item.path
+    ? { to: `${item.path}${search}`, onClick: onNavigate, onMouseEnter: warmUp, onFocus: warmUp }
+    : {}
   return (
     <li>
       <Row
@@ -162,7 +167,8 @@ function Sidebar({ activePage, dateSearch, collapsed, onToggle, onClose }) {
                   <MenuItem
                     key={item.id}
                     item={item}
-                    active={item.id === activePage}
+                    // Compare with the page address (ids like "ltv" differ from "/lifetime-value").
+                    active={item.path === `/${activePage}`}
                     search={dateSearch}
                     onNavigate={onClose}
                   />

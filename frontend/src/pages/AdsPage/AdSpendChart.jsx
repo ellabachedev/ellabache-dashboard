@@ -1,23 +1,32 @@
 import { useCallback } from 'react'
+import ChartLegend from '../../components/ChartLegend.jsx'
 import EChart from '../../components/EChart.jsx'
 import { tooltipStyle } from '../../theme/chartColors.js'
 import { formatMoney, formatMoneyAxis, formatMonth } from '../../utils/format.js'
 import { monthAxis } from '../../utils/monthAxis.js'
 
 // Stacked columns per month: Google Ads (blue) under Meta Ads (orange), so the height is the total;
-// a dashed line marks last year's total for the same month.
+// a dashed line marks last year's total for the same month. The month in progress is drawn lighter
+// (it is only "to date"). months: API `months`, always the last 13 months.
+const LAST_YEAR = {
+  key: 'last_year',
+  label: 'Total last year',
+  swatch: 'w-4 border-t-2 border-dashed border-heading opacity-60',
+}
+const TO_DATE = { key: 'to_date', label: 'Lighter = month to date', colour: 'var(--eb-chart-1)', faded: true }
+
 const PARTS = [
   {
     key: 'google',
     label: 'Google Ads',
     colour: (c) => c.series[0],
-    swatch: 'bg-[var(--eb-chart-1)]',
+    swatch: 'h-2.5 w-2.5 rounded-sm bg-[var(--eb-chart-1)]',
   },
   {
     key: 'meta',
     label: 'Meta Ads',
     colour: (c) => c.series[1],
-    swatch: 'bg-[var(--eb-chart-2)]',
+    swatch: 'h-2.5 w-2.5 rounded-sm bg-[var(--eb-chart-2)]',
   },
 ]
 
@@ -60,7 +69,7 @@ export default function AdSpendChart({ months }) {
           type: 'bar',
           stack: 'spend',
           barMaxWidth: 34,
-          data: months.map((row) => row[part.key]),
+          data: months.map((row) => ({ value: row[part.key], itemStyle: row.to_date ? { opacity: 0.45 } : undefined })),
           // Round only the top of the stack
           itemStyle: {
             color: part.colour(c),
@@ -90,24 +99,14 @@ export default function AdSpendChart({ months }) {
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap gap-2 text-xs text-body" aria-hidden="true">
-        {PARTS.map((p) => (
-          <span
-            key={p.key}
-            className="glass glass-capsule inline-flex items-center gap-2 rounded-full px-2.5 py-1 font-medium"
-          >
-            <span className={`h-2.5 w-2.5 rounded-sm ${p.swatch}`} /> {p.label}
-          </span>
-        ))}
-        <span className="glass glass-capsule inline-flex items-center gap-2 rounded-full px-2.5 py-1 font-medium">
-          <span className="w-4 border-t-2 border-dashed border-heading opacity-60" /> Total last year
-        </span>
-      </div>
+      <ChartLegend items={[...PARTS, LAST_YEAR, ...(months.some((m) => m.to_date) ? [TO_DATE] : [])]} />
       <EChart buildOption={buildOption} height={220} ariaLabel="Ad spend per month, Google Ads and Meta Ads" />
       <ul className="sr-only">
         {months.map((row) => (
           <li key={row.month}>
-            {formatMonth(row.month)}: Google Ads {formatMoney(row.google)}, Meta Ads {formatMoney(row.meta)}
+            {formatMonth(row.month)}
+            {row.to_date ? ' (to date)' : ''}: Google Ads {formatMoney(row.google)}, Meta Ads {formatMoney(row.meta)},
+            last year {formatMoney(row.total_last_year)}
           </li>
         ))}
       </ul>

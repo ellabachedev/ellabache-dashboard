@@ -27,9 +27,7 @@ function ShareHighlight({ label, share, help }) {
         <PieChart size={11} strokeWidth={2.25} />
       </span>
       <span className="flex min-w-0 items-baseline gap-1 sm:whitespace-nowrap">
-        <span className="font-display font-bold text-accent tabular-nums">
-          {formatPercent(share.value, 0)}
-        </span>
+        <span className="font-display font-bold text-accent tabular-nums">{formatPercent(share.value, 0)}</span>
         {/* Full sentence so it says what the % is: "66% of total sales are from treatments" */}
         <span className="text-heading">
           of <InfoLabel label="total sales" help={help} /> are from {label.toLowerCase()}
@@ -39,7 +37,9 @@ function ShareHighlight({ label, share, help }) {
         <>
           {/* Divider only on one line (sm up); on phones "last year" sits on its own line */}
           <span aria-hidden="true" className="hidden h-3.5 w-px bg-line sm:block" />
-          <span className="pl-7 text-xs whitespace-nowrap text-subtle sm:pl-0">last year {formatPercent(share.previous, 0)}</span>
+          <span className="pl-7 text-xs whitespace-nowrap text-subtle sm:pl-0">
+            last year {formatPercent(share.previous, 0)}
+          </span>
         </>
       )}
     </div>

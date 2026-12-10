@@ -18,6 +18,7 @@ class SpendBand(BaseModel):
 class BuyerGroup(BaseModel):
     group: Literal["salons", "shopify", "both"]
     customers: int
+    customer_share: float = Field(description="Share of everyone who has ever bought (0.25 = 25%)")
     avg_value: float = Field(description="Average spend per customer, all time")
     orders_per_customer: float
     lifespan_years: float
@@ -39,6 +40,9 @@ class LifetimeAllResponse(BaseModel):
     bands: list[SpendBand] = Field(description="Lowest spend first")
     groups: list[BuyerGroup] = Field(description="Salons only, Shopify only, both")
     zero_spend_customers: int = Field(description="Bought but spent $0 (e.g. free items): no group")
+    zero_spend_share: float = Field(
+        description="Their share of everyone who has ever bought; with the groups it makes 100%"
+    )
     status: DataStatus
 
 

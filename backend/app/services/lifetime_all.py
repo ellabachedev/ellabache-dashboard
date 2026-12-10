@@ -58,10 +58,13 @@ def shape(rows: list[dict[str, Any]]) -> dict[str, Any]:
         )
 
     groups_by_key = {r["key"]: r for r in rows if r["kind"] == "group"}
+    # Orders but $0 spend (free items only, ~6% of buyers): in no group, shown as its own slice
+    zero_spend = groups_by_key.get("none", {}).get("customers") or 0
     groups = [
         BuyerGroup(
             group=name,
             customers=groups_by_key.get(name, {}).get("customers") or 0,
+            customer_share=_ratio(groups_by_key.get(name, {}).get("customers"), customers),
             avg_value=_ratio(
                 groups_by_key.get(name, {}).get("total_value"),
                 groups_by_key.get(name, {}).get("customers"),
@@ -87,7 +90,8 @@ def shape(rows: list[dict[str, Any]]) -> dict[str, Any]:
         ),
         "bands": bands,
         "groups": groups,
-        "zero_spend_customers": groups_by_key.get("none", {}).get("customers") or 0,
+        "zero_spend_customers": zero_spend,
+        "zero_spend_share": _ratio(zero_spend, customers),
     }
 
 

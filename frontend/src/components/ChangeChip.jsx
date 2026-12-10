@@ -42,7 +42,10 @@ export default function ChangeChip({
   )
   if (compact) return rate
   return (
-    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs" title={`Same dates last year: ${previousText}`}>
+    <span
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs"
+      title={`Same dates last year: ${previousText}`}
+    >
       {rate}
       {/* Says exactly what the second number is: the same dates last year */}
       <span className={`whitespace-nowrap ${note}`}>vs {previousText} last year</span>

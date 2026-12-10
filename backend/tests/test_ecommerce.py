@@ -157,16 +157,37 @@ def test_ad_spend_totals_and_months(fake_bq) -> None:
         {"period": "current", "platform": "meta", "month": date(2026, 11, 1), "spend": 29189.87},
         {"period": "previous", "platform": "google", "month": date(2025, 11, 1), "spend": 29734.3},
         {"period": "previous", "platform": "meta", "month": date(2025, 11, 1), "spend": 31428.83},
+        {"period": "chart", "platform": "google", "month": date(2026, 11, 1), "spend": 22591.46},
+        {"period": "chart", "platform": "meta", "month": date(2026, 11, 1), "spend": 29189.87},
+        {"period": "chart", "platform": "meta", "month": date(2026, 1, 1), "spend": 500.0},
+        {
+            "period": "chart_last_year",
+            "platform": "google",
+            "month": date(2025, 11, 1),
+            "spend": 29734.3,
+        },
+        {
+            "period": "chart_last_year",
+            "platform": "meta",
+            "month": date(2025, 11, 1),
+            "spend": 31428.83,
+        },
     ]
     result = get_ad_spend(NOV)
 
     assert result.kpis.total.value == pytest.approx(51781.33)
     assert result.kpis.meta.previous == pytest.approx(31428.83)
-    assert len(result.months) == 1
-    month = result.months[0]
-    assert month.to_date is False and month.total_last_year == pytest.approx(61163.13)
+    # The chart always shows 13 months ending with the end month, whatever the dates.
+    assert len(result.months) == 13
+    assert result.months[0].month == date(2025, 11, 1)
+    assert result.months[2].total == pytest.approx(500.0)
+    month = result.months[-1]
+    assert month.to_date is False and month.total == pytest.approx(51781.33)
+    assert month.total_last_year == pytest.approx(61163.13)
     params = fake_bq.calls_for("ecommerce_ad_spend")[0]["params"]
     assert params["previous_start"] == date(2025, 11, 1)
+    assert params["months_start"] == date(2025, 11, 1)
+    assert params["months_last_year_start"] == date(2024, 11, 1)
 
 
 def test_ad_spend_part_month_and_no_spend_last_year(fake_bq) -> None:
@@ -175,7 +196,9 @@ def test_ad_spend_part_month_and_no_spend_last_year(fake_bq) -> None:
     ]
     filters = EcommerceFilters(start_date=date(2026, 11, 10), end_date=date(2026, 11, 20))
     result = get_ad_spend(filters)
-    assert result.months[0].to_date is True
+    # Only the month in progress is "to date"; earlier chart months are whole months.
+    assert result.months[-1].to_date is True
+    assert not any(m.to_date for m in result.months[:-1])
     assert result.kpis.google.value == 0 and result.kpis.google.previous is None
 
 
@@ -273,20 +296,34 @@ def test_funnel_steps_and_drops():
 
     now = {
         "sessions": 102903,
+        "browsed": 46148,
         "sessions_with_cart_additions": 8102,
         "sessions_that_reached_checkout": 5517,
         "sessions_that_completed_checkout": 3458,
     }
     before = {
         "sessions": 127044,
+        "browsed": 60000,
         "sessions_with_cart_additions": 9385,
         "sessions_that_reached_checkout": 6854,
         "sessions_that_completed_checkout": 4360,
     }
     steps = build_steps(now, before)
-    assert [s.key for s in steps] == ["visits", "cart", "checkout", "purchase"]
-    assert round(steps[3].of_visits.value, 4) == 0.0336  # = Shopify's conversion rate
+    assert [s.key for s in steps] == ["visits", "browsed", "cart", "checkout", "purchase"]
+    assert round(steps[4].of_visits.value, 4) == 0.0336  # = Shopify's conversion rate
     assert steps[0].of_previous is None and steps[0].lost is None
-    assert steps[1].lost == 94801
-    assert round(steps[2].of_previous.value, 3) == 0.681  # 5,517 of 8,102 carts went to checkout
+    assert steps[1].lost == 56755  # = Shopify's bounces
+    assert round(steps[2].of_previous.value, 3) == 0.176  # 8,102 of 46,148 who looked around
     assert biggest_drop(steps) == "cart"
+
+
+def test_shopify_visits_can_be_limited_to_australia():
+    from datetime import date
+
+    from app.services.shopify_reports import sessions_query
+
+    au = sessions_query(date(2026, 11, 1), date(2026, 11, 30))
+    everywhere = sessions_query(date(2026, 11, 1), date(2026, 11, 30), country="all")
+    assert "session_country_code = 'AU'" in au
+    assert "session_country_code" not in everywhere
+    assert "human_or_bot_session = 'human'" in everywhere

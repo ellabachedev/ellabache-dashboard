@@ -8,7 +8,8 @@ import { monthAxis, monthPointSize } from '../utils/monthAxis.js'
 // Line chart: one measure per month this year (blue, solid) against the same month last year
 // (purple, dashed).
 // months: the API's month rows for one channel; measure: 'new_customers' | 'returning_customers' | 'customers'.
-export default function MonthlyTrendChart({ months, measure, label }) {
+// format / axisFormat (optional): how values are written, e.g. formatMoney (default: counts).
+export default function MonthlyTrendChart({ months, measure, label, format = formatCount, axisFormat = format }) {
   // useCallback: the chart only redraws when the data changes (or the theme, inside EChart).
   const buildOption = useCallback(
     (c) => ({
@@ -24,7 +25,7 @@ export default function MonthlyTrendChart({ months, measure, label }) {
         min: 0, // start at zero so changes are not exaggerated
         splitNumber: 4,
         splitLine: { lineStyle: { color: c.grid } },
-        axisLabel: { color: c.subtle, fontSize: 11, formatter: (v) => formatCount(v) },
+        axisLabel: { color: c.subtle, fontSize: 11, formatter: (v) => axisFormat(v) },
       },
       tooltip: {
         trigger: 'axis',
@@ -33,8 +34,8 @@ export default function MonthlyTrendChart({ months, measure, label }) {
           const row = months[point.dataIndex]
           const kpi = row[measure]
           return `<div style="font-weight:600;margin-bottom:4px">${formatMonth(row.month)}${row.to_date ? ' (to date)' : ''}</div>
-            <div>${label} <b style="margin-left:8px">${formatCount(kpi.value)}</b></div>
-            <div style="color:${c.label}">Same ${row.to_date ? 'days' : 'month'} last year ${formatCount(kpi.previous)}</div>`
+            <div>${label} <b style="margin-left:8px">${format(kpi.value)}</b></div>
+            <div style="color:${c.label}">Same ${row.to_date ? 'days' : 'month'} last year ${format(kpi.previous)}</div>`
         },
       },
       series: [
@@ -64,7 +65,7 @@ export default function MonthlyTrendChart({ months, measure, label }) {
         },
       ],
     }),
-    [months, measure, label],
+    [months, measure, label, format, axisFormat],
   )
 
   return (
@@ -83,7 +84,7 @@ export default function MonthlyTrendChart({ months, measure, label }) {
       <ul className="sr-only">
         {months.map((row) => (
           <li key={row.month}>
-            {formatMonth(row.month)}: {formatCount(row[measure].value)} (last year {formatCount(row[measure].previous)})
+            {formatMonth(row.month)}: {format(row[measure].value)} (last year {format(row[measure].previous)})
           </li>
         ))}
       </ul>

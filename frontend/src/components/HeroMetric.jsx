@@ -62,7 +62,10 @@ export default function HeroMetric({ label, help, kpi, format, variant = 'total'
         {extras.length > 0 && (
           <dl className="flex flex-wrap gap-3">
             {extras.map((extra) => (
-              <div key={extra.label} className="min-w-0 flex-1 rounded-xl bg-white/10 px-3.5 py-2.5 ring-1 ring-white/15">
+              <div
+                key={extra.label}
+                className="min-w-0 flex-1 rounded-xl bg-white/10 px-3.5 py-2.5 ring-1 ring-white/15"
+              >
                 <dt className="text-xs opacity-80">
                   <InfoLabel label={extra.label} help={extra.help} />
                 </dt>

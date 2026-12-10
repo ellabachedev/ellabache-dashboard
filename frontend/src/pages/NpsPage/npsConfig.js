@@ -14,10 +14,25 @@ const sharePoints = (change) => formatPoints(change === null || change === undef
 export const CARDS = [
   { key: 'nps', tone: 'rate', label: 'NPS score', icon: ThumbsUp, format: formatScore, formatRate: formatPoints },
   { key: 'responses', tone: 'orders', label: 'Answers', icon: MessageSquare, format: formatCount },
-  { key: 'promoter_share', tone: 'customers', label: 'Promoters', icon: Smile, format: formatPercent, formatRate: sharePoints },
-  { key: 'passive_share', tone: 'customers', label: 'Passives', icon: Meh, format: formatPercent, formatRate: sharePoints },
   {
-    key: 'detractor_share', tone: 'customers',
+    key: 'promoter_share',
+    tone: 'customers',
+    label: 'Promoters',
+    icon: Smile,
+    format: formatPercent,
+    formatRate: sharePoints,
+  },
+  {
+    key: 'passive_share',
+    tone: 'customers',
+    label: 'Passives',
+    icon: Meh,
+    format: formatPercent,
+    formatRate: sharePoints,
+  },
+  {
+    key: 'detractor_share',
+    tone: 'customers',
     label: 'Detractors',
     icon: Frown,
     format: formatPercent,

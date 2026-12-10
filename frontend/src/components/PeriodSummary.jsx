@@ -39,7 +39,10 @@ export default function PeriodSummary({ period, status, toDate = false, labels }
       {/* Hard rule: a period still running is labelled "to date", never shown as complete */}
       {toDate && (
         <span className="inline-flex items-center gap-1 text-[0.625rem] font-semibold tracking-[0.1em] text-accent uppercase">
-          <span aria-hidden="true" className="h-1.5 w-1.5 animate-pulse rounded-full bg-current motion-reduce:animate-none" />
+          <span
+            aria-hidden="true"
+            className="h-1.5 w-1.5 animate-pulse rounded-full bg-current motion-reduce:animate-none"
+          />
           to date
         </span>
       )}

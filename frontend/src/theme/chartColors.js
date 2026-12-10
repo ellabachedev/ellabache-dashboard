@@ -27,6 +27,8 @@ export function readChartColors() {
 // Shared tooltip look: a small card in the theme's colours (same as the app's floating menus).
 export function tooltipStyle(colors) {
   return {
+    // Draw the popup on the page itself, not inside the chart, so the card's rounded edge never cuts it off.
+    appendTo: 'body',
     backgroundColor: colors.tooltipBg,
     borderColor: colors.grid,
     borderWidth: 1,

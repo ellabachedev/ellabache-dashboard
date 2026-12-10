@@ -56,7 +56,7 @@ function SalonKpis({ query, filtered }) {
   )
 }
 
-// The months of the chosen dates, this year against the same month last year, like the old
+// The last 13 months up to the end date (since 10 Dec 2026), each against the same month last year, like the old
 // Looker page's three charts: one chart with a switch for the salon group (All / Active / Inactive)
 // and one for the measure (Total / New / Returning).
 function SalonsTrend({ filters }) {
@@ -73,8 +73,8 @@ function SalonsTrend({ filters }) {
     <section>
       <SectionTitle
         title="Month by month"
-        // Part months are drawn too (since 9 Dec 2026, pages open on the last 30 days)
-        note="Each month against the same month last year. A month only partly in the dates (hollow point) is compared with the same days last year."
+        // Always 13 months, whatever the start date (a 30-day period gave a 2-point chart)
+        note="The last 13 months, each against the same month last year. The month in progress (hollow point) is compared with the same days last year."
         tags={[SOURCE_TAG]}
       />
       <ChartCard
@@ -121,9 +121,8 @@ export default function SalonsPage() {
   return (
     <>
       <PageHeader
-        section="Customer sales"
-        title="Customers by salon"
-        subtitle="Customers per salon, compared with the same dates last year."
+        section="Sales"
+        title="Salon performance"
         meta={<PeriodSummary period={period} status={summary.data?.status} toDate={isToDate(period)} />}
       />
 
@@ -148,7 +147,7 @@ export default function SalonsPage() {
         <Reveal step={3}>
           <section>
             <SectionTitle
-              title="Salon performance"
+              title="Customers by salon"
               // The count leaves out "No salon recorded" (not a salon).
               note={`${
                 summary.data

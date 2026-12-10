@@ -10,6 +10,7 @@ Months start in Jul 2026: clicks were first tracked on 15 Jun 2026, so June look
 
 from collections import defaultdict
 from datetime import date
+from functools import partial
 
 from app.cache import cached
 from app.clients import ga4
@@ -19,6 +20,7 @@ from app.services.ecommerce_bookings import BOOKED, CLICK, STEPS
 from app.services.ecommerce_monthly import latest_complete_month
 from app.services.filters import EcommerceFilters
 from app.services.ga4_reports import EB_CHANNEL, as_int, event_filter
+from app.services.parallel import run_together
 from app.services.periods import build_comparison_periods, cache_ttl_for, today_in_business_timezone
 from app.services.salons_monthly import add_months
 from app.services.status import data_status
@@ -53,7 +55,9 @@ def get_booking_trends(filters: EcommerceFilters) -> EcommerceBookingTrendsRespo
 
 
 def _fetch(first: date, start: date, end: date) -> tuple[list[dict], list[dict]]:
-    monthly = ga4.run_report(
+    # Both GA4 reports are independent: run them at the same time.
+    get_monthly = partial(
+        ga4.run_report,
         {
             "dateRanges": [{"startDate": first.isoformat(), "endDate": end.isoformat()}],
             "dimensions": [{"name": "yearMonth"}, {"name": "eventName"}],
@@ -62,7 +66,8 @@ def _fetch(first: date, start: date, end: date) -> tuple[list[dict], list[dict]]
         },
         label="ecommerce_booking_months",
     )
-    channels = ga4.run_report(
+    get_channels = partial(
+        ga4.run_report,
         {
             "dateRanges": [{"startDate": start.isoformat(), "endDate": end.isoformat()}],
             "dimensions": [{"name": EB_CHANNEL}, {"name": "eventName"}],
@@ -71,6 +76,7 @@ def _fetch(first: date, start: date, end: date) -> tuple[list[dict], list[dict]]
         },
         label="ecommerce_booking_channels",
     )
+    monthly, channels = run_together(get_monthly, get_channels)
     return monthly, channels
 
 

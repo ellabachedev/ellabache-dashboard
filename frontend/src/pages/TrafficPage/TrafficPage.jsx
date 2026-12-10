@@ -10,7 +10,7 @@ import { DEFAULT_PRESET, GA4_TAG } from '../EcommercePage/ecommerceConfig.js'
 import { useChannels, useTrafficSessions } from '../EcommercePage/useEcommerce.js'
 import ChannelsPanel from './ChannelsPanel.jsx'
 import SessionsSection from './SessionsSection.jsx'
-import { COUNTRIES, useCountry } from './useCountry.js'
+import { COUNTRIES, useCountry } from '../../hooks/useCountry.js'
 
 // Online – Traffic sources: where website visitors come from and what each channel brings
 // (Google Analytics). Split from the Online store page (owner, 10 Dec 2026); more source
@@ -27,8 +27,7 @@ export default function TrafficPage() {
     <>
       <PageHeader
         section="Online"
-        title="Traffic sources"
-        subtitle="How many people visit the website each month, where they come from and what each channel brings."
+        title="Traffic & acquisition"
         meta={
           <PeriodSummary
             period={period}

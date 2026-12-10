@@ -35,7 +35,12 @@ SELECT
   END AS gift_type,
   -- Product image from the gift list (public Shopify CDN link); NULL for gifts not in the list
   g.image_url,
-  li.quantity
+  li.quantity,
+  -- BOGOS offer ids that applied to the order, set by BOGOS as the order note attribute
+  -- "__bogos_tracking", e.g. "236068-236069-243684" (the same numbers as BOGOS's own report;
+  -- 93-100% of gift orders have it, Sep 2025 - Dec 2026). NULL = gift not from a BOGOS offer.
+  (SELECT JSON_VALUE(a, '$.value') FROM UNNEST(JSON_QUERY_ARRAY(o.note_attributes)) a
+   WHERE JSON_VALUE(a, '$.name') = '__bogos_tracking' LIMIT 1) AS bogos_offer_ids
 FROM {line_items} li
 JOIN {orders} o ON li.order_id = o.id
 LEFT JOIN gift_list g ON li.sku = g.sku

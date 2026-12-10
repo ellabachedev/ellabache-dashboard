@@ -7,4 +7,3 @@ export const TONES = {
   // On a gradient hero block: translucent white works on dark and violet fills.
   onHero: { chip: 'bg-white/15 backdrop-blur-sm' },
 }
-

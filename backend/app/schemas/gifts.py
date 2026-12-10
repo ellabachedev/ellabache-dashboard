@@ -19,20 +19,28 @@ class GiftKpis(BaseModel):
     units_unclassified: KpiValue = Field(description="$0 gift lines no rule could type")
 
 
+class OfferGift(BaseModel):
+    sku: str
+    title: str | None = Field(description="Product name (orders or the gift list); None if unknown")
+    image_url: str | None
+
+
 class GiftOffer(BaseModel):
-    name: str = Field(description="Gift type and SKUs, e.g. 'Bonus Mini · 43210 + 43277'")
-    gift_type: str
-    skus: list[str]
-    titles: list[str]
-    images: list[str | None] = Field(description="Product image per SKU (same order), if known")
-    start: date = Field(description="First day these gifts were given (Sydney)")
-    end: date = Field(description="Last day these gifts were given (Sydney)")
-    orders: int = Field(description="Orders that got one of these gifts in these dates")
-    sales: float
-    aov: float | None
-    other_aov: float | None = Field(description="AOV of orders without any gift, same dates")
-    aov_uplift: float | None
+    """One BOGOS gift offer (or the untagged row), with what the orders show for it."""
+
+    id: int | None = Field(description="BOGOS offer id; None = gifts without a BOGOS tag")
+    name: str = Field(description="BOGOS offer name, e.g. 'GWP Nov 23 - Dec 25 43778 + 43817'")
+    live: bool = Field(description="Switched on in BOGOS right now")
+    gift_type: str = Field(description="GWP / Bonus Mini / Other, from the offer name")
+    gifts: list[OfferGift] = Field(
+        description="Gifts actually given (most first), else the codes in the offer name"
+    )
+    orders: int = Field(description="Orders in the chosen dates tagged with this offer by BOGOS")
     units: int
+    sales: float = Field(description="Value of those orders, each order once")
+    aov: float | None
+    first_given: date | None = Field(description="First day its gifts were given (Sydney)")
+    last_given: date | None = Field(description="Last day its gifts were given (Sydney)")
 
 
 class GiftProduct(BaseModel):
@@ -57,8 +65,24 @@ class GiftDay(BaseModel):
 class GiftsResponse(BaseModel):
     period: ComparisonPeriodInfo
     kpis: GiftKpis
-    offers: list[GiftOffer] = Field(description="Offers worked out from the data, newest first")
     products: list[GiftProduct] = Field(description="One row per gift SKU, most units first")
     daily: list[GiftDay] = Field(description="Every day of the chosen period")
     notes: list[str]
     status: DataStatus
+
+
+class OfferCounts(BaseModel):
+    dates: int = Field(description="Offers given in the chosen dates or switched on now")
+    live: int = Field(description="Offers switched on in BOGOS now")
+    all: int = Field(description="Every BOGOS gift offer (+ the untagged row when used)")
+
+
+class GiftOffersResponse(BaseModel):
+    """One page of the Gift offers table (10 at a time; "Load more" asks for the next page)."""
+
+    offers: list[GiftOffer] = Field(description="This page of offers, in table order")
+    total: int = Field(description="Offers in the chosen view, all pages")
+    next_offset: int | None = Field(description="Offset of the next page; None on the last page")
+    counts: OfferCounts
+    available: bool = Field(description="False when BOGOS could not be reached")
+    notes: list[str]

@@ -49,7 +49,10 @@ export default function TopGiftsChart({ query }) {
           {/* Legend: colour per gift type; the tooltip also names the type */}
           <div className="mb-2 flex flex-wrap gap-2 text-xs text-body" aria-hidden="true">
             {LEGEND.map(({ type, className }) => (
-              <span key={type} className="glass glass-capsule inline-flex items-center gap-2 rounded-full px-2.5 py-1 font-medium">
+              <span
+                key={type}
+                className="glass glass-capsule inline-flex items-center gap-2 rounded-full px-2.5 py-1 font-medium"
+              >
                 <span className={`h-2.5 w-2.5 rounded-sm ${className}`} /> {type}
               </span>
             ))}

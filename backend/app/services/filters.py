@@ -10,10 +10,12 @@ from pydantic import BaseModel, ConfigDict, model_validator
 
 from app.clients.bigquery import Param, array, scalar
 from app.config import get_settings
+from app.services.sales_category_names import NO_CATEGORY as NO_CATEGORY
+from app.services.sales_category_names import category_expression
 
-NO_CATEGORY = "(No category)"
-# Blank categories (common for salon items) get a visible label so they can be filtered.
-CATEGORY_EXPRESSION = f"IFNULL(NULLIF(TRIM(item_category), ''), '{NO_CATEGORY}')"
+# Blank categories (common for salon items) get a visible label so they can be filtered;
+# names spelled two ways in the source ("Serum" / "Serums") are merged.
+CATEGORY_EXPRESSION = category_expression()
 
 # Filter name -> SQL expression on retool_reporting.customer_transactions.
 FILTER_COLUMNS: dict[str, str] = {

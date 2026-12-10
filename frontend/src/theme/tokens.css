@@ -17,14 +17,14 @@
   --eb-page: #f1f2f4;
   --eb-card: #ffffff;
   --eb-raised: #f6f7f9; /* inputs hover, table header, tracks */
-  --eb-line: #e3e5e9;   /* hairlines */
+  --eb-line: #e3e5e9; /* hairlines */
   --eb-strong-line: #cdd1d8;
   --eb-heading: #0f1b2d;
-  --eb-body: #424a57;   /* ~9:1 on white */
+  --eb-body: #424a57; /* ~9:1 on white */
   --eb-subtle: #5d6675; /* icons, placeholders; passes 4.5:1 for small hints */
 
-  --eb-accent: #001c3a;        /* Ella Bache dark navy (from ellabache.com.au) */
-  --eb-accent-2: #0d3461;      /* second stop of accent gradients */
+  --eb-accent: #001c3a; /* Ella Bache dark navy (from ellabache.com.au) */
+  --eb-accent-2: #0d3461; /* second stop of accent gradients */
   --eb-accent-subtle: #ebeff5;
   --eb-accent-ink: #001c3a;
   /* Date picker: days between the start and end (clear blue band, owner 8 Dec 2026: the pale tint was hard to see) */
@@ -40,6 +40,11 @@
   --eb-hero-glow: rgba(255, 255, 255, 0.08);
 
   /* Status colours: only where colour MEANS good / bad */
+  /* iOS switch: system green when on, translucent grey when off */
+  /* Count badge (iOS style): white number on a see-through glass drop */
+  --eb-badge-fill: rgba(15, 27, 45, 0.55);
+  --eb-switch-on: #34c759;
+  --eb-switch-off: rgba(120, 120, 128, 0.2);
   --eb-success: #0a8a4a;
   --eb-success-subtle: #e3f6ec;
   --eb-success-ink: #087a41;
@@ -50,18 +55,18 @@
   --eb-warning-subtle: #fef4e6;
   --eb-warning-ink: #93370d;
 
-
   /* Sidebar: light cool grey like the Shopify admin nav; the current page is a white key */
   --eb-sidebar: #ebedf0;
   --eb-sidebar-raised: rgba(15, 27, 45, 0.05); /* hover */
-  --eb-sidebar-text: #1f2a37;  /* ~12:1 on the panel */
+  --eb-sidebar-text: #1f2a37; /* ~12:1 on the panel */
   --eb-sidebar-muted: #4f5866; /* icons + group labels, ~6:1 */
-  --eb-sidebar-logo: #001c3a;                  /* wordmark + monogram tile: brand navy */
+  --eb-sidebar-logo: #001c3a; /* wordmark + monogram tile: brand navy */
   --eb-sidebar-edge: #c9ced6; /* clearly visible edge between sidebar and page */
   --eb-sidebar-active-bg: #ffffff;
   --eb-sidebar-active-ink: #001c3a; /* brand navy on the soft current-page tint */
-  --eb-sidebar-active-shadow: 0 1px 0 0 rgba(26, 26, 26, 0.07), 1px 0 0 0 rgba(0, 0, 0, 0.1) inset,
-    -1px 0 0 0 rgba(0, 0, 0, 0.1) inset, 0 -1px 0 0 rgba(0, 0, 0, 0.16) inset, 0 1px 0 0 rgba(204, 204, 204, 0.5) inset;
+  --eb-sidebar-active-shadow:
+    0 1px 0 0 rgba(26, 26, 26, 0.07), 1px 0 0 0 rgba(0, 0, 0, 0.1) inset, -1px 0 0 0 rgba(0, 0, 0, 0.1) inset,
+    0 -1px 0 0 rgba(0, 0, 0, 0.16) inset, 0 1px 0 0 rgba(204, 204, 204, 0.5) inset;
   --eb-sidebar-pressed: #f3f4f6;
 
   /* Chart categorical series, fixed order. Validated with the dataviz skill's checker
@@ -75,8 +80,12 @@
   --eb-chart-muted: #d3d7de; /* "Others" and unknown buckets */
 
   /* Card elevation: Polaris shadow-100 + bevel (inset edges), no border */
-  --eb-card-shadow: 0 1px 0 0 rgba(26, 26, 26, 0.07), 1px 0 0 0 rgba(0, 0, 0, 0.13) inset, -1px 0 0 0 rgba(0, 0, 0, 0.13) inset, 0 -1px 0 0 rgba(0, 0, 0, 0.17) inset, 0 1px 0 0 rgba(204, 204, 204, 0.5) inset;
-  --eb-card-shadow-hover: 0 4px 6px -2px rgba(26, 26, 26, 0.2), 1px 0 0 0 rgba(0, 0, 0, 0.13) inset, -1px 0 0 0 rgba(0, 0, 0, 0.13) inset, 0 -1px 0 0 rgba(0, 0, 0, 0.17) inset, 0 1px 0 0 rgba(204, 204, 204, 0.5) inset;
+  --eb-card-shadow:
+    0 1px 0 0 rgba(26, 26, 26, 0.07), 1px 0 0 0 rgba(0, 0, 0, 0.13) inset, -1px 0 0 0 rgba(0, 0, 0, 0.13) inset,
+    0 -1px 0 0 rgba(0, 0, 0, 0.17) inset, 0 1px 0 0 rgba(204, 204, 204, 0.5) inset;
+  --eb-card-shadow-hover:
+    0 4px 6px -2px rgba(26, 26, 26, 0.2), 1px 0 0 0 rgba(0, 0, 0, 0.13) inset, -1px 0 0 0 rgba(0, 0, 0, 0.13) inset,
+    0 -1px 0 0 rgba(0, 0, 0, 0.17) inset, 0 1px 0 0 rgba(204, 204, 204, 0.5) inset;
   --eb-accent-shadow: 0 4px 12px -4px rgba(0, 28, 58, 0.45);
 
   /* Buttons, filter pills and inputs: Shopify Polaris values (polaris-tokens shadow.ts / color.ts),
@@ -86,19 +95,20 @@
   --eb-btn-primary-active: #000f20;
   --eb-btn-primary-ink: #ffffff;
   --eb-btn-gradient: linear-gradient(180deg, rgba(0, 28, 58, 0) 63.53%, rgba(255, 255, 255, 0.15) 100%);
-  --eb-btn-primary-shadow: 0 -1px 0 1px rgba(0, 0, 0, 0.8) inset, 0 0 0 1px #001c3a inset,
-    0 0.5px 0 1.5px rgba(255, 255, 255, 0.25) inset;
-  --eb-btn-primary-shadow-hover: 0 1px 0 0 rgba(255, 255, 255, 0.24) inset, 1px 0 0 0 rgba(255, 255, 255, 0.2) inset,
+  --eb-btn-primary-shadow:
+    0 -1px 0 1px rgba(0, 0, 0, 0.8) inset, 0 0 0 1px #001c3a inset, 0 0.5px 0 1.5px rgba(255, 255, 255, 0.25) inset;
+  --eb-btn-primary-shadow-hover:
+    0 1px 0 0 rgba(255, 255, 255, 0.24) inset, 1px 0 0 0 rgba(255, 255, 255, 0.2) inset,
     -1px 0 0 0 rgba(255, 255, 255, 0.2) inset, 0 -1px 0 0 #000 inset, 0 -1px 0 1px #000a17;
   --eb-btn-primary-pressed: 0 1px 0 0 rgba(0, 0, 0, 0.6) inset; /* softer than Polaris' 3px */
   --eb-btn-secondary-bg: #ffffff;
   --eb-btn-secondary-hover: #fafafa;
   --eb-btn-secondary-active: #f7f7f7;
   --eb-btn-secondary-ink: #0f1b2d;
-  --eb-btn-secondary-shadow: 0 -1px 0 0 #b5b5b5 inset, 0 0 0 1px rgba(0, 0, 0, 0.1) inset,
-    0 0.5px 0 1.5px #ffffff inset;
-  --eb-btn-secondary-shadow-hover: 0 1px 0 0 #ebebeb inset, -1px 0 0 0 #ebebeb inset, 1px 0 0 0 #ebebeb inset,
-    0 -1px 0 0 #cccccc inset;
+  --eb-btn-secondary-shadow:
+    0 -1px 0 0 #b5b5b5 inset, 0 0 0 1px rgba(0, 0, 0, 0.1) inset, 0 0.5px 0 1.5px #ffffff inset;
+  --eb-btn-secondary-shadow-hover:
+    0 1px 0 0 #ebebeb inset, -1px 0 0 0 #ebebeb inset, 1px 0 0 0 #ebebeb inset, 0 -1px 0 0 #cccccc inset;
   --eb-btn-secondary-pressed: 0 1px 1px 0 rgba(26, 26, 26, 0.12) inset; /* softer than Polaris' 2px */
   --eb-btn-tertiary-hover: rgba(0, 0, 0, 0.05);
   --eb-btn-tertiary-active: rgba(0, 0, 0, 0.08);
@@ -106,7 +116,7 @@
   --eb-input-border: #8a919c;
   --eb-input-border-hover: #5d6675;
   --eb-input-shadow: none;
---eb-lift-shadow: 0 16px 32px -14px rgba(0, 28, 58, 0.45);
+  --eb-lift-shadow: 0 16px 32px -14px rgba(0, 28, 58, 0.45);
 
   /* Glass (owner's choice, 1 Dec 2026: iPhone-style "liquid glass" frame, solid data).
      Page: a calm, still navy-tinted gradient. Glass = the frame only (sidebar, top bar, filters,
@@ -125,17 +135,20 @@
   --eb-pill-water: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.22) 100%);
   --eb-pill-water-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.32) 100%);
   --eb-pill-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
-  --eb-pill-water-edge: 0 0 0 1px rgba(255, 255, 255, 0.7) inset, 0 -2px 4px 0 rgba(255, 255, 255, 0.45) inset,
+  --eb-pill-water-edge:
+    0 0 0 1px rgba(255, 255, 255, 0.7) inset, 0 -2px 4px 0 rgba(255, 255, 255, 0.45) inset,
     0 0 0 0.5px rgba(15, 27, 45, 0.1), 0 4px 10px -4px rgba(15, 27, 45, 0.22);
   --eb-pill-water-glow: 0 0 16px rgba(255, 255, 255, 0.55);
   /* Selected filter / period = liquid white drop, iOS style (owner's choice, 2 Dec 2026; was navy;
      a fully clear drop was tried and dropped) */
   --eb-pill-active-water: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.72) 100%);
   /* Soft shine on the top half of the drop (layered over --eb-pill-active-water) */
-  --eb-pill-shine: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 100%) top / 100% 50% no-repeat;
+  --eb-pill-shine: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 100%) top / 100% 50%
+    no-repeat;
   --eb-pill-active-ink: #0f1b2d;
-  --eb-pill-active-edge: 0 0 0 0.5px rgba(15, 27, 45, 0.12), 0 1px 0 0 #ffffff inset,
-    0 -2px 4px 0 rgba(15, 27, 45, 0.06) inset, 0 4px 12px -4px rgba(15, 27, 45, 0.28);
+  --eb-pill-active-edge:
+    0 0 0 0.5px rgba(15, 27, 45, 0.12), 0 1px 0 0 #ffffff inset, 0 -2px 4px 0 rgba(15, 27, 45, 0.06) inset,
+    0 4px 12px -4px rgba(15, 27, 45, 0.28);
   --eb-grain-opacity: 0.05; /* matte frosted grain over the background */
   --eb-water-opacity: 0; /* water image (public/water-bg.svg) is off; raise to bring it back */
   /* Change rates on the navy hero blocks: lighter green / red that stay readable on navy */
@@ -146,12 +159,19 @@
   --eb-icon-tile-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.25) inset, 0 2px 6px -2px rgba(0, 28, 58, 0.45);
   /* Liquid-glass icon tiles (.ios-icon): frosted see-through fill, sheen, bright top edge */
   --eb-icon-glass-bg: rgba(255, 255, 255, 0.03);
-  --eb-icon-glass-sheen: radial-gradient(70% 55% at 28% 12%, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 70%),
+  --eb-icon-glass-sheen:
+    radial-gradient(70% 55% at 28% 12%, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 70%),
     radial-gradient(90% 60% at 70% 110%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 70%);
-  --eb-icon-glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.08) 38%,
-    rgba(0, 28, 58, 0.1) 62%, rgba(255, 255, 255, 0.55) 100%);
+  --eb-icon-glass-rim: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.75) 0%,
+    rgba(255, 255, 255, 0.08) 38%,
+    rgba(0, 28, 58, 0.1) 62%,
+    rgba(255, 255, 255, 0.55) 100%
+  );
   /* Inner glow, a darker lens edge at the bottom, a faint outline and a soft drop shadow */
-  --eb-icon-glass-shadow: inset 0 0 6px 0 rgba(255, 255, 255, 0.2), inset 0 -3px 5px -3px rgba(0, 28, 58, 0.2),
+  --eb-icon-glass-shadow:
+    inset 0 0 6px 0 rgba(255, 255, 255, 0.2), inset 0 -3px 5px -3px rgba(0, 28, 58, 0.2),
     0 0 0 0.5px rgba(0, 28, 58, 0.1), 0 4px 10px -4px rgba(0, 28, 58, 0.25);
   /* Score-card icon tiles, iPhone app-icon colours (owner, 9 Dec 2026: "metrics a little vibrant").
      Fixed meaning (owner, 9 Dec 2026): blue = sales, violet = customers, orange = orders,
@@ -166,19 +186,26 @@
   /* Liquid-glass capsules (date chips): visible hairline border + bright top edge + soft drop shadow */
   --eb-capsule-border: rgba(15, 27, 45, 0.12);
   --eb-capsule-bg: rgba(255, 255, 255, 0.1); /* clear glass: just a hint of tint, the blur does the rest */
-  --eb-capsule-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.95) inset, 0 -1px 0 0 rgba(255, 255, 255, 0.35) inset,
+  --eb-capsule-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.95) inset, 0 -1px 0 0 rgba(255, 255, 255, 0.35) inset,
     0 2px 8px -3px rgba(0, 28, 58, 0.22);
   /* iOS popover / menu material (Apple "thick" material): frosted and bright. Popovers and menus are drawn
      at page level (portals), so their blur works and text stays readable over anything behind. */
   --eb-popover-bg: rgba(255, 255, 255, 0.85);
   --eb-popover-solid: #ffffff;
-  --eb-popover-shadow: 0 0 0 0.5px rgba(15, 27, 45, 0.12), 0 1px 0 0 rgba(255, 255, 255, 0.9) inset,
+  --eb-popover-shadow:
+    0 0 0 0.5px rgba(15, 27, 45, 0.12), 0 1px 0 0 rgba(255, 255, 255, 0.9) inset,
     0 24px 48px -16px rgba(15, 27, 45, 0.35), 0 8px 16px -8px rgba(15, 27, 45, 0.12);
   --eb-popover-row-hover: rgba(15, 27, 45, 0.06);
   --eb-surface: rgba(255, 255, 255, 0.3); /* light frosted glass over the warm room; dark text stays readable */
   --eb-surface-blur: blur(var(--eb-blur)) saturate(180%);
   /* Liquid Glass sheen: light catching the glass diagonally (layered over the glass colour) */
-  --eb-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.08) 100%);
+  --eb-glass-sheen: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0) 45%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
   --eb-table-bg: rgba(255, 255, 255, 0.55); /* tables a little more solid so small numbers stay sharp */
   /* iOS-style controls: frosted pills; the selected segment is a solid white pill */
   --eb-control-bg: rgba(255, 255, 255, 0.55);
@@ -196,22 +223,27 @@
   /* Bright specular line on top, softer rim at the bottom, thin light edge, faint inner glow, deep navy shadow */
   /* Liquid edge: light bending on both diagonal edges (top-left and bottom-right), a thin rim,
      a soft outer glow and a gentle drop shadow, like a drop of water on glass */
-  --eb-surface-shadow: inset 3px 3px 3px 0 rgba(255, 255, 255, 0.45), inset -3px -3px 3px 0 rgba(255, 255, 255, 0.35),
-    0 0 0 1px rgba(255, 255, 255, 0.4) inset,
-    0 4px 4px rgba(30, 34, 40, 0.08), 0 0 12px rgba(30, 34, 40, 0.06), 0 0 24px rgba(255, 255, 255, 0.12);
-  --eb-surface-shadow-hover: inset 3px 3px 3px 0 rgba(255, 255, 255, 0.55), inset -3px -3px 3px 0 rgba(255, 255, 255, 0.42),
-    0 0 0 1px rgba(255, 255, 255, 0.5) inset,
-    0 8px 16px rgba(30, 34, 40, 0.1), 0 0 16px rgba(30, 34, 40, 0.07), 0 0 32px rgba(255, 255, 255, 0.16);
+  --eb-surface-shadow:
+    inset 3px 3px 3px 0 rgba(255, 255, 255, 0.45), inset -3px -3px 3px 0 rgba(255, 255, 255, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.4) inset, 0 4px 4px rgba(30, 34, 40, 0.08), 0 0 12px rgba(30, 34, 40, 0.06),
+    0 0 24px rgba(255, 255, 255, 0.12);
+  --eb-surface-shadow-hover:
+    inset 3px 3px 3px 0 rgba(255, 255, 255, 0.55), inset -3px -3px 3px 0 rgba(255, 255, 255, 0.42),
+    0 0 0 1px rgba(255, 255, 255, 0.5) inset, 0 8px 16px rgba(30, 34, 40, 0.1), 0 0 16px rgba(30, 34, 40, 0.07),
+    0 0 32px rgba(255, 255, 255, 0.16);
   --eb-glass-bg: rgba(255, 255, 255, 0.28);
   --eb-glass-solid: #f4f6fa; /* fallback when blur is off or more contrast is asked for */
-  --eb-glass-edge: inset 3px 3px 3px 0 rgba(255, 255, 255, 0.45), inset -3px -3px 3px 0 rgba(255, 255, 255, 0.35),
+  --eb-glass-edge:
+    inset 3px 3px 3px 0 rgba(255, 255, 255, 0.45), inset -3px -3px 3px 0 rgba(255, 255, 255, 0.35),
     0 0 0 1px rgba(255, 255, 255, 0.4) inset;
-  --eb-glass-shadow: 0 4px 4px rgba(30, 34, 40, 0.08), 0 0 12px rgba(30, 34, 40, 0.06), 0 0 24px rgba(255, 255, 255, 0.12);
+  --eb-glass-shadow:
+    0 4px 4px rgba(30, 34, 40, 0.08), 0 0 12px rgba(30, 34, 40, 0.06), 0 0 24px rgba(255, 255, 255, 0.12);
   --eb-glass-blur: blur(calc(var(--eb-blur) + 4px)) saturate(190%);
   /* Hero blocks become tinted navy glass (still ≥ 85% navy, so white text stays readable) */
   --eb-hero-total-glass: linear-gradient(135deg, rgba(0, 28, 58, 0.94) 0%, rgba(6, 42, 82, 0.88) 100%);
   --eb-hero-product-glass: linear-gradient(135deg, rgba(27, 68, 112, 0.93) 0%, rgba(43, 90, 138, 0.86) 100%);
-  --eb-hero-edge: 0 0 0 1px rgba(255, 255, 255, 0.14) inset, 0 1px 0 0 rgba(255, 255, 255, 0.28) inset,
+  --eb-hero-edge:
+    0 0 0 1px rgba(255, 255, 255, 0.14) inset, 0 1px 0 0 rgba(255, 255, 255, 0.28) inset,
     0 18px 40px -20px rgba(0, 28, 58, 0.55);
 }
 
@@ -241,6 +273,9 @@
   --eb-hero-product-ink: #ffffff;
   --eb-hero-glow: rgba(255, 255, 255, 0.06);
 
+  --eb-badge-fill: rgba(255, 255, 255, 0.24);
+  --eb-switch-on: #30d158;
+  --eb-switch-off: rgba(120, 120, 128, 0.36);
   --eb-success: #34c37a;
   --eb-success-subtle: #0f2a1d;
   --eb-success-ink: #5fd99a;
@@ -251,7 +286,6 @@
   --eb-warning-subtle: #2b1f0a;
   --eb-warning-ink: #fdb022;
 
-
   --eb-sidebar: #0d1219;
   --eb-sidebar-raised: rgba(255, 255, 255, 0.05);
   --eb-sidebar-text: #ffffff;
@@ -261,8 +295,8 @@
   --eb-sidebar-active-bg: #1f2733;
   /* White text and icon on the faint current-page tint (--eb-nav-current-bg) */
   --eb-sidebar-active-ink: #ffffff;
-  --eb-sidebar-active-shadow: 0 -1px 0 0 #070a0f inset, 0 0 0 1px rgba(255, 255, 255, 0.08) inset,
-    0 0.5px 0 1.5px rgba(255, 255, 255, 0.05) inset;
+  --eb-sidebar-active-shadow:
+    0 -1px 0 0 #070a0f inset, 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 0.5px 0 1.5px rgba(255, 255, 255, 0.05) inset;
   --eb-sidebar-pressed: #1a212b;
 
   /* Validated against dark surface #14141d: all checks pass. */
@@ -274,8 +308,11 @@
   --eb-chart-6: #86992b;
   --eb-chart-muted: #3a4555;
 
-  --eb-card-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07) inset, 0 1px 0 0 rgba(255, 255, 255, 0.05) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
-  --eb-card-shadow-hover: 0 0 0 1px rgba(255, 255, 255, 0.1) inset, 0 1px 0 0 rgba(255, 255, 255, 0.06) inset, 0 6px 14px -4px rgba(0, 0, 0, 0.6);
+  --eb-card-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.07) inset, 0 1px 0 0 rgba(255, 255, 255, 0.05) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
+  --eb-card-shadow-hover:
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset, 0 1px 0 0 rgba(255, 255, 255, 0.06) inset,
+    0 6px 14px -4px rgba(0, 0, 0, 0.6);
   --eb-accent-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.6);
 
   /* Glass, dark mode: deep navy night with soft blue light; frame glass is smoky, not milky */
@@ -292,14 +329,17 @@
   --eb-pill-water: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 100%);
   --eb-pill-water-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.07) 100%);
   --eb-pill-gloss: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 100%);
-  --eb-pill-water-edge: 0 0 0 1px rgba(255, 255, 255, 0.14) inset, 0 -2px 4px 0 rgba(255, 255, 255, 0.06) inset,
+  --eb-pill-water-edge:
+    0 0 0 1px rgba(255, 255, 255, 0.14) inset, 0 -2px 4px 0 rgba(255, 255, 255, 0.06) inset,
     0 4px 10px -4px rgba(0, 0, 0, 0.6);
   --eb-pill-water-glow: 0 0 16px rgba(120, 170, 230, 0.18);
   /* Dark mode: a brighter frosted-white drop (like iOS dark segmented controls), white text */
   --eb-pill-active-water: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.16) 100%);
-  --eb-pill-shine: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 100%) top / 100% 50% no-repeat;
+  --eb-pill-shine: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 100%) top / 100% 50%
+    no-repeat;
   --eb-pill-active-ink: #ffffff;
-  --eb-pill-active-edge: 0 0 0 1px rgba(255, 255, 255, 0.22) inset, 0 1px 0 0 rgba(255, 255, 255, 0.3) inset,
+  --eb-pill-active-edge:
+    0 0 0 1px rgba(255, 255, 255, 0.22) inset, 0 1px 0 0 rgba(255, 255, 255, 0.3) inset,
     0 6px 14px -5px rgba(0, 0, 0, 0.6);
   --eb-grain-opacity: 0.05;
   --eb-water-opacity: 0;
@@ -308,11 +348,18 @@
   --eb-icon-tile: linear-gradient(180deg, #4a7db5 0%, #1b4470 100%);
   --eb-icon-tile-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.2) inset, 0 2px 6px -2px rgba(0, 0, 0, 0.6);
   --eb-icon-glass-bg: rgba(255, 255, 255, 0.02);
-  --eb-icon-glass-sheen: radial-gradient(70% 55% at 28% 12%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 70%),
+  --eb-icon-glass-sheen:
+    radial-gradient(70% 55% at 28% 12%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 70%),
     radial-gradient(90% 60% at 70% 110%, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 70%);
-  --eb-icon-glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.06) 38%,
-    rgba(255, 255, 255, 0.03) 62%, rgba(255, 255, 255, 0.3) 100%);
-  --eb-icon-glass-shadow: inset 0 0 6px 0 rgba(255, 255, 255, 0.08), inset 0 -3px 5px -3px rgba(0, 0, 0, 0.5),
+  --eb-icon-glass-rim: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.06) 38%,
+    rgba(255, 255, 255, 0.03) 62%,
+    rgba(255, 255, 255, 0.3) 100%
+  );
+  --eb-icon-glass-shadow:
+    inset 0 0 6px 0 rgba(255, 255, 255, 0.08), inset 0 -3px 5px -3px rgba(0, 0, 0, 0.5),
     0 4px 10px -4px rgba(0, 0, 0, 0.6);
   --eb-kpi-sales: #3d7fe8;
   --eb-kpi-customers: #8a6cff;
@@ -325,13 +372,19 @@
   --eb-capsule-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.14) inset, 0 2px 8px -3px rgba(0, 0, 0, 0.6);
   --eb-popover-bg: rgba(30, 37, 50, 0.85);
   --eb-popover-solid: #19212c;
-  --eb-popover-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 1px 0 0 rgba(255, 255, 255, 0.08) inset,
+  --eb-popover-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 1px 0 0 rgba(255, 255, 255, 0.08) inset,
     0 24px 48px -16px rgba(0, 0, 0, 0.75), 0 8px 16px -8px rgba(0, 0, 0, 0.4);
   --eb-popover-row-hover: rgba(255, 255, 255, 0.08);
   /* Smoky Vision Pro glass: dark grey tint, heavy blur, so white text reads over the bright room */
   --eb-surface: rgba(255, 255, 255, 0.05); /* neutral smoky glass: lighter than the black page, no tint */
   --eb-surface-blur: blur(calc(var(--eb-blur) + 14px)) saturate(140%);
-  --eb-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.04) 100%);
+  --eb-glass-sheen: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0) 45%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
   --eb-table-bg: rgba(255, 255, 255, 0.035);
   --eb-control-bg: rgba(255, 255, 255, 0.1); /* Vision Pro buttons: lighter frosted pills on smoky glass */
   --eb-control-hover: rgba(255, 255, 255, 0.16);
@@ -346,21 +399,23 @@
   --eb-nav-current-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   --eb-field-bg: rgba(16, 22, 31, 0.9);
   /* Vision Pro edge: bright rim on the top-left, faint on the bottom-right, soft floating shadow */
-  --eb-surface-shadow: inset 1.5px 1.5px 1px 0 rgba(255, 255, 255, 0.22), inset -1px -1px 1px 0 rgba(255, 255, 255, 0.08),
-    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
-    0 18px 40px -18px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.18);
-  --eb-surface-shadow-hover: inset 1.5px 1.5px 1px 0 rgba(255, 255, 255, 0.28), inset -1px -1px 1px 0 rgba(255, 255, 255, 0.1),
-    0 0 0 1px rgba(255, 255, 255, 0.11) inset,
-    0 26px 50px -20px rgba(0, 0, 0, 0.6), 0 3px 10px rgba(0, 0, 0, 0.2);
+  --eb-surface-shadow:
+    inset 1.5px 1.5px 1px 0 rgba(255, 255, 255, 0.22), inset -1px -1px 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 18px 40px -18px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.18);
+  --eb-surface-shadow-hover:
+    inset 1.5px 1.5px 1px 0 rgba(255, 255, 255, 0.28), inset -1px -1px 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0 1px rgba(255, 255, 255, 0.11) inset, 0 26px 50px -20px rgba(0, 0, 0, 0.6), 0 3px 10px rgba(0, 0, 0, 0.2);
   --eb-glass-bg: rgba(255, 255, 255, 0.05);
   --eb-glass-solid: #121821;
-  --eb-glass-edge: inset 1.5px 1.5px 1px 0 rgba(255, 255, 255, 0.22), inset -1px -1px 1px 0 rgba(255, 255, 255, 0.08),
+  --eb-glass-edge:
+    inset 1.5px 1.5px 1px 0 rgba(255, 255, 255, 0.22), inset -1px -1px 1px 0 rgba(255, 255, 255, 0.08),
     0 0 0 1px rgba(255, 255, 255, 0.08) inset;
   --eb-glass-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.18);
   --eb-glass-blur: blur(calc(var(--eb-blur) + 14px)) saturate(140%);
   --eb-hero-total-glass: linear-gradient(135deg, rgba(11, 34, 64, 0.9) 0%, rgba(18, 52, 94, 0.82) 100%);
   --eb-hero-product-glass: linear-gradient(135deg, rgba(23, 55, 92, 0.9) 0%, rgba(34, 74, 118, 0.82) 100%);
-  --eb-hero-edge: 0 0 0 1px rgba(255, 255, 255, 0.1) inset, 0 1px 0 0 rgba(255, 255, 255, 0.16) inset,
+  --eb-hero-edge:
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset, 0 1px 0 0 rgba(255, 255, 255, 0.16) inset,
     0 18px 40px -20px rgba(0, 0, 0, 0.8);
 
   --eb-btn-primary-bg: #e8eef6;
@@ -368,18 +423,19 @@
   --eb-btn-primary-active: #d8e1ee;
   --eb-btn-primary-ink: #001c3a;
   --eb-btn-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0) 63.53%, rgba(255, 255, 255, 0.3) 100%);
-  --eb-btn-primary-shadow: 0 -1px 0 1px rgba(0, 0, 0, 0.35) inset, 0 0 0 1px #c9d4e3 inset,
-    0 0.5px 0 1.5px rgba(255, 255, 255, 0.6) inset;
-  --eb-btn-primary-shadow-hover: 0 1px 0 0 rgba(255, 255, 255, 0.8) inset, 0 -1px 0 0 rgba(0, 0, 0, 0.3) inset,
-    0 -1px 0 1px rgba(0, 0, 0, 0.5);
+  --eb-btn-primary-shadow:
+    0 -1px 0 1px rgba(0, 0, 0, 0.35) inset, 0 0 0 1px #c9d4e3 inset, 0 0.5px 0 1.5px rgba(255, 255, 255, 0.6) inset;
+  --eb-btn-primary-shadow-hover:
+    0 1px 0 0 rgba(255, 255, 255, 0.8) inset, 0 -1px 0 0 rgba(0, 0, 0, 0.3) inset, 0 -1px 0 1px rgba(0, 0, 0, 0.5);
   --eb-btn-primary-pressed: 0 1px 0 0 rgba(0, 0, 0, 0.25) inset;
   --eb-btn-secondary-bg: #1f2733;
   --eb-btn-secondary-hover: #252e3b;
   --eb-btn-secondary-active: #1a212b;
   --eb-btn-secondary-ink: #f2f5f9;
-  --eb-btn-secondary-shadow: 0 -1px 0 0 #0b0f15 inset, 0 0 0 1px rgba(255, 255, 255, 0.08) inset,
-    0 0.5px 0 1.5px rgba(255, 255, 255, 0.06) inset;
-  --eb-btn-secondary-shadow-hover: 0 1px 0 0 rgba(255, 255, 255, 0.08) inset, -1px 0 0 0 rgba(255, 255, 255, 0.06) inset,
+  --eb-btn-secondary-shadow:
+    0 -1px 0 0 #0b0f15 inset, 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 0.5px 0 1.5px rgba(255, 255, 255, 0.06) inset;
+  --eb-btn-secondary-shadow-hover:
+    0 1px 0 0 rgba(255, 255, 255, 0.08) inset, -1px 0 0 0 rgba(255, 255, 255, 0.06) inset,
     1px 0 0 0 rgba(255, 255, 255, 0.06) inset, 0 -1px 0 0 #000 inset;
   --eb-btn-secondary-pressed: 0 1px 1px 0 rgba(0, 0, 0, 0.45) inset;
   --eb-btn-tertiary-hover: rgba(255, 255, 255, 0.06);
@@ -388,7 +444,7 @@
   --eb-input-border: #4a5666;
   --eb-input-border-hover: #6a7686;
   --eb-input-shadow: none;
---eb-lift-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.8);
+  --eb-lift-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.8);
 }
 
 /* Tailwind names → the active palette. "inline" makes classes use the live variable. */

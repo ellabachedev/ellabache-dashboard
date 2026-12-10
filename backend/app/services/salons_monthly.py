@@ -1,5 +1,8 @@
-"""Salons Year on Year page chart: customers per month of the chosen dates (all / active / inactive
-salons), each against the same dates last year, like the old Looker page's three charts.
+"""Salons Year on Year page chart: customers per month (all / active / inactive salons), each
+against the same dates last year, like the old Looker page's three charts.
+
+Since 10 Dec 2026 (owner) the chart always shows the last 13 months up to the page's end date,
+whatever the start date (a 30-day period gave a 2-point "trend"); the score cards keep the dates.
 
 A month still in progress is compared with the same days last year, never with the full month
 (CLAUDE.md hard rule 7): Looker compared 1–4 Dec with all of December and showed a fake −88%.
@@ -13,10 +16,13 @@ from app.clients import bigquery as bq
 from app.schemas.salons import MonthCounts, SalonMonth, SalonsMonthlyResponse
 from app.services import metrics
 from app.services.filters import SalesFilters, build_filter_sql
-from app.services.freshness import SALES_TABLE
-from app.services.periods import ComparisonPeriods, cache_ttl_for
-from app.services.salons_summary import salon_periods
+from app.services.freshness import SALES_TABLE, get_complete_through
+from app.services.periods import ComparisonPeriods, build_comparison_periods, cache_ttl_for
+from app.services.salons_summary import SALON_SOURCES
 from app.services.status import data_status
+
+# Month-by-month charts show this many months, ending with the month of the page's end date.
+CHART_MONTHS = 13
 
 # Groups returned for every month: None = all chosen salons, 'Yes' = active, 'No' = inactive.
 GROUPS = {"all": None, "active": "Yes", "inactive": "No"}
@@ -28,6 +34,13 @@ def add_months(month: date, n: int) -> date:
     return date(index // 12, index % 12 + 1, 1)
 
 
+def chart_periods(end: date, complete_through: date | None) -> ComparisonPeriods:
+    """The month-by-month chart window: the last 13 months up to `end` (from the 1st of the first
+    month), vs the same dates last year, stopped at the last complete day."""
+    start = add_months(end.replace(day=1), -(CHART_MONTHS - 1))
+    return build_comparison_periods(start, end, complete_through)
+
+
 def is_partial(month: date, periods: ComparisonPeriods) -> bool:
     """True when the chosen dates cover only part of this month."""
     last_day = add_months(month, 1) - timedelta(days=1)
@@ -35,11 +48,13 @@ def is_partial(month: date, periods: ComparisonPeriods) -> bool:
 
 
 def get_salons_monthly(filters: SalesFilters) -> SalonsMonthlyResponse:
-    # Same dates as the score cards: stopped at the last complete salon day, vs the same dates
-    # last year.
-    periods = salon_periods(filters)
+    # The last 13 months up to the end date, stopped at the last complete salon day, vs the same
+    # dates last year. The other filters (state, salon, active) still apply.
+    periods = chart_periods(filters.end_date, get_complete_through(SALON_SOURCES))
+    # Key on the window, not the start date: every start date gives the same chart
+    key_filters = filters.model_copy(update={"start_date": periods.current_start})
     result = cached(
-        ("salons_monthly", filters, periods),
+        ("salons_monthly", key_filters, periods),
         cache_ttl_for(periods.current_end),
         lambda: _query(filters, periods),
     )

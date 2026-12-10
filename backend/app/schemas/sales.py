@@ -72,3 +72,18 @@ class BreakdownResponse(BaseModel):
     bars: list[BreakdownBar] = Field(description="Top groups, then 'Others' if any are left out")
     total_revenue: float
     status: DataStatus
+
+
+class SalesMonth(BaseModel):
+    month: date = Field(description="First day of the month")
+    to_date: bool = Field(
+        description="True for a month the dates cover only in part: compared with the same days"
+    )
+    revenue: KpiValue = Field(description="value = this month, previous = same month last year")
+
+
+class SalesMonthlyResponse(BaseModel):
+    start_month: date
+    end_month: date
+    months: list[SalesMonth] = Field(description="The last 13 months up to the end date")
+    status: DataStatus

@@ -20,6 +20,7 @@ class NpsMonth(BaseModel):
     nps: int | None = Field(description="(promoters − detractors) ÷ answers × 100, rounded")
     nps_last_year: int | None = Field(description="Same month last year (same days if part month)")
     responses_last_year: int
+    small_sample: bool = Field(description="Fewer than 20 answers: one answer moves NPS 5+ points")
 
 
 class NpsSummary(BaseModel):
@@ -35,7 +36,10 @@ class NpsSummary(BaseModel):
 class NpsOverviewResponse(BaseModel):
     period: ComparisonPeriodInfo
     summary: NpsSummary
-    months: list[NpsMonth] = Field(description="Oldest first; months with no answers included")
+    months: list[NpsMonth] = Field(
+        description="Last 13 months up to the end date, oldest first, whatever the dates; "
+        "months with no answers included"
+    )
     notes: list[str]
     status: DataStatus
 
@@ -45,7 +49,10 @@ class NpsComment(BaseModel):
     score: int
     category: Category
     comment: str | None
-    reply: str | None
+    replied: bool = Field(description="We answered (reply text left out: it has the first name)")
+
+
+CommentSort = Literal["answered_at", "score"]
 
 
 class NpsCommentsResponse(BaseModel):

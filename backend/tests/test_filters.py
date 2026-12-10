@@ -27,7 +27,14 @@ def test_choices_become_parameters_not_sql_text():
 
 def test_blank_category_can_be_filtered():
     sql, _ = build_filter_sql(make_filters(product_category=("(No category)",)))
-    assert "IFNULL(NULLIF(TRIM(item_category), ''), '(No category)')" in sql
+    assert "'(No category)')" in sql
+    assert "NULLIF(TRIM(item_category), '')" in sql
+
+
+def test_category_spellings_are_merged():
+    sql, _ = build_filter_sql(make_filters(product_category=("Serums",)))
+    assert "WHEN 'serum' THEN 'Serums'" in sql
+    assert "WHEN 'waxingfor her' THEN 'Waxing For Her'" in sql
 
 
 def test_end_before_start_is_rejected():

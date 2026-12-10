@@ -1,6 +1,6 @@
-"""Endpoints every sales page has: the performance table and the "Revenue by ..." breakdowns.
+"""Endpoints every sales page has: the table, the "Sales by ..." breakdowns and sales per month.
 
-`add_sales_list_routes(router, section)` adds /items and /breakdown to a page's router, so the
+`add_sales_list_routes(router, section)` adds /items, /breakdown and /monthly to a page's router, so
 Products and Treatments pages share one implementation. URLs and parameters only.
 """
 
@@ -14,10 +14,12 @@ from app.schemas.sales import (
     BreakdownResponse,
     ItemSortField,
     ItemsTableResponse,
+    SalesMonthlyResponse,
     SortDirection,
 )
 from app.services.filters import SalesFilters
 from app.services.sales_breakdown import MAX_TOP_N, get_breakdown
+from app.services.sales_monthly import get_sales_monthly
 from app.services.sales_sections import SalesSection
 from app.services.sales_table import MAX_PAGE_SIZE, MAX_SEARCH_LENGTH, get_items_table
 
@@ -45,3 +47,8 @@ def add_sales_list_routes(router: APIRouter, section: SalesSection) -> None:
     ) -> BreakdownResponse:
         """Revenue by category, state, salon or item: top N plus 'Others'."""
         return get_breakdown(filters, by, top_n, section)
+
+    @router.get("/monthly", response_model=SalesMonthlyResponse)
+    def monthly(filters: Filters) -> SalesMonthlyResponse:
+        """Sales per month: the last 13 months up to end_date, vs the same months last year."""
+        return get_sales_monthly(filters, section)

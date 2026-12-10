@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router'
 
-// The Traffic sources country switch: Australia (default) or all countries.
+// The country switch (Traffic & acquisition, Online store): Australia (default) or all countries.
 export const COUNTRIES = [
   { value: 'australia', label: 'Australia' },
   { value: 'all', label: 'All countries' },

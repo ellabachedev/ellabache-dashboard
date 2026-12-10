@@ -5,6 +5,7 @@ GA4 misses some orders and bookings (cookie consent, Safari, the booking widget'
 these to compare channels, not as totals; Shopify has the official order count (docs/metrics.md).
 """
 
+from functools import partial
 from typing import Any
 
 from app.cache import cached
@@ -21,6 +22,7 @@ from app.services.ga4_reports import (
     date_ranges,
     event_filter,
 )
+from app.services.parallel import run_together
 from app.services.periods import (
     ComparisonPeriods,
     build_comparison_periods,
@@ -118,7 +120,9 @@ def _fetch(
 ) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
     ranges = date_ranges(periods)
     where = country_filter(country)
-    traffic = ga4.run_report(
+    # Both GA4 reports are independent: run them at the same time.
+    get_traffic = partial(
+        ga4.run_report,
         {
             "dateRanges": ranges,
             "dimensions": [{"name": EB_CHANNEL}],
@@ -131,7 +135,8 @@ def _fetch(
         },
         label="ecommerce_channels_traffic",
     )
-    bookings = ga4.run_report(
+    get_bookings = partial(
+        ga4.run_report,
         {
             "dateRanges": ranges,
             "dimensions": [{"name": EB_CHANNEL}],
@@ -140,4 +145,5 @@ def _fetch(
         },
         label="ecommerce_channels_bookings",
     )
+    traffic, bookings = run_together(get_traffic, get_bookings)
     return traffic, bookings

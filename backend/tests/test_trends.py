@@ -10,6 +10,8 @@ from app.main import app
 from app.services.filters import TrendsFilters
 from app.services.trends import get_trends
 
+TOTALS = None  # month of the whole-period rows (score cards)
+
 
 def _row(period, month, channel, customers, new, new_contact=None):
     return {
@@ -30,6 +32,9 @@ ROWS = [
     _row("current", date(2026, 10, 1), "all", 24610, 3551, 2568),
     _row("current", date(2026, 11, 1), "online", 2675, 763),  # in progress (to 23 Nov)
     _row("previous", date(2025, 11, 1), "online", 3000, 900),  # 1-23 Nov 2025 (same days)
+    # Whole chosen period (score cards)
+    _row("current", TOTALS, "online", 1764, 528),
+    _row("previous", TOTALS, "online", 2000, 632),
 ]
 
 
@@ -42,14 +47,21 @@ def test_channels_in_order_with_yoy_change(fake_bq):
     response = get_trends(_filters(date(2026, 10, 1), date(2026, 10, 31)))
 
     assert [c.channel for c in response.channels] == ["all", "salons", "online"]
-    october = response.channels[2].months[0]
+    # The chart always shows 13 months up to the end date, whatever the start date
+    months = response.channels[2].months
+    assert len(months) == 13 and months[0].month == date(2025, 10, 1)
+    october = months[-1]
     assert october.to_date is False
     assert october.customers.value == 1764
     assert october.new_customers.change == approx(528 / 632 - 1)
     assert october.returning_customers.value == 1764 - 528
     assert october.returning_customers.previous == 2000 - 632
-    assert response.channels[1].months[0].new_with_contact.value == 2183
+    assert response.channels[1].months[-1].new_with_contact.value == 2183
     assert response.notes == []
+    # Score cards: the chosen dates as a whole
+    totals = response.channels[2].totals
+    assert totals.customers.value == 1764 and totals.customers.previous == 2000
+    assert totals.returning_customers.value == 1764 - 528
 
 
 def test_month_in_progress_is_compared_with_the_same_days_last_year(fake_bq):
@@ -57,7 +69,7 @@ def test_month_in_progress_is_compared_with_the_same_days_last_year(fake_bq):
     fake_bq.responses["trends_monthly"] = ROWS
     response = get_trends(_filters(date(2026, 10, 1), date(2026, 11, 30)))
 
-    november = response.channels[2].months[1]
+    november = response.channels[2].months[-1]
     assert november.to_date is True
     assert november.customers.previous == 3000
     assert november.customers.change == approx(2675 / 3000 - 1)
@@ -66,13 +78,18 @@ def test_month_in_progress_is_compared_with_the_same_days_last_year(fake_bq):
     assert params["current_end"] == date(2026, 11, 23)
     assert params["previous_start"] == date(2025, 10, 1)
     assert params["previous_end"] == date(2025, 11, 23)
+    assert params["chart_start"] == date(2025, 11, 1)
+    assert params["chart_end"] == date(2026, 11, 23)
+    assert params["chart_previous_end"] == date(2025, 11, 23)
 
 
-def test_a_month_cut_by_the_dates_is_marked_to_date(fake_bq):
+def test_only_the_month_in_progress_is_to_date(fake_bq):
+    # The chart starts on the 1st of a month, so only an unfinished last month is "to date"
     fake_bq.responses["trends_monthly"] = []
-    response = get_trends(_filters(date(2026, 9, 15), date(2026, 10, 31)))
-    september, october = response.channels[0].months
-    assert september.to_date is True and october.to_date is False
+    response = get_trends(_filters(date(2026, 9, 15), date(2026, 10, 20)))
+    months = response.channels[0].months
+    assert months[-1].to_date is True
+    assert not any(m.to_date for m in months[:-1])
 
 
 def test_salon_and_data_source_filters_only_choose_who_is_counted(fake_bq):

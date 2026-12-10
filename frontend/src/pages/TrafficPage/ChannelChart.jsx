@@ -5,7 +5,7 @@ import { formatChange, formatCount, formatMoney, formatMoneyWhole, formatPercent
 import { isUnknownChannel } from '../EcommercePage/ecommerceConfig.js'
 
 // Horizontal bars, one row per channel, biggest at the top. For sessions a light-blue bar under each
-// shows the same dates last year. Untracked channels are grey. The tooltip shows every number.
+// shows the same dates last year. Untracked visits are grey and listed last (ChannelsPanel). The tooltip shows every number.
 export default function ChannelChart({ rows, measure }) {
   // ECharts draws the first category at the bottom, so reverse to put the biggest on top
   const ordered = useMemo(() => [...rows].reverse(), [rows])
@@ -36,9 +36,11 @@ export default function ChannelChart({ rows, measure }) {
         name: 'Same days last year',
         type: 'bar',
         barMaxWidth: 11,
-        data: ordered.map((row) => row.sessions_last_year),
+        data: ordered.map((row) => ({
+          value: row.sessions_last_year,
+          itemStyle: { color: isUnknownChannel(row.channel) ? c.muted : c.series[0] },
+        })),
         itemStyle: {
-          color: c.series[0],
           opacity: 0.3,
           borderRadius: [0, 4, 4, 0],
         },

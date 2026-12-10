@@ -5,9 +5,9 @@ import ThemeToggle from './ThemeToggle.jsx'
 // Top of every page:
 // 1. a floating, rounded glass bar (breadcrumb on the left; theme switch on the right) that stays
 //    visible while scrolling;
-// 2. the page title, an optional subtitle, and meta tags (e.g. the period).
+// 2. the page title and meta tags (e.g. the period). No help text under the title (owner, 10 Dec 2026).
 // `meta` (optional) replaces the tag row with a custom element, e.g. <PeriodSummary />.
-export default function PageHeader({ section, title, subtitle, tags, meta, children }) {
+export default function PageHeader({ section, title, tags, meta, children }) {
   return (
     <>
       {/* Floating glass bar with a small gap above it (iOS 26 toolbar style); stays in view while scrolling */}
@@ -32,7 +32,6 @@ export default function PageHeader({ section, title, subtitle, tags, meta, child
           <h1 className="font-display text-[1.875rem] font-bold leading-none tracking-[-0.022em] text-heading md:text-[2.25rem]">
             {title}
           </h1>
-          {subtitle && <p className="mt-2 text-sm text-body">{subtitle}</p>}
           {meta ? <div className="mt-3">{meta}</div> : <TagList tags={tags} className="mt-3" />}
         </div>
       </header>

@@ -6,7 +6,7 @@ import { formatCount, formatDate, formatMoney } from '../../utils/format.js'
 // "7 Dec" for the axis
 const shortDay = (iso) => formatDate(iso).replace(/ \d{4}$/, '')
 
-// Line chart: Shopify orders per day with a gift (blue) and without a gift (purple, dashed), so
+// Line chart: Shopify orders per day with a gift product (blue) and without one (purple, dashed), so
 // marketing can see when offers started and what happened to orders. Tooltip adds both AOVs.
 export default function GiftDailyChart({ days }) {
   // useCallback: the chart only redraws when the data changes (or the theme, inside EChart).
@@ -43,7 +43,7 @@ export default function GiftDailyChart({ days }) {
       },
       series: [
         {
-          name: 'Orders with a gift',
+          name: 'Orders with a gift product',
           type: 'line',
           data: days.map((d) => d.gift_orders),
           symbol: 'circle',
@@ -52,7 +52,7 @@ export default function GiftDailyChart({ days }) {
           itemStyle: { color: c.series[0] },
         },
         {
-          name: 'Orders without a gift',
+          name: 'Orders without a gift product',
           type: 'line',
           data: days.map((d) => d.other_orders),
           symbol: 'circle',
@@ -70,17 +70,21 @@ export default function GiftDailyChart({ days }) {
       {/* Legend in HTML: colour plus line style, so it reads in greyscale too */}
       <div className="mb-3 flex flex-wrap gap-2 text-xs text-body" aria-hidden="true">
         <span className="glass glass-capsule inline-flex items-center gap-2 rounded-full px-2.5 py-1 font-medium">
-          <span className="h-0.5 w-5 rounded-full bg-[var(--eb-chart-1)]" /> Orders with a gift
+          <span className="h-0.5 w-5 rounded-full bg-[var(--eb-chart-1)]" /> Orders with a gift product
         </span>
         <span className="glass glass-capsule inline-flex items-center gap-2 rounded-full px-2.5 py-1 font-medium">
-          <span className="w-5 border-t-2 border-dashed border-[var(--eb-chart-4)]" /> Orders without a gift
+          <span className="w-5 border-t-2 border-dashed border-[var(--eb-chart-4)]" /> Orders without a gift product
         </span>
       </div>
-      <EChart buildOption={buildOption} height={220} ariaLabel="Shopify orders per day with and without a gift" />
+      <EChart
+        buildOption={buildOption}
+        height={220}
+        ariaLabel="Shopify orders per day with and without a free gift product (not gift cards)"
+      />
       <ul className="sr-only">
         {days.map((d) => (
           <li key={d.day}>
-            {formatDate(d.day)}: {formatCount(d.gift_orders)} with a gift, {formatCount(d.other_orders)} without
+            {formatDate(d.day)}: {formatCount(d.gift_orders)} with a gift product, {formatCount(d.other_orders)} without
           </li>
         ))}
       </ul>

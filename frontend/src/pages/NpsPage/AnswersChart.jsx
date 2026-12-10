@@ -1,18 +1,12 @@
 import { useCallback } from 'react'
+import ChartLegend from '../../components/ChartLegend.jsx'
 import EChart from '../../components/EChart.jsx'
 import { tooltipStyle } from '../../theme/chartColors.js'
 import { formatMonth } from '../../utils/format.js'
 import { monthAxis } from '../../utils/monthAxis.js'
 
-// Stacked columns per month: promoters (blue), passives (dark grey: the light "Others" grey
-// disappears on glass), detractors (orange), so the
-// height is the number of answers and the colours show the mix.
-const PARTS = [
-  { key: 'promoters', label: 'Promoters (9–10)', colour: (c) => c.series[0], swatch: 'bg-[var(--eb-chart-1)]' },
-  { key: 'passives', label: 'Passives (7–8)', colour: (c) => c.subtle, swatch: 'bg-[var(--eb-subtle)]' },
-  { key: 'detractors', label: 'Detractors (0–6)', colour: (c) => c.series[1], swatch: 'bg-[var(--eb-chart-2)]' },
-]
-
+// How many people answered each month (columns) against the same month last year (dashed line).
+// Faded columns = fewer than 20 answers, where the month's score is shaky.
 export default function AnswersChart({ months }) {
   const buildOption = useCallback(
     (c) => ({
@@ -21,6 +15,8 @@ export default function AnswersChart({ months }) {
       xAxis: monthAxis(
         months.map((row) => row.month),
         c,
+        {},
+        7,
       ),
       yAxis: {
         type: 'value',
@@ -36,40 +32,54 @@ export default function AnswersChart({ months }) {
         ...tooltipStyle(c),
         formatter: (points) => {
           const row = months[points[0].dataIndex]
-          const lines = PARTS.map((p) => `<div>${p.label} <b style="margin-left:8px">${row[p.key]}</b></div>`)
-          return `<div style="font-weight:600;margin-bottom:4px">${formatMonth(row.month)}${row.to_date ? ' (to date)' : ''}: ${row.responses} answers</div>${lines.join('')}`
+          const small = row.small_sample ? `<div style="color:${c.label}">Small sample (under 20)</div>` : ''
+          return `<div style="font-weight:600;margin-bottom:4px">${formatMonth(row.month)}${row.to_date ? ' (to date)' : ''}</div>
+            <div>Answers <b style="margin-left:6px">${row.responses}</b></div>
+            <div style="color:${c.label}">Same month last year ${row.responses_last_year}</div>${small}`
         },
       },
-      series: PARTS.map((part, index) => ({
-        name: part.label,
-        type: 'bar',
-        stack: 'answers',
-        barMaxWidth: 26,
-        data: months.map((row) => row[part.key]),
-        // Round only the top of the stack
-        itemStyle: { color: part.colour(c), borderRadius: index === PARTS.length - 1 ? [4, 4, 0, 0] : 0 },
-      })),
+      series: [
+        {
+          name: 'Answers',
+          type: 'bar',
+          barMaxWidth: 24,
+          data: months.map((row) => ({
+            value: row.responses,
+            itemStyle: { opacity: row.small_sample ? 0.4 : 1 },
+          })),
+          itemStyle: { color: c.accent, borderRadius: [4, 4, 0, 0] },
+        },
+        {
+          name: 'Same month last year',
+          type: 'line',
+          data: months.map((row) => row.responses_last_year),
+          symbol: 'circle',
+          symbolSize: 4,
+          lineStyle: { color: c.series[3], width: 2, type: [6, 4] },
+          itemStyle: { color: c.series[3] },
+        },
+      ],
     }),
     [months],
   )
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap gap-2 text-xs text-body" aria-hidden="true">
-        {PARTS.map((p) => (
-          <span
-            key={p.key}
-            className="glass glass-capsule inline-flex items-center gap-2 rounded-full px-2.5 py-1 font-medium"
-          >
-            <span className={`h-2.5 w-2.5 rounded-sm ${p.swatch}`} /> {p.label}
-          </span>
-        ))}
-      </div>
-      <EChart buildOption={buildOption} height={220} ariaLabel="Answers per month by group" />
+      <ChartLegend
+        items={[
+          { key: 'now', label: 'Answers', colour: 'var(--eb-accent)' },
+          {
+            key: 'before',
+            label: 'Last year',
+            swatch: 'w-5 border-t-2 border-dashed border-[var(--eb-chart-4)]',
+          },
+        ]}
+      />
+      <EChart buildOption={buildOption} height={260} ariaLabel="Answers per month, with last year" />
       <ul className="sr-only">
         {months.map((row) => (
           <li key={row.month}>
-            {formatMonth(row.month)}: {row.promoters} promoters, {row.passives} passives, {row.detractors} detractors
+            {formatMonth(row.month)}: {row.responses} answers (last year {row.responses_last_year})
           </li>
         ))}
       </ul>

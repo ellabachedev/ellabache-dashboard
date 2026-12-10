@@ -5,6 +5,7 @@ import {
   getEcommerceChannels,
   getEcommerceCustomerTypes,
   getEcommerceFunnel,
+  getEcommerceFunnelDetails,
   getEcommerceMonthly,
   getEcommerceStore,
   getTrafficSessions,
@@ -19,7 +20,14 @@ function useSection(name, fetcher, filters) {
   })
 }
 
-export const useFunnel = (filters) => useSection('funnel', getEcommerceFunnel, filters)
+// The funnel has its own device switch, so the device is part of the cache key.
+export const useFunnel = (filters, device) =>
+  useQuery({
+    queryKey: ['ecommerce', 'funnel', filters, device],
+    queryFn: () => getEcommerceFunnel(filters, device),
+    placeholderData: keepPreviousData,
+  })
+export const useFunnelDetails = (filters) => useSection('funnel-details', getEcommerceFunnelDetails, filters)
 export const useStore = (filters) => useSection('store', getEcommerceStore, filters)
 export const useChannels = (filters) => useSection('channels', getEcommerceChannels, filters)
 export const useBookings = (filters) => useSection('bookings', getEcommerceBookings, filters)

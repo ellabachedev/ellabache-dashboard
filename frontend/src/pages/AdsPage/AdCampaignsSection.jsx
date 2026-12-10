@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import ChartCard from '../../components/ChartCard.jsx'
 import ChangeChip from '../../components/ChangeChip.jsx'
 import StaleWarning from '../../components/DataUpdated.jsx'
@@ -7,6 +7,7 @@ import SearchInput from '../../components/SearchInput.jsx'
 import SegmentedControl from '../../components/SegmentedControl.jsx'
 import SectionTitle from '../../components/SectionTitle.jsx'
 import { TableSkeleton } from '../../components/Skeleton.jsx'
+import { LoadingBlock } from '../../components/StateViews.jsx'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
 import { formatMoney, formatMoneyWhole } from '../../utils/format.js'
 import { SOURCE_TAG } from '../../utils/salesPageConfig.js'
@@ -16,6 +17,10 @@ import { CAMPAIGN_FLAGS, PLATFORM_OPTIONS, PLATFORMS } from './adsConfig.js'
 import { useAdCampaigns } from './useAds.js'
 
 const PAGE_SIZE = 15
+// The chart shows every campaign at once (the API's largest page); there are usually 10–30.
+const CHART_LIMIT = 100
+// lazy: the chart library downloads separately, after the rest of the page shows.
+const CampaignScatterChart = lazy(() => import('./CampaignScatterChart.jsx'))
 const money = (value) => (value === null || value === undefined ? '—' : formatMoneyWhole(value))
 const perDollar = (value) => (value === null || value === undefined ? '—' : formatMoney(value))
 
@@ -115,6 +120,15 @@ export default function AdCampaignsSection({ filters }) {
     platform,
   })
   const data = query.data
+  // Same campaigns as the table, all on one page (no search), for the chart
+  const chartQuery = useAdCampaigns(filters, {
+    limit: CHART_LIMIT,
+    offset: 0,
+    sortBy: 'spend',
+    sortDir: 'desc',
+    search: '',
+    platform,
+  })
 
   return (
     <section>
@@ -122,8 +136,29 @@ export default function AdCampaignsSection({ filters }) {
         title="Campaigns"
         note="Each Google Ads and Meta Ads campaign: what we spent, the sales it brought, and what the platform claims."
         tags={[GA4_TAG, SOURCE_TAG]}
-      />
+      >
+        <SegmentedControl label="Platform" options={PLATFORM_OPTIONS} value={platform} onChange={setPlatform} />
+      </SectionTitle>
       <StaleWarning status={data?.status} className="mb-2.5" />
+      <div className="mb-4">
+        <ChartCard
+          title="Spend vs return, per campaign"
+          subtitle={
+            chartQuery.data && chartQuery.data.total_rows > CHART_LIMIT
+              ? `Top ${CHART_LIMIT} by spend · dots under the dashed line lost money`
+              : 'One dot per campaign · dots under the dashed line lost money'
+          }
+          query={chartQuery}
+          isEmpty={(d) => !d.rows.some((r) => r.spend.value > 0)}
+          emptyMessage="No ad spend on this platform in these dates."
+        >
+          {(d) => (
+            <Suspense fallback={<LoadingBlock height="h-64" />}>
+              <CampaignScatterChart rows={d.rows} />
+            </Suspense>
+          )}
+        </ChartCard>
+      </div>
       <ChartCard
         title="All campaigns"
         subtitle="Click a column to sort · ≈ = estimate"
@@ -131,12 +166,7 @@ export default function AdCampaignsSection({ filters }) {
         query={query}
         isEmpty={(d) => d.total_rows === 0}
         emptyMessage={search ? `No campaigns match “${search}”.` : 'No ad spend on this platform in these dates.'}
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <SegmentedControl label="Platform" options={PLATFORM_OPTIONS} value={platform} onChange={setPlatform} />
-            <SearchInput value={searchText} onChange={setSearchText} placeholder="Search campaigns" />
-          </div>
-        }
+        actions={<SearchInput value={searchText} onChange={setSearchText} placeholder="Search campaigns" />}
         flush
       >
         {(d) => (

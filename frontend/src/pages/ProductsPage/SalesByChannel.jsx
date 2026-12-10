@@ -16,7 +16,11 @@ export default function SalesByChannel({ filters, scope }) {
     <section>
       <SectionTitle
         title="Sales by channel"
-        note={both ? 'Salons vs Shopify, compared with the same dates last year.' : `${scope.label} only (Data source filter).`}
+        note={
+          both
+            ? 'Salons vs Shopify, compared with the same dates last year.'
+            : `${scope.label} only (Data source filter).`
+        }
         tags={[SOURCE_TAG]}
       />
       {/* Two panels side by side from large screens; stacked on smaller ones */}

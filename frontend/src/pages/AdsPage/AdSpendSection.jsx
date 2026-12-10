@@ -46,7 +46,7 @@ export default function AdSpendSection({ spend, efficiency }) {
         <div className="mt-4">
           <ChartCard
             title="Spend per month"
-            subtitle="Google Ads and Meta Ads"
+            subtitle="Google Ads and Meta Ads, last 13 months"
             query={spend}
             isEmpty={(data) => data.months.every((m) => m.total === 0)}
             emptyMessage="No ad spend in these dates."

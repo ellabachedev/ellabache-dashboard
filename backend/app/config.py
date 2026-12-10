@@ -3,6 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -39,6 +40,16 @@ class Settings(BaseSettings):
     shopify_access_token: str = ""
     shopify_api_version: str = "2025-10"
     shopify_timeout_seconds: float = 30.0
+
+    # BOGOS gift-offer app (read-only: the app only GETs the offer list). Real values only in
+    # backend/.env or Secret Manager; both APP_BOGOS_* and plain BOGOS_* names are accepted.
+    bogos_shop: str = Field("", validation_alias=AliasChoices("APP_BOGOS_SHOP", "BOGOS_SHOP"))
+    bogos_secret_key: str = Field(
+        "", validation_alias=AliasChoices("APP_BOGOS_SECRET_KEY", "BOGOS_SECRET_KEY")
+    )
+    bogos_verify: str = Field("", validation_alias=AliasChoices("APP_BOGOS_VERIFY", "BOGOS_VERIFY"))
+    bogos_api_url: str = "https://api.bogos.io"
+    bogos_timeout_seconds: float = 20.0
 
     # Built React files (npm run build). Served by FastAPI when the folder exists.
     frontend_dist_dir: Path = _REPO_ROOT / "frontend" / "dist"

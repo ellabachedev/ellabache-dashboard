@@ -7,6 +7,7 @@ Only the campaigns the Ads spend counts (no salon / college ads), so the totals 
 """
 
 from collections import defaultdict
+from functools import partial
 from typing import Any
 
 from app.cache import cached
@@ -17,6 +18,7 @@ from app.services.ad_campaign_rows import PERIODS, build_rows
 from app.services.ecommerce_ad_spend import GOOGLE_TABLE, META_TABLE
 from app.services.filters import EcommerceFilters
 from app.services.ga4_reports import EB_CHANNEL, as_float, date_ranges
+from app.services.parallel import run_together
 from app.services.periods import (
     ComparisonPeriods,
     build_comparison_periods,
@@ -91,9 +93,12 @@ def _fetch(periods: ComparisonPeriods) -> tuple[list[dict], dict, dict]:
         bq.scalar("previous_start", "DATE", periods.previous_start),
         bq.scalar("previous_end", "DATE", periods.previous_end),
     ]
-    spend = bq.run_query(sql, params, label="ad_campaigns")
-    google = _ga4_sales(periods, "sessionGoogleAdsCampaignName", "Paid Search")
-    meta = _ga4_sales(periods, "sessionCampaignName", "Paid Social")
+    # Spend (BigQuery) and the two GA4 reports are independent: run them at the same time.
+    spend, google, meta = run_together(
+        partial(bq.run_query, sql, params, label="ad_campaigns"),
+        partial(_ga4_sales, periods, "sessionGoogleAdsCampaignName", "Paid Search"),
+        partial(_ga4_sales, periods, "sessionCampaignName", "Paid Social"),
+    )
     return spend, google, meta
 
 

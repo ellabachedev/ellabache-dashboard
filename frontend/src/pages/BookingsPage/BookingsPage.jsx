@@ -24,7 +24,6 @@ export default function BookingsPage() {
       <PageHeader
         section="Online"
         title="Online bookings"
-        subtitle="Treatment bookings made on the website: clicks, bookings and where people drop out."
         meta={
           <PeriodSummary
             period={period}

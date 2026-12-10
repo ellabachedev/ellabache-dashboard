@@ -226,7 +226,7 @@ Verified with direct BigQuery queries on 25 Nov 2026, independent of the app cod
 ## Gift products page (built 8 Dec 2026)
 
 Source: Shopify orders and line items synced into BigQuery (`raw.shopify_orders`, `raw.shopify_order_lineitems`)
-+ the manual gift list `raw.gift_products` for the gift type. **No BOGOS or Shopify API** (owner's choice, 8 Dec 2026).
++ the manual gift list `raw.gift_products` for the gift type. No Shopify API; since 10 Dec 2026 the BOGOS API (read-only) gives the offers (see below).
 Days are **Sydney** days; test orders and deleted rows left out; cancelled orders kept (as on the Looker page).
 
 | Metric | Definition | Implemented in |
@@ -236,7 +236,7 @@ Days are **Sydney** days; test orders and deleted rows left out; cancelled order
 | Orders with a gift | Distinct Shopify orders with ≥ 1 gift line | `services/gifts_calc.py` |
 | Gift order sales | Sum of `total_price` (paid incl. shipping and GST) of those orders, **each order once** | same |
 | AOV with / without a gift, uplift | Sales ÷ orders; "without" = all Shopify orders minus gift orders; uplift = with ÷ without − 1 (correlation: gifts need a minimum spend) | same |
-| Offers (worked out, no BOGOS) | Each gift SKU's run of days, split when it stops > 3 days; runs of the same type that start and end within 2 days, are given together in ≥ 50% of orders **and** about as often (≥ 70%) form one offer. A "spend more" tier (fewer orders, all of which also got the base gift) is its own offer. Offers with < 10 orders shown grey at the end | same |
+| Offers (BOGOS, since 10 Dec 2026) | One row per BOGOS gift offer (name + on/off from BOGOS). Orders per offer come from the order note attribute `__bogos_tracking` (ids of the BOGOS offers that applied, e.g. "236068-236069-243684"), the same as BOGOS's own report; an order with several offers counts for each. Units: each gift goes to the tagged offer whose name holds its code, leftovers to the one tagged offer without any. Gifts shown = gifts actually given. Orders with gifts but no tag = one "Gifts without a BOGOS offer tag" row; tagged ids BOGOS no longer lists get their own row. (Until 10 Dec 2026 orders were matched by the codes in offer names: wrong when an offer's gifts change but its name does not.) | `services/gifts_offers.py`, `queries/gifts/gift_lines.sql` |
 
 Checked 8 Dec 2026, **8 Nov – 7 Dec 2026**:
 - Same counting as the Looker page's source view (`retool_reporting.gift_product_view`) on **UTC** days reproduces Looker exactly:
@@ -460,3 +460,80 @@ no store-location / EB College Google campaigns, Meta account 473269746572764).
 - Checked 10 Nov – 9 Dec 2026: Google spend $23,378.31 and Meta $30,553.69 = Ad spend section; Google sales
   $95,517.70 = brand + non-brand section, not matched $21,006.80 = its "no campaign name" line. 12 campaigns.
   Platform claims: Google $210,391 (2.2× GA4), Meta $127,253 (7.0× GA4).
+
+## Online store – Visit to purchase (`/api/ecommerce/funnel`, 10 Dec 2026)
+
+Shopify ShopifyQL `FROM sessions` (human sessions, same bot filter as the score cards and Shopify admin):
+visits (`sessions`) → added to cart (`sessions_with_cart_additions`) → started checkout
+(`sessions_that_reached_checkout`) → bought (`sessions_that_completed_checkout`). Each step's share of visits and
+share of the step before; changes vs the same dates last year in points; "left" = previous step − this step;
+"Biggest drop" = the step with the largest share leaving. Bought ÷ visits = Shopify's conversion rate.
+Checked 9 Nov – 8 Dec 2026: 102,903 → 8,102 (7.87%) → 5,517 (5.36%) → 3,458 (3.36%), same as Shopify admin's funnel.
+
+### Visit to purchase: chart and details (10 Dec 2026)
+
+- **The funnel (column chart)** (`funnel/FunnelBarChart.jsx`): one column per step, to scale (visits → added to cart →
+  started checkout → bought; Bought in green). The faded red cap on each column = visits that reached the step before
+  but left at this one, so each column stands as tall as the step before. Above: count and "▼ 92% left" (lost ÷ step
+  before). Below: step name, share of all visits, change vs same dates last year (points).
+- **Details** (`/api/ecommerce/funnel-details`, `services/ecommerce_funnel_details.py`, `funnel_groups.py`,
+  `funnel_rates.py`; ShopifyQL sessions, people only; 7 queries cached together):
+  - *Each step, month by month* (13 months): Added to cart = carts ÷ visits; Went to checkout = checkouts ÷ carts;
+    Finished buying = bought ÷ checkouts. Jul–Sep 2026 shaded "Bot visits": ~250K/month bot visits from Singapore
+    (Sep 2026: 252,558 of 354,807 visits) pull Added to cart per visit down; later steps are not affected.
+  - *By device* (`session_device_type`): added to cart and bought, % of visits.
+  - *Who buys, and who only looks* table: by traffic source (`referrer_source`), landing page (`landing_page_type`) or
+    device; visits, share, added to cart / started checkout / bought as % of that group's visits, bought vs last year
+    in points. Unknown / tiny values merged into "Other / not recorded". "Custom Page" landings = salon pages
+    (/pages/portmacquarie, /pages/find-a-salon …), shown as "Salon & info pages".
+- Checked 10 Nov – 9 Dec 2026 (Shopify): mobile 83,779 visits, 6.94% added to cart, 2.68% bought; computer 17,756,
+  12.17% / 6.52%; social media 13,142 visits, 0.74% bought; email 1,433, 5.44%; salon & info pages 33,343 visits (32%),
+  0.61% bought. Monthly cart → checkout 65–75%, checkout → bought 57–67% (Dec 2025 – Dec 2026).
+- No "key findings" text on the page (owner, 10 Dec 2026): charts and tables only.
+
+### Visit to purchase: Looked around step and device switch (10 Dec 2026)
+
+- New step **Looked around** = Shopify `sessions − bounces` (visits that went past the first page). Shopify has no
+  "viewed a product" count in its sessions data, so this is the closest real step. Checked 9 Nov – 8 Dec 2026:
+  102,903 visits, 56,755 bounces → 46,148 looked around (44.8%) → 8,102 added to cart (17.6% of those).
+- Funnel **device switch** (All devices / Mobile / Desktop / Tablet): `/api/ecommerce/funnel?device=…` adds
+  `session_device_type = '…'` to the same query. Mobile 9 Nov – 8 Dec 2026: 83,674 → 36,667 → 5,815 → 3,768 → 2,235.
+- The "From visits / From cart" switch was removed (owner). Device label "Computer" renamed **Desktop**.
+
+## Dashboard audit changes (10 Dec 2026)
+
+### Sales pages (Product sales, Treatment sales)
+- **Category names:** one name per category. Merged: Serum → Serums, Mask → Masks, Refund → Product Refund, WaxingFor Her / Waxingfor Her → Waxing For Her, WaxingFor Him → Waxing For Him, Piercingss → Piercings (`services/sales_category_names.py`; filter, options and charts all use the merged names).
+- **Product lists:** the By category / state / salon bars and the product table leave out gift cards (`is_gift_card = 'Not Gift Card'`); they have their own "Gift cards sold" panel. Score cards and the Salons vs Shopify donut still include gift cards (as Looker). Oct 2026: $1,092,732 incl. gift cards; $939,132 excl.; gift cards $153,600 [BQ].
+- **Breakdown order:** top N named groups (category top 8, state and salon top 10), then "Others", then unknown groups in brackets, last and grey. "(No category)" is still 77% of product sales (Oct 2026, excl. gift cards) and 49% of treatment sales: a source-data gap.
+- **Salon names:** Shopify rows with no salon = "Shopify (no salon linked)" (88% of no-salon product sales, Oct 2026); salon rows with no salon = "(Salon not recorded)".
+- **Month by month:** section sales (same rows as the score card) for the last 13 months up to the end date, against the same month last year; a part month is compared with the same days last year. Oct 2026 products $1,092,731 = BigQuery.
+
+### Customer trends and Salon performance
+- Score cards cover the chosen dates vs the same dates last year. The month-by-month chart (and the Trends monthly table) always shows the last 13 months up to the page's end date, whatever the start date; the month in progress is compared with the same days last year. Checks: Salons Dec 2025 = 31,170; Nov 2026 = 22,726; Trends all channels 10 Nov – 9 Dec 2026 = 27,845 vs 30,559 [BQ].
+
+### Customer lifetime value – "Where they buy"
+- Donut of everyone who has ever bought: Salons only / Shopify only / Salons and Shopify, plus "$0 spend (free items)" in grey (44,330 customers, ~6%, 10 Dec 2026: orders but $0 total spend), so slices add to 100%. Average value per group = all-time spend ÷ customers.
+
+### NPS
+- Month charts always show the last 13 months up to the end date (that month "to date"); score cards follow the dates. Chart: share of promoters / passives / detractors per month (100% columns) with NPS as a line; months with fewer than 20 answers are faded ("small sample": one answer moves the score 5+ points). Check: Oct 2026 = 28 answers, NPS 79; Nov 2026 = 20, NPS 55 [BQ].
+- Comments table: date, score and group, comment; sortable by date or score (backend whitelist), searchable, filter by group. Our reply text is not shown (it greets customers by first name); only "We replied".
+
+### Online store, Online bookings, Traffic
+- **"Visitors from" switch** (Australia default / All countries): limits Shopify visits to `session_country_code = 'AU'` for Sessions, Conversion rate, Visit to purchase (funnel, device, month by month, groups) and the monthly Conversion rate. Orders, sales and AOV always count every order. Nov 2026: Australia 98,552 visits, 3,427 bought = 3.48%; all countries 106,338 visits = 3.27%; orders 3,741 [Shopify].
+- Month by month no longer has Total sales (it repeated "Sales per month (new vs returning)").
+- Bookings: "Booking widget clicks" (score card, rate denominator) vs "All Book now clicks" (drop-out chart; adds website buttons from 17 Sep 2026).
+- Traffic channels: Untracked / Unassigned always last and grey. Shopify visits and GA4 sessions differ by design (different tools and rules; Shopify removes more bots): hover note on both pages.
+
+### Ad performance
+- Spend per month: always the last 13 months ending with the end-date month (or from the start month if the dates go back further); score cards follow the chosen dates. Older months are whole months; the month in progress is "to date" and compared with the same days last year. Brand vs non-brand monthly charts: also 13 months. Check: Nov 2026 $51,781 vs $61,163 last year.
+- Spend vs return, per campaign: one dot per campaign from the Campaigns table (same rows and platform switch, up to 100 by spend): spend (log scale) against return per $1 (GA4 sales ÷ spend); dashed line at $1 = break-even. Campaigns with no spend are not drawn.
+
+## Gift products – BOGOS offers table (10 Dec 2026)
+- Source: BOGOS API, read-only (`GET https://api.bogos.io/app/offers/gifts`): every gift offer with id, name and on/off only (35 offers, 3 on, 10 Dec 2026). No bundles, discounts or boosters on this account; no dates, gift lists or usage numbers. All figures still come from Shopify orders in BigQuery.
+- Product codes = the 5-digit numbers in the BOGOS offer name (the year, 4 digits, is never taken). Dates typed in the names are not used. Gift names / photos for offers not given in the dates come from `raw.gift_products` (`queries/gifts/gift_catalog.sql`).
+- Check 9 Dec 2026 vs BOGOS's own report (Analytics, Top offers): GWP 43778 + 43817 = 26 orders, $6,360.50 (BOGOS 26, A$6,361); GWP 43617 + 43879 = 13, $3,736.50 (13, A$3,737); Bonus Mini Nov 30- Dec 6 (id 243684) = 13, $3,736.50 (13, A$3,737), its gifts are now 43776 + 51706 + 52836 although the name still says 43210 + 43277. 1 gift order had no tag. Tag coverage: 93-100% of gift orders per month, Sep 2025 - Dec 2026. Product names are not shown under the offer name (photos, names on hover; owner 10 Dec 2026).
+- Paging: `/api/gifts/offers` returns 10 offers at a time (`offset`, `limit` ≤ 50, `next_offset`, counts per view); the page shows 1–10 and "Load more" asks for 11–20 and so on. BOGOS itself has no paging (docs checked 10 Dec 2026), so the backend reads all offers once (cached) and slices.
+- Table "Gift offers": iOS switch = on/off in BOGOS (read-only); views In these dates (given or on now, default) / On now / All offers; on first, then by orders; "Not matched" last in grey. Gift type column + its own type filter (All types / Bonus Mini / GWP); view counts as badges; "Active" wording (owner, 10 Dec 2026). The Gift products table has no Active column.
+- Check 10 Nov – 9 Dec 2026 (BOGOS tag): GWP 43778 + 43817 = 322 orders, $88,809; GWP 43617 + 43879 = 110; Bonus Mini Nov 23 - Nov 26 (236071) = 311; Bonus Mini Nov 30- Dec 6: id 241413 (now off) = 46 orders 1-6 Dec, id 243684 (on) = 24 orders 7-9 Dec with new gifts; 91 gift orders without a tag. The old name-code matching had given 243684 all 276 orders.
+- If BOGOS cannot be reached the page still works, without the offers table, with a note.

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { toQueryString } from '../api/client.js'
-import { formatChange, formatCount, formatDateRange, formatMoney, formatMoneyShort, formatMonth, formatUpdatedTime } from './format.js'
+import {
+  formatChange,
+  formatCount,
+  formatDateRange,
+  formatMoney,
+  formatMoneyShort,
+  formatMonth,
+  formatUpdatedTime,
+} from './format.js'
 
 describe('formatMoneyShort', () => {
   it('drops cents below $1,000 and matches formatMoney above', () => {
@@ -46,9 +54,7 @@ describe('formatDateRange', () => {
 
 describe('toQueryString', () => {
   it('repeats list values and skips empty ones', () => {
-    expect(toQueryString({ state: ['NSW', 'VIC'], salon: [], limit: 10 })).toBe(
-      'state=NSW&state=VIC&limit=10',
-    )
+    expect(toQueryString({ state: ['NSW', 'VIC'], salon: [], limit: 10 })).toBe('state=NSW&state=VIC&limit=10')
   })
 })
 

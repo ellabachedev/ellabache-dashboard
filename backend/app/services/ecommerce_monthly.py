@@ -15,6 +15,7 @@ from app.schemas.common import KpiValue
 from app.schemas.ecommerce import EcommerceMonthlyResponse, MonthHighlight, MonthValues, YearLine
 from app.services import metrics
 from app.services.filters import EcommerceFilters
+from app.services.ga4_reports import Country
 from app.services.periods import build_comparison_periods, cache_ttl_for, today_in_business_timezone
 from app.services.salons_monthly import add_months
 from app.services.shopify_reports import FIELDS, fetch_monthly
@@ -24,7 +25,10 @@ YEARS = 3  # at least this many years, so a short range still shows two years ba
 HIGHLIGHT_METRICS = ("total_sales", "orders", "average_order_value", "conversion_rate")
 
 
-def get_monthly(filters: EcommerceFilters) -> EcommerceMonthlyResponse:
+def get_monthly(
+    filters: EcommerceFilters, country: Country = "australia"
+) -> EcommerceMonthlyResponse:
+    """Visits and conversion rate follow the country choice; sales and orders are all orders."""
     # Same end date as the score cards (stopped at the last complete day).
     end = build_comparison_periods(
         filters.start_date, filters.end_date, today_in_business_timezone()
@@ -36,9 +40,9 @@ def get_monthly(filters: EcommerceFilters) -> EcommerceMonthlyResponse:
         # A past year is complete; the end date's year runs to the end date
         year_end = end if year == end.year else date(year, 12, 31)
         result = cached(
-            ("ecommerce_monthly", year, year_end),
+            ("ecommerce_monthly", year, year_end, country),
             cache_ttl_for(year_end),
-            lambda y=year, e=year_end: _fetch(date(y, 1, 1), e),
+            lambda y=year, e=year_end: _fetch(date(y, 1, 1), e, country),
         )
         by_month.update(parse_rows(result.value))
         any_stale = any_stale or result.stale
@@ -51,8 +55,8 @@ def get_monthly(filters: EcommerceFilters) -> EcommerceMonthlyResponse:
     )
 
 
-def _fetch(start: date, end: date) -> list[dict[str, Any]]:
-    return fetch_monthly(start, end, label="ecommerce_monthly")
+def _fetch(start: date, end: date, country: Country) -> list[dict[str, Any]]:
+    return fetch_monthly(start, end, "ecommerce_monthly", country)
 
 
 def parse_rows(rows: list[dict[str, Any]]) -> dict[date, dict[str, float | None]]:

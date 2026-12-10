@@ -75,7 +75,7 @@ def _month_row(period, month, group, customers, returning):
     }
 
 
-def test_salons_monthly_covers_the_chosen_months_with_groups(fake_bq):
+def test_salons_monthly_shows_13_months_whatever_the_start_date(fake_bq):
     # Looker's three charts (All / Active / Inactive salons), Oct 2026 vs Oct 2025, verified
     fake_bq.responses["salons_monthly"] = [
         _month_row("current", date(2026, 10, 1), None, 22925, 20314),
@@ -88,7 +88,10 @@ def test_salons_monthly_covers_the_chosen_months_with_groups(fake_bq):
     params = {"start_date": "2026-09-01", "end_date": "2026-10-31"}
     body = client.get("/api/salons/monthly", params=params).json()
 
-    assert [m["month"] for m in body["months"]] == ["2026-09-01", "2026-10-01"]
+    # Always the last 13 months up to the end date (since 10 Dec 2026), not just Sep and Oct
+    months = [m["month"] for m in body["months"]]
+    assert len(months) == 13
+    assert months[0] == "2025-10-01" and months[-1] == "2026-10-01"
     october = body["months"][-1]
     assert october["to_date"] is False
     assert october["all"]["customers"]["value"] == 22925
@@ -99,7 +102,10 @@ def test_salons_monthly_covers_the_chosen_months_with_groups(fake_bq):
     assert october["all"]["customers"]["change"] == approx(22925 / 25441 - 1)
     # Last year = the same dates one year earlier
     call = fake_bq.calls_for("salons_monthly")[0]
-    assert call["params"]["previous_start"] == date(2025, 9, 1)
+    assert call["params"]["current_start"] == date(2025, 10, 1)
+    assert call["params"]["previous_start"] == date(2024, 10, 1)
+    # The window and last year's dates overlap, so each row is matched to both periods
+    assert "UNNEST([" in call["sql"]
 
 
 def test_month_in_progress_is_marked_to_date():

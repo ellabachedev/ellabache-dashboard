@@ -48,9 +48,15 @@ export function getTrafficSessions(filters) {
   return apiGet('/ecommerce/traffic-sessions', filters)
 }
 
-// Shopify: visit-to-purchase steps (visits, added to cart, started checkout, bought).
-export function getEcommerceFunnel(filters) {
-  return apiGet('/ecommerce/funnel', filters)
+// Shopify: visit-to-purchase steps (visits, looked around, cart, checkout, bought).
+// device: 'all', 'mobile', 'desktop' or 'tablet'.
+export function getEcommerceFunnel(filters, device = 'all') {
+  return apiGet('/ecommerce/funnel', { ...filters, device })
+}
+
+// Shopify: funnel findings, step rates per month, and splits by device / source / landing page.
+export function getEcommerceFunnelDetails(filters) {
+  return apiGet('/ecommerce/funnel-details', filters)
 }
 
 // GA4 + BigQuery: Google Ads brand vs non-brand search sales, spend and return per $1.

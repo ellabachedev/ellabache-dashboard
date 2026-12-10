@@ -39,8 +39,7 @@ export function useFilters(listNames, { defaultPreset = 'last-30' } = {}) {
   }, [filters, names])
 
   const setFilter = (name, value) => setFilters((current) => ({ ...current, [name]: value }))
-  const setDateRange = (start, end) =>
-    setFilters((current) => ({ ...current, start_date: start, end_date: end }))
+  const setDateRange = (start, end) => setFilters((current) => ({ ...current, start_date: start, end_date: end }))
   const clearChoices = () => setFilters((current) => ({ ...current, ...emptyChoices(names) }))
 
   return { filters, setFilter, setDateRange, clearChoices }

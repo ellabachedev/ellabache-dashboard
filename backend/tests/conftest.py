@@ -57,6 +57,7 @@ class FakeBigQuery:
         self.responses: dict[str, list[dict[str, Any]] | Callable[[], Any]] = {
             "products_kpis": KPI_ROWS,
             "source_freshness": FRESHNESS_ROWS,
+            "gifts_gift_catalog": [],
         }
         self.calls: list[dict[str, Any]] = []
 
@@ -81,3 +82,13 @@ def fake_bq(monkeypatch: pytest.MonkeyPatch) -> FakeBigQuery:
     fake = FakeBigQuery()
     monkeypatch.setattr(bq, "run_query", fake.run_query)
     return fake
+
+
+@pytest.fixture(autouse=True)
+def no_live_bogos(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
+    """Tests never call the real BOGOS API. Add offers to the returned list to fake them."""
+    from app.clients import bogos
+
+    offers: list[dict[str, Any]] = []
+    monkeypatch.setattr(bogos, "get_gift_offers", lambda: offers)
+    return offers

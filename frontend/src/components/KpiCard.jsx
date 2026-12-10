@@ -9,9 +9,24 @@ import InfoLabel from './InfoLabel.jsx'
 // comparison (e.g. all-time figures).
 // formatRate / lowerIsBetter: passed to ChangeChip (e.g. a score's change in points).
 // tone: what the number is about (sales, customers, orders, loyalty, rate); sets the icon tile colour.
-export default function KpiCard({ label, help, kpi, format, icon: Icon, delay = 0, caption, formatRate, lowerIsBetter, tone }) {
+export default function KpiCard({
+  label,
+  help,
+  kpi,
+  format,
+  icon: Icon,
+  delay = 0,
+  caption,
+  formatRate,
+  lowerIsBetter,
+  tone,
+}) {
   return (
-    <div className="card-in theme-fade card-surface card-hover group min-w-0 p-3 sm:p-4" data-tone={tone} style={{ '--delay': `${delay}ms` }}>
+    <div
+      className="card-in theme-fade card-surface card-hover group min-w-0 p-3 sm:p-4"
+      data-tone={tone}
+      style={{ '--delay': `${delay}ms` }}
+    >
       {/* Apple-style icon tile + label; the label reserves two lines so values line up when it wraps */}
       <div className="flex min-h-10 items-start gap-2.5 text-[0.8125rem] font-medium leading-5 text-body">
         {Icon && (

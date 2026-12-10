@@ -24,3 +24,29 @@ def test_failure_with_nothing_cached_raises():
 
     with pytest.raises(DataSourceError):
         cache.cached("never-seen", 60, fail)
+
+
+def test_same_key_at_the_same_time_runs_the_query_once():
+    import threading
+    import time
+
+    cache.clear_all()
+    calls = []
+
+    def slow_query():
+        calls.append(1)
+        time.sleep(0.2)
+        return 42
+
+    results = []
+    threads = [
+        threading.Thread(target=lambda: results.append(cache.cached("k", 60, slow_query).value))
+        for _ in range(5)
+    ]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    assert results == [42] * 5
+    assert len(calls) == 1

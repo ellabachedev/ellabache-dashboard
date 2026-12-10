@@ -3,8 +3,7 @@ import { fromIsoDate, monthWeeks } from '../utils/dates.js'
 const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
 
 // "2026-12-01" -> "December 2026"
-const monthTitle = (monthIso) =>
-  fromIsoDate(monthIso).toLocaleDateString('en-AU', { month: 'long', year: 'numeric' })
+const monthTitle = (monthIso) => fromIsoDate(monthIso).toLocaleDateString('en-AU', { month: 'long', year: 'numeric' })
 
 // "2026-12-08" -> "Tuesday 8 December 2026" (read out by screen readers)
 const dayName = (iso) =>

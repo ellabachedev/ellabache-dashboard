@@ -6,7 +6,7 @@ export const STORE_HELP = {
     term: 'Sessions',
     text: 'Sessions = visits to the online store by people (bots left out), counted by Shopify.',
     example: 'One person visiting on Monday and again on Friday = 2 sessions.',
-    note: 'Same as Shopify admin’s reports. Shopify only spots bots from late 2025, so older months include some.',
+    note: 'Same as Shopify admin. Google Analytics (Traffic & acquisition page) shows more visits for the same dates: it is a different tool with its own counting rules, and Shopify leaves out bots.',
   },
   orders: {
     term: 'Orders',
@@ -25,16 +25,35 @@ export const STORE_HELP = {
   conversion_rate: {
     term: 'Conversion rate',
     text: 'Conversion rate = visits that ended in an order ÷ all visits (bots left out).',
-    example: '102,903 visits and 3,458 with an order → 3.36%.',
-    note: 'The same number and change as Shopify admin: 3.39% last year and 3.36% now = −0.9%.',
+    example: 'November 2026, Australia: 98,552 visits and 3,427 with an order → 3.48%.',
+    note: 'With “All countries” it matches Shopify admin. The change is compared with last year (3.39% → 3.36% = −0.9%).',
   },
+}
+
+// Traffic & acquisition: why its visits differ from the Online store page's.
+export const TRAFFIC_VISITS_HELP = {
+  term: 'Website visits',
+  text: 'Website visits = visits to ellabache.com.au counted by Google Analytics, on every page.',
+  example:
+    'The Online store page shows fewer visits for the same dates: Shopify counts them with its own tool and rules.',
+  note: 'Shopify also leaves out more bots. Both are right for their own use; compare each with itself over time.',
+}
+
+// The Australia / All countries switch on the Online store page.
+export const COUNTRY_HELP = {
+  term: 'Visitors from',
+  text: 'Australia = only visits from Australia. All countries = every visit, like Shopify admin.',
+  example: 'Changes Sessions, Conversion rate, Visit to purchase and the monthly conversion rate.',
+  note: 'Orders and sales always count every order. Jul–Sep 2026 had many bot visits from Singapore, so Australia gives the truer rate.',
 }
 
 export const BOOKING_HELP = {
   clicks: {
-    term: '“Book now” clicks',
-    text: '“Book now” clicks = clicks on the Shortcuts booking widget’s Book now button.',
-    note: 'Tracked since 15 June 2026. The chart below also adds the website’s own Book now buttons, like Looker.',
+    term: 'Booking widget clicks',
+    text: 'Booking widget clicks = clicks on Book now inside the Shortcuts booking widget.',
+    example:
+      'The drop-out chart starts higher (“All Book now clicks”): it also counts the Book now buttons on our own website pages.',
+    note: 'Tracked since 15 June 2026. Website buttons are only tracked from 17 Sep 2026, so the rate uses widget clicks.',
   },
   bookings: {
     term: 'Online bookings',
@@ -43,7 +62,7 @@ export const BOOKING_HELP = {
   },
   conversion_rate: {
     term: 'Booking conversion rate',
-    text: 'Booking conversion rate = online bookings ÷ “Book now” clicks.',
+    text: 'Booking conversion rate = online bookings ÷ booking widget clicks.',
     example: '797 bookings from 4,635 clicks → 17.2%.',
     note: 'Change is in points.',
   },
@@ -93,6 +112,12 @@ export const FUNNEL_HELP = {
     term: 'Visited the store',
     text: 'Visits = every visit to the online store by a person (bots left out).',
     example: 'One person visiting on Monday and again on Friday = 2 visits.',
+  },
+  browsed: {
+    term: 'Looked around',
+    text: 'Looked around = visits that went past the first page (e.g. opened a product or a collection).',
+    example: 'Someone opens the home page, then a serum page = looked around. Someone opens one page and leaves = not.',
+    note: 'Shopify does not count product-page views on their own, so this uses its "bounces": visits − bounces.',
   },
   cart: {
     term: 'Added to cart',

@@ -54,7 +54,12 @@ function AddOnPanel({ filters }) {
               .filter(Boolean)
               .join(' · ')}
           />
-          <BarList bars={bars} format={(v) => formatPercent(v)} nameLabel="Treatment category" valueLabel="Add-on rate" />
+          <BarList
+            bars={bars}
+            format={(v) => formatPercent(v)}
+            nameLabel="Treatment category"
+            valueLabel="Add-on rate"
+          />
         </>
       )}
     </ChartCard>
@@ -85,7 +90,13 @@ function NewCustomersPanel({ filters }) {
       {(data) => (
         <>
           <Headline value={formatCount(data.total_customers)} note="new customers had a treatment" />
-          <BarList bars={bars} format={formatCount} nameLabel="First treatment" valueLabel="Customers" shareLabel="Share" />
+          <BarList
+            bars={bars}
+            format={formatCount}
+            nameLabel="First treatment"
+            valueLabel="Customers"
+            shareLabel="Share"
+          />
         </>
       )}
     </ChartCard>

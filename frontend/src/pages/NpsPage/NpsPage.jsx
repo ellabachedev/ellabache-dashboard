@@ -18,7 +18,7 @@ import { CARDS, DEFAULT_PRESET } from './npsConfig.js'
 import { useNpsOverview } from './useNps.js'
 
 // lazy: the chart library downloads separately, after the rest of the page shows.
-const NpsScoreChart = lazy(() => import('./NpsScoreChart.jsx'))
+const NpsMixChart = lazy(() => import('./NpsMixChart.jsx'))
 const AnswersChart = lazy(() => import('./AnswersChart.jsx'))
 
 // Customers – NPS over time: how likely customers are to recommend us (Stamped survey).
@@ -33,8 +33,7 @@ export default function NpsPage() {
     <>
       <PageHeader
         section="Customers"
-        title="Satisfaction (NPS)"
-        subtitle="How likely customers are to recommend us, from the after-purchase survey."
+        title="Net Promoter Score (NPS)"
         meta={
           <PeriodSummary
             period={period}
@@ -83,34 +82,42 @@ export default function NpsPage() {
 
         <Reveal step={2}>
           <section>
-            <SectionTitle title="Month by month" note="Each month against the same month last year." tags={[SOURCE_TAG]} />
-            <div className="grid gap-4 xl:grid-cols-2">
-              <ChartCard
-                title="NPS per month"
-                subtitle="−100 to 100; higher is better"
-                query={query}
-                isEmpty={() => months.every((m) => m.nps === null)}
-                emptyMessage="No answers in these dates."
-              >
-                {() => (
-                  <Suspense fallback={<LoadingBlock height="h-64" />}>
-                    <NpsScoreChart months={months} />
-                  </Suspense>
-                )}
-              </ChartCard>
-              <ChartCard
-                title="Answers per month"
-                subtitle="Promoters, passives and detractors"
-                query={query}
-                isEmpty={() => months.every((m) => m.responses === 0)}
-                emptyMessage="No answers in these dates."
-              >
-                {() => (
-                  <Suspense fallback={<LoadingBlock height="h-64" />}>
-                    <AnswersChart months={months} />
-                  </Suspense>
-                )}
-              </ChartCard>
+            <SectionTitle
+              title="Month by month"
+              note="The last 13 months up to the end date, whatever dates are chosen."
+              tags={[SOURCE_TAG]}
+            />
+            <div className="grid gap-4 xl:grid-cols-5">
+              <div className="xl:col-span-3">
+                <ChartCard
+                  title="NPS and answer mix per month"
+                  subtitle="Share of promoters, passives and detractors, with the score (−100 to 100)"
+                  query={query}
+                  isEmpty={() => months.every((m) => m.nps === null)}
+                  emptyMessage="No answers in these dates."
+                >
+                  {() => (
+                    <Suspense fallback={<LoadingBlock height="h-64" />}>
+                      <NpsMixChart months={months} />
+                    </Suspense>
+                  )}
+                </ChartCard>
+              </div>
+              <div className="xl:col-span-2">
+                <ChartCard
+                  title="Answers per month"
+                  subtitle="How many people answered, vs last year"
+                  query={query}
+                  isEmpty={() => months.every((m) => m.responses === 0)}
+                  emptyMessage="No answers in these dates."
+                >
+                  {() => (
+                    <Suspense fallback={<LoadingBlock height="h-64" />}>
+                      <AnswersChart months={months} />
+                    </Suspense>
+                  )}
+                </ChartCard>
+              </div>
             </div>
           </section>
         </Reveal>

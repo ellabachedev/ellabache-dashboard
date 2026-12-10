@@ -1,5 +1,5 @@
-import { BarChart, LineChart, PieChart } from 'echarts/charts'
-import { GridComponent, TooltipComponent } from 'echarts/components'
+import { BarChart, LineChart, PieChart, ScatterChart } from 'echarts/charts'
+import { GridComponent, MarkAreaComponent, MarkLineComponent, TooltipComponent } from 'echarts/components'
 import * as echarts from 'echarts/core'
 import { SVGRenderer } from 'echarts/renderers'
 import { useEffect, useRef } from 'react'
@@ -7,7 +7,17 @@ import { useTheme } from '../hooks/useTheme.js'
 import { readChartColors } from '../theme/chartColors.js'
 
 // Load only the ECharts parts we use (keeps the app small). SVG = sharp text at any zoom.
-echarts.use([BarChart, LineChart, PieChart, GridComponent, TooltipComponent, SVGRenderer])
+echarts.use([
+  BarChart,
+  LineChart,
+  PieChart,
+  ScatterChart,
+  GridComponent,
+  MarkAreaComponent,
+  MarkLineComponent,
+  TooltipComponent,
+  SVGRenderer,
+])
 
 // An ECharts chart that follows light/dark mode and resizes with its panel.
 // buildOption(colors) returns the ECharts "option" object; colors come from theme/chartColors.js.

@@ -1,7 +1,7 @@
-import { ChevronLeft, ChevronRight, CornerDownRight } from 'lucide-react'
+import { CornerDownRight } from 'lucide-react'
 import { useState } from 'react'
-import Button from '../../components/Button.jsx'
 import ChartCard from '../../components/ChartCard.jsx'
+import DataTable from '../../components/DataTable.jsx'
 import SearchInput from '../../components/SearchInput.jsx'
 import SectionTitle from '../../components/SectionTitle.jsx'
 import SegmentedControl from '../../components/SegmentedControl.jsx'
@@ -12,99 +12,113 @@ import { SOURCE_TAG } from '../../utils/salesPageConfig.js'
 import { CATEGORIES, CATEGORY_LABELS } from './npsConfig.js'
 import { useNpsComments } from './useNps.js'
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 15
 
-// Score badge tint: green for promoters, grey for passives, red for detractors (with the word too).
-const BADGE = {
-  promoter: 'bg-success-subtle text-success-ink',
+// Score pill colours match the chart: blue promoters, grey passives, orange detractors
+// (the word is always there too, so it never relies on colour alone).
+const PILL = {
+  promoter: 'bg-accent-subtle text-accent-ink',
   passive: 'bg-raised text-body',
-  detractor: 'bg-danger-subtle text-danger-ink',
+  detractor: 'bg-warning-subtle text-warning-ink',
 }
 
-// What people wrote, newest first: score, group, comment and our reply. No names or emails.
+function ScorePill({ row }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${PILL[row.category]}`}
+    >
+      <span className="tabular text-[0.8125rem] font-bold">{row.score}</span>
+      <span className="font-medium">{CATEGORY_LABELS[row.category]}</span>
+    </span>
+  )
+}
+
+// The comment wraps (the rest of the table stays on one line), with "We replied" underneath.
+// The reply text itself is not shown: it greets the customer by first name.
+function CommentCell({ row }) {
+  return (
+    <div className="min-w-[18rem] max-w-[44rem] whitespace-normal py-0.5">
+      <p className="whitespace-pre-line leading-5 text-heading">
+        {row.comment ?? <span className="italic text-subtle">No comment, score only</span>}
+      </p>
+      {row.replied && (
+        <p className="mt-1 flex items-center gap-1.5 text-xs text-subtle">
+          <CornerDownRight size={13} aria-hidden="true" className="shrink-0" />
+          We replied
+        </p>
+      )}
+    </div>
+  )
+}
+
+const COLUMNS = [
+  {
+    key: 'answered_at',
+    label: 'Date',
+    sortable: true,
+    render: (row) => <span className="tabular text-body">{formatDate(row.answered_at.slice(0, 10))}</span>,
+  },
+  { key: 'score', label: 'Score', sortable: true, render: (row) => <ScorePill row={row} /> },
+  { key: 'comment', label: 'Comment', render: (row) => <CommentCell row={row} /> },
+]
+
+// What people wrote: a sortable, searchable table of answers. No names or emails.
 export default function CommentsSection({ filters }) {
   const [category, setCategory] = useState('')
   const [offset, setOffset] = useState(0)
+  const [sort, setSort] = useState({ by: 'answered_at', dir: 'desc' })
   const [searchText, setSearchText] = useState('')
   const search = useDebouncedValue(searchText.trim())
 
-  // Back to the first page when the dates, group or search change.
-  const inputs = `${JSON.stringify(filters)}|${category}|${search}`
+  // Back to the first page when the dates, group, sort or search change.
+  const inputs = `${JSON.stringify(filters)}|${category}|${search}|${sort.by}|${sort.dir}`
   const [inputsSeen, setInputsSeen] = useState(inputs)
   if (inputsSeen !== inputs) {
     setInputsSeen(inputs)
     setOffset(0)
   }
 
-  const query = useNpsComments(filters, { category, search, limit: PAGE_SIZE, offset })
+  const query = useNpsComments(filters, {
+    category,
+    search,
+    limit: PAGE_SIZE,
+    offset,
+    sort_by: sort.by,
+    sort_dir: sort.dir,
+  })
 
   return (
     <section>
-      <SectionTitle title="What customers said" note="Newest first. Names and emails are not shown." tags={[SOURCE_TAG]}>
+      <SectionTitle
+        title="What customers said"
+        note="Every answer in the dates. Names and emails are not shown."
+        tags={[SOURCE_TAG]}
+      >
         <SegmentedControl label="Group" options={CATEGORIES} value={category} onChange={setCategory} />
       </SectionTitle>
       <ChartCard
         title="Comments"
-        subtitle="Score, comment and our reply"
+        subtitle="Click Date or Score to sort"
         query={query}
-        skeleton={<TableSkeleton rows={5} />}
+        skeleton={<TableSkeleton rows={6} />}
         isEmpty={(data) => data.total_rows === 0}
         emptyMessage={search ? `No comments mention “${search}”.` : 'No answers in these dates.'}
         actions={<SearchInput value={searchText} onChange={setSearchText} placeholder="Search comments" />}
         flush
       >
         {(data) => (
-          <div>
-            <ul className="divide-y divide-line">
-              {data.rows.map((row, index) => (
-                <li key={`${row.answered_at}-${index}`} className="px-5 py-3.5">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                    <span className={`rounded-full px-2 py-0.5 font-semibold tabular ${BADGE[row.category]}`}>
-                      {row.score} · {CATEGORY_LABELS[row.category]}
-                    </span>
-                    <span className="text-subtle">{formatDate(row.answered_at.slice(0, 10))}</span>
-                  </div>
-                  <p className="mt-1.5 whitespace-pre-line text-[0.8125rem] leading-5 text-heading">
-                    {row.comment ?? <span className="text-subtle">No comment</span>}
-                  </p>
-                  {row.reply && (
-                    <p className="mt-1.5 flex gap-1.5 text-xs leading-5 text-body">
-                      <CornerDownRight size={13} aria-hidden="true" className="mt-0.5 shrink-0 text-subtle" />
-                      <span>
-                        <span className="font-semibold">Our reply:</span> {row.reply}
-                      </span>
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <Paging offset={offset} total={data.total_rows} onChange={setOffset} />
+          // Cells line up at the top, so a long comment doesn't push the date and score down
+          <div className="[&_td]:align-top">
+            <DataTable
+              columns={COLUMNS}
+              rows={data.rows}
+              rowKey={(row, index) => `${row.answered_at}-${index}`}
+              sort={{ by: sort.by, dir: sort.dir, onChange: (by, dir) => setSort({ by, dir }) }}
+              paging={{ offset, limit: PAGE_SIZE, total: data.total_rows, onChange: setOffset }}
+            />
           </div>
         )}
       </ChartCard>
     </section>
-  )
-}
-
-// "1–10 of 48 comments" with Previous / Next.
-function Paging({ offset, total, onChange }) {
-  const to = Math.min(offset + PAGE_SIZE, total)
-  return (
-    <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-2.5 text-[0.8125rem] text-body">
-      <span className="tabular">
-        <span className="font-medium text-heading">
-          {offset + 1}–{to}
-        </span>{' '}
-        of {total.toLocaleString('en-AU')} comments
-      </span>
-      <div className="flex gap-2">
-        <Button size="sm" disabled={offset === 0} onClick={() => onChange(Math.max(0, offset - PAGE_SIZE))}>
-          <ChevronLeft size={14} aria-hidden="true" /> Previous
-        </Button>
-        <Button size="sm" disabled={to >= total} onClick={() => onChange(offset + PAGE_SIZE)}>
-          Next <ChevronRight size={14} aria-hidden="true" />
-        </Button>
-      </div>
-    </div>
   )
 }

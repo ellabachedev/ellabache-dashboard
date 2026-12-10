@@ -6,7 +6,7 @@ import TreatmentInsights from './TreatmentInsights.jsx'
 const CONFIG = {
   page: 'treatments',
   title: 'Treatment sales',
-  subtitle: 'Treatment sales across all salons.',
+  monthlyLabel: 'Treatment sales',
   filterFields: FILTER_FIELDS,
   kpiSections: KPI_SECTIONS,
   help: METRIC_HELP,

@@ -17,6 +17,7 @@ from app.schemas.ecommerce import (
     EcommerceBookingTrendsResponse,
     EcommerceChannelsResponse,
     EcommerceCustomerTypesResponse,
+    EcommerceFunnelDetailsResponse,
     EcommerceFunnelResponse,
     EcommerceMonthlyResponse,
     EcommercePaidSearchResponse,
@@ -31,6 +32,7 @@ from app.services.ecommerce_channels import get_channels
 from app.services.ecommerce_customer_types import get_customer_types
 from app.services.ecommerce_efficiency import get_ad_efficiency
 from app.services.ecommerce_funnel import get_funnel
+from app.services.ecommerce_funnel_details import get_funnel_details
 from app.services.ecommerce_monthly import get_monthly
 from app.services.ecommerce_store import get_store
 from app.services.filters import EcommerceFilters
@@ -50,15 +52,30 @@ def _filters(start_date: date, end_date: date) -> EcommerceFilters:
 
 
 @router.get("/funnel", response_model=EcommerceFunnelResponse)
-def ecommerce_funnel(start_date: date, end_date: date) -> EcommerceFunnelResponse:
-    """Shopify visit-to-purchase steps: visits, added to cart, started checkout, bought."""
-    return get_funnel(_filters(start_date, end_date))
+def ecommerce_funnel(
+    start_date: date,
+    end_date: date,
+    device: Literal["all", "mobile", "desktop", "tablet"] = "all",
+    country: Country = "australia",
+) -> EcommerceFunnelResponse:
+    """Shopify visit-to-purchase steps: visits, looked around, cart, checkout, bought."""
+    return get_funnel(_filters(start_date, end_date), device, country)
+
+
+@router.get("/funnel-details", response_model=EcommerceFunnelDetailsResponse)
+def ecommerce_funnel_details(
+    start_date: date, end_date: date, country: Country = "australia"
+) -> EcommerceFunnelDetailsResponse:
+    """Funnel step rates per month, and splits by device / source / landing page."""
+    return get_funnel_details(_filters(start_date, end_date), country)
 
 
 @router.get("/store", response_model=EcommerceStoreResponse)
-def ecommerce_store(start_date: date, end_date: date) -> EcommerceStoreResponse:
+def ecommerce_store(
+    start_date: date, end_date: date, country: Country = "australia"
+) -> EcommerceStoreResponse:
     """Shopify online store: sessions, orders, sales, AOV, conversion rate, vs last year."""
-    return get_store(_filters(start_date, end_date))
+    return get_store(_filters(start_date, end_date), country)
 
 
 @router.get("/channels", response_model=EcommerceChannelsResponse)
@@ -117,9 +134,11 @@ def ecommerce_paid_search(start_date: date, end_date: date) -> EcommercePaidSear
 
 
 @router.get("/monthly", response_model=EcommerceMonthlyResponse)
-def ecommerce_monthly(start_date: date, end_date: date) -> EcommerceMonthlyResponse:
+def ecommerce_monthly(
+    start_date: date, end_date: date, country: Country = "australia"
+) -> EcommerceMonthlyResponse:
     """Shopify revenue, orders, AOV and conversion per month: the end date's year and 2 before."""
-    return get_monthly(_filters(start_date, end_date))
+    return get_monthly(_filters(start_date, end_date), country)
 
 
 @router.get("/traffic-sessions", response_model=TrafficSessionsResponse)

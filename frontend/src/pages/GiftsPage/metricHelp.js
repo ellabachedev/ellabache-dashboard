@@ -34,8 +34,9 @@ export const GIFTS_HELP = {
     text: 'GWPs given = units of gift-with-purchase products added to orders.',
   },
   offers: {
-    term: 'Offers',
-    text: 'Offers = gifts given together on the same days, worked out from the orders (not from BOGOS).',
-    note: 'Dates are the first and last day the gift was actually given. A "spend more" tier shows as its own offer.',
+    term: 'Gift offers',
+    text: 'Gift offers = the gift offers set up in BOGOS. The switch shows whether the offer is active in BOGOS right now (green = active).',
+    example: 'E.g. "GWP Nov 23 - Dec 25 43778 + 43817": orders that got gifts 43778 + 43817 count for this offer.',
+    note: 'BOGOS gives only the name and on/off; orders, sales and dates come from the Shopify orders, matched by the product codes in the offer name. Gifts that fit no single offer are in "Not matched", not guessed.',
   },
 }

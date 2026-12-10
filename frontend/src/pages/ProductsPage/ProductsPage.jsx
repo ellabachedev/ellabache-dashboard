@@ -7,11 +7,16 @@ const CONFIG = {
   page: 'products',
   title: 'Product sales',
   // Follows the "Data source" filter, e.g. "…across salons and Shopify."
-  subtitle: (scope) => `Product sales across ${scope.text}.`,
+  monthlyLabel: 'Product sales',
   filterFields: FILTER_FIELDS,
   kpiSections: KPI_SECTIONS,
   help: METRIC_HELP,
-  breakdowns: { title: 'Product sales breakdown', totalLabel: 'Total product sales', list: BREAKDOWNS },
+  breakdowns: {
+    title: 'Product sales breakdown',
+    // Gift cards sold are left out of the lists (own panel above), so this is below the KPI card.
+    totalLabel: 'Total product sales, excl. gift cards',
+    list: BREAKDOWNS,
+  },
   itemsLabels: ITEMS_LABELS,
 }
 

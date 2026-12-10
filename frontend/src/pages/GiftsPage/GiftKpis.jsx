@@ -11,7 +11,13 @@ import { GIFTS_HELP } from './metricHelp.js'
 // Score cards (key = API field in `kpis`).
 const CARDS = [
   { key: 'gift_orders', tone: 'orders', label: 'Orders with a gift', icon: Receipt, format: formatCount },
-  { key: 'gift_share', tone: 'rate', label: 'Share of Shopify orders', icon: Percent, format: (v) => formatPercent(v, 0) },
+  {
+    key: 'gift_share',
+    tone: 'rate',
+    label: 'Share of Shopify orders',
+    icon: Percent,
+    format: (v) => formatPercent(v, 0),
+  },
   { key: 'gift_sales', tone: 'sales', label: 'Gift order sales', icon: Wallet, format: formatMoney },
   { key: 'gift_aov', tone: 'rate', label: 'AOV with a gift', icon: ShoppingBag, format: formatMoney },
   { key: 'units_bonus_mini', tone: 'orders', label: 'Bonus Minis given', icon: Sparkles, format: formatCount },
@@ -48,7 +54,9 @@ export default function GiftKpis({ query, giftTypes = [] }) {
   if (query.isPending) return <KpiSectionSkeleton />
   if (query.isError) return <ErrorBlock error={query.error} onRetry={query.refetch} />
   const { kpis } = query.data
-  const cards = CARDS.filter((c) => !UNIT_CARD_TYPE[c.key] || !giftTypes.length || giftTypes.includes(UNIT_CARD_TYPE[c.key]))
+  const cards = CARDS.filter(
+    (c) => !UNIT_CARD_TYPE[c.key] || !giftTypes.length || giftTypes.includes(UNIT_CARD_TYPE[c.key]),
+  )
   const giftWords = giftTypes.length ? giftTypes.join(' or ') : 'Bonus Mini or GWP'
   return (
     <section>
@@ -75,8 +83,8 @@ export default function GiftKpis({ query, giftTypes = [] }) {
       </KpiGrid>
       {kpis.units_unclassified.value > 0 && (
         <p className="mt-3 text-xs text-subtle">
-          {formatCount(kpis.units_unclassified.value)} gift units could not be typed (not in the gift list and no
-          “GWP” / “Sample” / “Bonus” in the name); they count as gifts but not as Bonus Mini or GWP.
+          {formatCount(kpis.units_unclassified.value)} gift units could not be typed (not in the gift list and no “GWP”
+          / “Sample” / “Bonus” in the name); they count as gifts but not as Bonus Mini or GWP.
         </p>
       )}
     </section>

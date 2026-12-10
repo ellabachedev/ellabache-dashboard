@@ -11,9 +11,27 @@ export function kpiCells(transactionsLabel) {
     { key: 'transactions', tone: 'orders', label: transactionsLabel, icon: Receipt, format: formatCount },
     { key: 'customers', tone: 'customers', label: 'Total customers', icon: Users, format: formatCount },
     { key: 'new_customers', tone: 'customers', label: 'New customers', icon: UserPlus, format: formatCount },
-    { key: 'returning_customers', tone: 'customers', label: 'Returning customers', icon: UserCheck, format: formatCount },
-    { key: 'new_customer_revenue', tone: 'sales', label: 'New customer sales', icon: BadgeDollarSign, format: formatMoney },
-    { key: 'returning_customer_revenue', tone: 'sales', label: 'Returning customer sales', icon: Repeat, format: formatMoney },
+    {
+      key: 'returning_customers',
+      tone: 'customers',
+      label: 'Returning customers',
+      icon: UserCheck,
+      format: formatCount,
+    },
+    {
+      key: 'new_customer_revenue',
+      tone: 'sales',
+      label: 'New customer sales',
+      icon: BadgeDollarSign,
+      format: formatMoney,
+    },
+    {
+      key: 'returning_customer_revenue',
+      tone: 'sales',
+      label: 'Returning customer sales',
+      icon: Repeat,
+      format: formatMoney,
+    },
   ]
 }
 

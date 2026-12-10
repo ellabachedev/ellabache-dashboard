@@ -25,7 +25,11 @@ describe('monthFilters', () => {
   const filters = { start_date: '2026-01-01', end_date: '2026-12-04', state: ['NSW'] }
 
   it('narrows the dates to one month and keeps the other filters', () => {
-    expect(monthFilters(filters, '2026-10-01')).toEqual({ ...filters, start_date: '2026-10-01', end_date: '2026-10-31' })
+    expect(monthFilters(filters, '2026-10-01')).toEqual({
+      ...filters,
+      start_date: '2026-10-01',
+      end_date: '2026-10-31',
+    })
   })
 
   it('stays inside the chosen dates', () => {

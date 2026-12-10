@@ -1,5 +1,4 @@
 import { lazy, Suspense } from 'react'
-import BarList from '../../components/BarList.jsx'
 import ChartCard from '../../components/ChartCard.jsx'
 import StaleWarning from '../../components/DataUpdated.jsx'
 import FilterBar from '../../components/FilterBar.jsx'
@@ -9,19 +8,19 @@ import PageHeader from '../../components/PageHeader.jsx'
 import PeriodSummary from '../../components/PeriodSummary.jsx'
 import Reveal from '../../components/Reveal.jsx'
 import SectionTitle from '../../components/SectionTitle.jsx'
-import { BarListSkeleton } from '../../components/Skeleton.jsx'
 import { ErrorBlock, LoadingBlock } from '../../components/StateViews.jsx'
 import { useFilterOptions } from '../../hooks/useSalesQueries.js'
 import { useFilters } from '../../hooks/useFilters.js'
 import { toIsoDate } from '../../utils/dates.js'
-import { formatCount, formatMoney } from '../../utils/format.js'
+import { formatCount } from '../../utils/format.js'
 import { SOURCE_TAG } from '../../utils/salesPageConfig.js'
-import { ACTIVE_CARDS, ALL_CARDS, DEFAULT_PRESET, FILTER_FIELDS, GROUP_LABELS } from './lifetimeConfig.js'
+import { ACTIVE_CARDS, ALL_CARDS, DEFAULT_PRESET, FILTER_FIELDS } from './lifetimeConfig.js'
 import { LIFETIME_HELP } from './metricHelp.js'
 import { useLifetimeActive, useLifetimeAll } from './useLifetime.js'
 
 // lazy: the chart library downloads separately, after the rest of the page shows.
 const SpendBandsChart = lazy(() => import('./SpendBandsChart.jsx'))
+const BuyerGroupsDonut = lazy(() => import('./BuyerGroupsDonut.jsx'))
 
 // Customers – Lifetime value: how much a customer spends with us over time.
 // Two views, each customer counted once: those who bought in the chosen dates (filters apply),
@@ -42,7 +41,6 @@ export default function LifetimePage() {
       <PageHeader
         section="Customers"
         title="Customer lifetime value"
-        subtitle="How much a customer spends with us over time."
         meta={
           <PeriodSummary
             period={period}
@@ -149,37 +147,21 @@ export default function LifetimePage() {
             <div className="lg:col-span-2">
               <ChartCard
                 title="Where they buy"
-                subtitle="Average customer value, all time"
+                subtitle="Share of customers and average value, all time"
                 query={all}
                 isEmpty={(data) => data.groups.every((g) => g.customers === 0)}
                 emptyMessage="No customers yet."
-                skeleton={<BarListSkeleton rows={3} />}
               >
-                {(data) => <BuyerGroups data={data} />}
+                {(data) => (
+                  <Suspense fallback={<LoadingBlock height="h-44" />}>
+                    <BuyerGroupsDonut data={data} />
+                  </Suspense>
+                )}
               </ChartCard>
             </div>
           </div>
         </Reveal>
       </div>
     </>
-  )
-}
-
-// Salons only / Shopify only / both: average value per customer, and their share of customers.
-function BuyerGroups({ data }) {
-  const bars = data.groups.map((g) => ({
-    label: `${GROUP_LABELS[g.group]} · ${formatCount(g.customers)}`,
-    value: g.avg_value,
-    share: g.customers / data.summary.customers,
-  }))
-  return (
-    <div className="flex h-full flex-col">
-      <BarList bars={bars} format={formatMoney} nameLabel="Customers" valueLabel="Avg value" shareLabel="Share" />
-      {data.zero_spend_customers > 0 && (
-        <p className="mt-auto pt-4 text-xs text-subtle">
-          {formatCount(data.zero_spend_customers)} customers had orders but $0 spend (e.g. free items) and are in no group.
-        </p>
-      )}
-    </div>
   )
 }

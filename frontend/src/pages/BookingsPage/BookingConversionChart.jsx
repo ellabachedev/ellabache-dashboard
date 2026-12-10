@@ -93,6 +93,6 @@ function tooltipHtml(m) {
     `<div style="display:flex;justify-content:space-between;gap:16px;${style}"><span>${label}</span><b>${value}</b></div>`
   return `<div style="font-weight:600;margin-bottom:4px">${formatMonth(m.month)}${m.to_date ? ' (to date)' : ''}</div>
     ${row('Conversion rate', formatPercent(m.booking_rate, 1))}
-    ${row('Book now clicks', formatCount(m.widget_clicks))}
+    ${row('Booking widget clicks', formatCount(m.widget_clicks))}
     ${row('Bookings', formatCount(m.bookings))}`
 }

@@ -108,55 +108,55 @@ export default function MultiSelect({ label, options, selected, onChange }) {
       {menu.mounted &&
         place &&
         createPortal(
-        <div
-          ref={menuRef}
-          data-state={menu.state}
-          style={{ top: place.top, left: place.left, maxHeight: place.maxHeight }}
-          className="pop ios-popover fixed z-50 flex w-72 flex-col overflow-hidden"
-        >
-          <div className="border-b border-line px-3 py-2.5">
-            <p className="text-xs font-semibold text-heading">{label}</p>
-            {options.length > 8 && (
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder={`Search ${label.toLowerCase()}…`}
-                aria-label={`Search ${label}`}
-                ref={searchRef}
-                className="field mt-2 h-8 w-full px-2.5 text-sm placeholder:text-subtle"
-              />
-            )}
-          </div>
-          {/* min-h-0: lets the list shrink to the menu's height and scroll inside it */}
-          <ul className="max-h-64 min-h-0 overflow-y-auto p-1.5">
-            {visible.map((option) => {
-              const checked = selected.includes(option)
-              return (
-                <li key={option}>
-                  <button
-                    type="button"
-                    role="menuitemcheckbox"
-                    aria-checked={checked}
-                    onClick={() => toggle(option)}
-                    className="ios-row flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm text-heading transition-colors duration-200 focus:outline-none focus-visible:bg-[var(--eb-popover-row-hover)]"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
-                        checked ? 'border-accent bg-accent text-white' : 'border-[var(--eb-input-border)]'
-                      }`}
+          <div
+            ref={menuRef}
+            data-state={menu.state}
+            style={{ top: place.top, left: place.left, maxHeight: place.maxHeight }}
+            className="pop ios-popover fixed z-50 flex w-72 flex-col overflow-hidden"
+          >
+            <div className="border-b border-line px-3 py-2.5">
+              <p className="text-xs font-semibold text-heading">{label}</p>
+              {options.length > 8 && (
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder={`Search ${label.toLowerCase()}…`}
+                  aria-label={`Search ${label}`}
+                  ref={searchRef}
+                  className="field mt-2 h-8 w-full px-2.5 text-sm placeholder:text-subtle"
+                />
+              )}
+            </div>
+            {/* min-h-0: lets the list shrink to the menu's height and scroll inside it */}
+            <ul className="max-h-64 min-h-0 overflow-y-auto p-1.5">
+              {visible.map((option) => {
+                const checked = selected.includes(option)
+                return (
+                  <li key={option}>
+                    <button
+                      type="button"
+                      role="menuitemcheckbox"
+                      aria-checked={checked}
+                      onClick={() => toggle(option)}
+                      className="ios-row flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm text-heading transition-colors duration-200 focus:outline-none focus-visible:bg-[var(--eb-popover-row-hover)]"
                     >
-                      {checked && <Check size={11} strokeWidth={3} />}
-                    </span>
-                    <span className="truncate">{option}</span>
-                  </button>
-                </li>
-              )
-            })}
-            {visible.length === 0 && <li className="px-2 py-2 text-sm text-body">No matches</li>}
-          </ul>
-        </div>,
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                          checked ? 'border-accent bg-accent text-white' : 'border-[var(--eb-input-border)]'
+                        }`}
+                      >
+                        {checked && <Check size={11} strokeWidth={3} />}
+                      </span>
+                      <span className="truncate">{option}</span>
+                    </button>
+                  </li>
+                )
+              })}
+              {visible.length === 0 && <li className="px-2 py-2 text-sm text-body">No matches</li>}
+            </ul>
+          </div>,
           document.body,
         )}
     </div>

@@ -13,7 +13,7 @@ import { ErrorBlock, LoadingBlock } from '../../components/StateViews.jsx'
 import { useFilterOptions } from '../../hooks/useSalesQueries.js'
 import { useFilters } from '../../hooks/useFilters.js'
 import { toIsoDate } from '../../utils/dates.js'
-import { formatCount, formatMonth } from '../../utils/format.js'
+import { formatCount } from '../../utils/format.js'
 import { SOURCE_TAG } from '../../utils/salesPageConfig.js'
 import MonthlyTable from './MonthlyTable.jsx'
 import { TRENDS_HELP } from './metricHelp.js'
@@ -31,8 +31,10 @@ const CARDS = [
   { key: 'returning_customers', tone: 'customers', label: 'Returning customers', icon: UserCheck },
 ]
 
-// The chosen channel's months from the API answer.
-const monthsFor = (data, channel) => data?.channels.find((c) => c.channel === channel)?.months ?? []
+// The chosen channel's months (last 13, for the chart and table) and totals (the chosen dates, for the
+// score cards) from the API answer.
+const channelOf = (data, channel) => data?.channels.find((c) => c.channel === channel)
+const monthsFor = (data, channel) => channelOf(data, channel)?.months ?? []
 
 // Customers – Trends: new and returning customers each month, compared with the same month last year.
 export default function TrendsPage() {
@@ -47,25 +49,27 @@ export default function TrendsPage() {
   const [params, setParams] = useSearchParams()
   const channel = CHANNELS.some((c) => c.value === params.get('channel')) ? params.get('channel') : DEFAULT_CHANNEL
   const chooseChannel = (value) =>
-    setParams(() => {
-      const next = new URLSearchParams(window.location.search)
-      next.set('channel', value)
-      return next
-    }, { replace: true })
+    setParams(
+      () => {
+        const next = new URLSearchParams(window.location.search)
+        next.set('channel', value)
+        return next
+      },
+      { replace: true },
+    )
 
   const query = useTrends(filters)
   const period = query.data?.period
   const months = monthsFor(query.data, channel)
-  // Cards: the last full month; if the dates hold no full month, the last (part) month
-  const latest = [...months].reverse().find((m) => !m.to_date) ?? months.at(-1)
+  // Cards: the chosen dates as a whole, like every other page (since 10 Dec 2026)
+  const totals = channelOf(query.data, channel)?.totals
   const channelLabel = CHANNELS.find((c) => c.value === channel).label
 
   return (
     <>
       <PageHeader
         section="Customers"
-        title="Monthly customers"
-        subtitle="How many people bought from us each month, compared with last year."
+        title="Customer trends"
         meta={
           <PeriodSummary
             period={period}
@@ -92,16 +96,14 @@ export default function TrendsPage() {
         <Reveal step={1}>
           <section>
             <SectionTitle
-              title={
-                latest ? (latest.to_date ? `${formatMonth(latest.month)} (to date)` : `Last full month: ${formatMonth(latest.month)}`) : 'Last full month'
-              }
+              title={`Customers: ${channelLabel}`}
               // Plain words (owner, 9 Dec 2026); details such as "new to this channel" live in the hover help
-              note={latest ? `People who bought in ${formatMonth(latest.month)}, compared with the same ${latest.to_date ? 'days' : 'month'} last year.` : undefined}
+              note="People who bought in these dates, compared with the same dates last year."
               tags={[SOURCE_TAG]}
             />
             {query.isPending && <LoadingBlock height="h-36" />}
             {query.isError && <ErrorBlock error={query.error} onRetry={query.refetch} />}
-            {latest && (
+            {totals && (
               <KpiGrid className="grid-cols-2 xl:grid-cols-4">
                 {CARDS.map((card, index) => (
                   <KpiCard
@@ -109,7 +111,7 @@ export default function TrendsPage() {
                     delay={index * 140}
                     label={card.label}
                     help={TRENDS_HELP[card.key]}
-                    kpi={latest[card.key]}
+                    kpi={totals[card.key]}
                     format={formatCount}
                     icon={card.icon}
                     tone={card.tone}
@@ -129,7 +131,7 @@ export default function TrendsPage() {
             <SectionTitle
               title="Monthly table"
               // The month in progress is only in the table, so its rule is said here (once)
-              note="Newest month first. A month only partly in the dates is compared with the same days last year."
+              note="The last 13 months, newest first. The month in progress is compared with the same days last year."
               tags={[SOURCE_TAG]}
             />
             <ChartCard

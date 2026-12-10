@@ -1,9 +1,6 @@
-import { useState } from 'react'
 import ChangeChip from '../../components/ChangeChip.jsx'
 import DataTable from '../../components/DataTable.jsx'
 import { formatCount, formatMonth } from '../../utils/format.js'
-
-const PAGE_SIZE = 12
 
 // Change vs last year: the same small ▲ / ▼ + colour as everywhere else (never colour alone)
 const change = (value) => <ChangeChip change={value} compact />
@@ -19,13 +16,11 @@ const COLUMNS = [
   { key: 'returning_change', label: 'vs LY', numeric: true, format: change },
 ]
 
-// Month-by-month table for one channel, newest month first, 12 months per page. A month only partly
-// in the dates (or in progress) is compared with the same days last year (from the API).
+// Month-by-month table for one channel: the last 13 months, newest first, all on one page (no paging).
+// The month in progress is "to date" and compared with the same days last year (from the API).
 export default function MonthlyTable({ months }) {
-  const [offset, setOffset] = useState(0)
-  // A month only partly in the dates: the newest is "to date", an earlier one was cut by the start date
-  const rows = [...months].reverse().map((row, index) => ({
-    label: `${formatMonth(row.month)}${row.to_date ? (index === 0 ? ' (to date)' : ' (part month)') : ''}`,
+  const rows = [...months].reverse().map((row) => ({
+    label: `${formatMonth(row.month)}${row.to_date ? ' (to date)' : ''}`,
     customers: row.customers.value,
     customers_change: row.customers.change,
     new_customers: row.new_customers.value,
@@ -35,12 +30,5 @@ export default function MonthlyTable({ months }) {
     returning_change: row.returning_customers.change,
   }))
 
-  return (
-    <DataTable
-      columns={COLUMNS}
-      rows={rows.slice(offset, offset + PAGE_SIZE)}
-      rowKey={(row) => row.label}
-      paging={{ offset, limit: PAGE_SIZE, total: rows.length, onChange: setOffset }}
-    />
-  )
+  return <DataTable columns={COLUMNS} rows={rows} rowKey={(row) => row.label} />
 }

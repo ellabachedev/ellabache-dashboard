@@ -1,6 +1,7 @@
 import {
   BarChart3,
   DollarSign,
+  Eye,
   CalendarCheck,
   MousePointerClick,
   Percent,
@@ -12,7 +13,7 @@ import {
   UserPlus,
   Wallet,
 } from 'lucide-react'
-import { formatCount, formatMoney, formatMoneyAxis, formatPercent, formatPoints } from '../../utils/format.js'
+import { formatCount, formatMoney, formatPercent, formatPoints } from '../../utils/format.js'
 
 // Opens on the last 30 days to yesterday, like every page (owner, 9 Dec 2026).
 export const DEFAULT_PRESET = 'last-30'
@@ -42,7 +43,7 @@ export const STORE_CARDS = [
 ]
 
 export const BOOKING_CARDS = [
-  { key: 'clicks', tone: 'customers', label: '“Book now” clicks', icon: MousePointerClick, format: formatCount },
+  { key: 'clicks', tone: 'customers', label: 'Booking widget clicks', icon: MousePointerClick, format: formatCount },
   { key: 'bookings', tone: 'orders', label: 'Online bookings', icon: CalendarCheck, format: formatCount },
   {
     key: 'conversion_rate',
@@ -68,9 +69,9 @@ export const YEAR_STYLES = [
 ]
 
 // Month-by-month charts (Shopify): key = API field; format = labels/tooltips, axis = axis numbers.
-// Conversion rate changes are in points (-0.47 pts), like the score card.
+// Conversion rate changes are in points (-0.47 pts), like the score card. No "Total sales" here:
+// "Sales per month" (new vs returning, below) already shows online sales per month.
 export const PERFORMANCE_METRICS = [
-  { key: 'total_sales', label: 'Total sales', format: formatMoney, axis: formatMoneyAxis },
   { key: 'orders', label: 'Orders', format: formatCount, axis: formatCount },
   { key: 'average_order_value', label: 'Average order value', format: formatMoney, axis: (v) => `$${Math.round(v)}` },
   {
@@ -118,8 +119,29 @@ export const CUSTOMER_TYPE_CARDS = [
 
 export const formatShare = (v) => formatPercent(v, 1)
 export const sharePoints = ratePoints(1)
+// Funnel step rates are small (3.36%), so their changes need two decimals (−0.03 pts)
+export const funnelPoints = ratePoints(2)
 
 // Visit to purchase (from /ecommerce/funnel): one icon per step, by API key
-export const FUNNEL_ICONS = { visits: MousePointerClick, cart: ShoppingCart, checkout: Wallet, purchase: ShoppingBag }
+export const FUNNEL_ICONS = {
+  visits: MousePointerClick,
+  browsed: Eye,
+  cart: ShoppingCart,
+  checkout: Wallet,
+  purchase: ShoppingBag,
+}
 // What the arrow into each step says ("68% went on to checkout")
-export const FUNNEL_VERBS = { cart: 'added to cart', checkout: 'went on to checkout', purchase: 'finished buying' }
+export const FUNNEL_VERBS = {
+  browsed: 'looked around',
+  cart: 'added to cart',
+  checkout: 'went on to checkout',
+  purchase: 'finished buying',
+}
+
+// Funnel device switch (API `device`)
+export const FUNNEL_DEVICES = [
+  { value: 'all', label: 'All devices' },
+  { value: 'mobile', label: 'Mobile' },
+  { value: 'desktop', label: 'Desktop' },
+  { value: 'tablet', label: 'Tablet' },
+]

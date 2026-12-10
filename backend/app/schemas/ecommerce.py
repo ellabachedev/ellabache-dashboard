@@ -338,3 +338,44 @@ class EcommerceFunnelResponse(BaseModel):
     biggest_drop: str | None = Field(description="Key of the step that loses the largest share")
     notes: list[str]
     status: DataStatus
+
+
+class FunnelRates(BaseModel):
+    visits: int
+    carts: int = Field(description="Visits that added to cart")
+    checkouts: int = Field(description="Visits that reached checkout")
+    purchases: int = Field(description="Visits that completed checkout")
+    cart_rate: float | None = Field(description="carts ÷ visits")
+    checkout_rate: float | None = Field(description="checkouts ÷ visits")
+    bought_rate: float | None = Field(description="purchases ÷ visits (conversion rate)")
+    cart_to_checkout: float | None = Field(description="checkouts ÷ carts")
+    checkout_to_bought: float | None = Field(description="purchases ÷ checkouts")
+
+
+class FunnelGroupRow(BaseModel):
+    key: str
+    label: str
+    share_of_visits: float | None
+    rates: FunnelRates
+    bought_rate_last_year: float | None
+    bought_rate_change: float | None = Field(description="Change in points (0.003 = +0.3 pts)")
+
+
+class FunnelGroup(BaseModel):
+    dimension: str = Field(description="device, source or landing")
+    label: str
+    rows: list[FunnelGroupRow]
+
+
+class FunnelMonth(BaseModel):
+    month: date
+    to_date: bool
+    rates: FunnelRates
+
+
+class EcommerceFunnelDetailsResponse(BaseModel):
+    period: ComparisonPeriodInfo
+    groups: list[FunnelGroup]
+    months: list[FunnelMonth]
+    notes: list[str]
+    status: DataStatus

@@ -3,6 +3,7 @@ import Button from '../../components/Button.jsx'
 import ChartCard from '../../components/ChartCard.jsx'
 import SegmentedControl from '../../components/SegmentedControl.jsx'
 import { LoadingBlock } from '../../components/StateViews.jsx'
+import { isUnknownChannel } from '../EcommercePage/ecommerceConfig.js'
 import { formatCount, formatMoney, formatMoneyAxis, formatMoneyShort, formatPercent } from '../../utils/format.js'
 
 // lazy: the chart library downloads separately, after the rest of the page shows.
@@ -45,16 +46,22 @@ export default function ChannelsPanel({ query }) {
   const [key, setKey] = useState('sessions')
   const [showAll, setShowAll] = useState(false)
   const measure = MEASURES.find((m) => m.value === key)
-  // Biggest first for the chosen measure (display order only; numbers come from the API)
+  // Biggest first for the chosen measure, untracked visits always last (display order only;
+  // numbers come from the API). They are not a channel, so they never take a top spot.
   const rows = useMemo(
     () =>
       (query.data?.rows ?? [])
         .filter((r) => !measure.rate || r.sessions >= MIN_SESSIONS_FOR_RATE)
-        .sort((a, b) => (b[key] ?? 0) - (a[key] ?? 0)),
+        .sort((a, b) => isUnknownChannel(a.channel) - isUnknownChannel(b.channel) || (b[key] ?? 0) - (a[key] ?? 0)),
     [query.data, key, measure],
   )
   const average = query.data?.total_conversion_rate
-  const shown = useMemo(() => (showAll ? rows : rows.slice(0, TOP_N)), [rows, showAll])
+  // Top channels, plus the untracked row at the bottom so its size is never hidden
+  const shown = useMemo(() => {
+    if (showAll) return rows
+    const known = rows.filter((r) => !isUnknownChannel(r.channel))
+    return [...known.slice(0, TOP_N), ...rows.filter((r) => isUnknownChannel(r.channel))]
+  }, [rows, showAll])
 
   return (
     <ChartCard
@@ -80,13 +87,13 @@ export default function ChannelsPanel({ query }) {
           <Suspense fallback={<LoadingBlock height="h-72" />}>
             <ChannelChart rows={shown} measure={measure} />
           </Suspense>
-          {rows.length > TOP_N && (
+          {rows.length > shown.length || showAll ? (
             <div className="mt-3 flex justify-center">
               <Button variant="ghost" size="sm" onClick={() => setShowAll((open) => !open)}>
                 {showAll ? `Show top ${TOP_N} only` : `Show all ${rows.length} channels`}
               </Button>
             </div>
-          )}
+          ) : null}
         </>
       )}
     </ChartCard>

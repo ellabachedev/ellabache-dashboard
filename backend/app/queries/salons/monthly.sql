@@ -1,4 +1,5 @@
--- Salons Year on Year page chart: customers per calendar month of the chosen dates, for all chosen
+-- Salons Year on Year page chart: customers per calendar month of the chart window (the last 13
+-- months up to the page's end date, since 10 Dec 2026), for all chosen
 -- salons together and for active / inactive salons, plus the same dates one year earlier (the
 -- service pairs each month with the same month a year before). Same rules as salons/summary.sql
 -- (salon sources, distinct customers, returning = 'Returning Customer' rows, new = customers -
@@ -9,14 +10,20 @@
 -- (No curly-brace placeholders in comments: they get filled too.)
 WITH base AS (
   SELECT
-    IF(DATE(purchase_date) BETWEEN @current_start AND @current_end, 'current', 'previous') AS period,
+    p.period,
     DATE_TRUNC(DATE(purchase_date), MONTH) AS month,
     IFNULL(is_salon_active, 'Unknown') AS active,
     customer_identifier,
     customer_type = 'Returning Customer' AS is_returning
-  FROM {table}
-  WHERE (DATE(purchase_date) BETWEEN @current_start AND @current_end
-         OR DATE(purchase_date) BETWEEN @previous_start AND @previous_end)
+  FROM {table},
+    -- The 13-month window and the same dates last year overlap, so a row can be in both
+    UNNEST([
+      STRUCT('current' AS period, @current_start AS period_start, @current_end AS period_end),
+      ('previous', @previous_start, @previous_end)
+    ]) AS p
+  WHERE DATE(purchase_date) BETWEEN p.period_start AND p.period_end
+    -- Plain date filter too, so BigQuery prunes the scan to the two windows
+    AND DATE(purchase_date) BETWEEN @previous_start AND @current_end
     AND data_source IN ('Shortcuts Enterprise', 'Shortcuts POS')
     {filters}
 )

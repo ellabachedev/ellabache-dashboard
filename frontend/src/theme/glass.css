@@ -100,17 +100,33 @@
 
 /* Score cards: the icon tile's colour says what the number is about (KpiCard sets data-tone), like
    iPhone app icons: soft top-light gradient, white symbol, coloured glow. Same colour = same kind. */
-.kpi-grid > * { --tile: var(--eb-kpi-other); }
-.kpi-grid > [data-tone='sales'] { --tile: var(--eb-kpi-sales); }
-.kpi-grid > [data-tone='customers'] { --tile: var(--eb-kpi-customers); }
-.kpi-grid > [data-tone='orders'] { --tile: var(--eb-kpi-orders); }
-.kpi-grid > [data-tone='loyalty'] { --tile: var(--eb-kpi-loyalty); }
-.kpi-grid > [data-tone='rate'] { --tile: var(--eb-kpi-rate); }
+.kpi-grid > * {
+  --tile: var(--eb-kpi-other);
+}
+.kpi-grid > [data-tone='sales'] {
+  --tile: var(--eb-kpi-sales);
+}
+.kpi-grid > [data-tone='customers'] {
+  --tile: var(--eb-kpi-customers);
+}
+.kpi-grid > [data-tone='orders'] {
+  --tile: var(--eb-kpi-orders);
+}
+.kpi-grid > [data-tone='loyalty'] {
+  --tile: var(--eb-kpi-loyalty);
+}
+.kpi-grid > [data-tone='rate'] {
+  --tile: var(--eb-kpi-rate);
+}
 .kpi-grid .ios-icon {
   /* Tinted liquid glass: the tile colour, partly see-through, with the same light rim as other icons */
   background:
     radial-gradient(120% 80% at 25% 0%, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 60%),
-    linear-gradient(160deg, color-mix(in srgb, var(--tile) 55%, transparent) 0%, color-mix(in srgb, var(--tile) 75%, transparent) 100%);
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--tile) 55%, transparent) 0%,
+      color-mix(in srgb, var(--tile) 75%, transparent) 100%
+    );
   color: #fff;
   border-color: color-mix(in srgb, white 45%, transparent);
   box-shadow:
@@ -119,8 +135,19 @@
     0 3px 10px -3px color-mix(in srgb, var(--tile) 70%, transparent);
 }
 
-, "reduce transparency" or "more contrast" asked for -> solid surfaces. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+,
+'reduce transparency'
+  or
+  'more contrast'
+  asked
+  for
+  -
+  > solid
+  surfaces.
+  */
+  @supports
+  not
+  ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass,
   .sidebar-surface {
     background: var(--eb-glass-solid);

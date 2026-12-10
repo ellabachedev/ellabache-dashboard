@@ -10,6 +10,7 @@ from app.cache import cached
 from app.schemas.ecommerce import EcommerceStoreResponse, StoreKpis
 from app.services import metrics
 from app.services.filters import EcommerceFilters
+from app.services.ga4_reports import Country
 from app.services.periods import (
     ComparisonPeriods,
     build_comparison_periods,
@@ -21,12 +22,15 @@ from app.services.shopify_reports import fetch_totals
 from app.services.status import data_status
 
 
-def get_store(filters: EcommerceFilters) -> EcommerceStoreResponse:
+def get_store(filters: EcommerceFilters, country: Country = "australia") -> EcommerceStoreResponse:
+    """Visits and conversion rate follow the country choice; orders and sales are all orders."""
     periods = build_comparison_periods(
         filters.start_date, filters.end_date, today_in_business_timezone()
     )
     result = cached(
-        ("ecommerce_store", periods), cache_ttl_for(periods.current_end), lambda: _fetch(periods)
+        ("ecommerce_store", periods, country),
+        cache_ttl_for(periods.current_end),
+        lambda: _fetch(periods, country),
     )
     now, before = result.value
     return EcommerceStoreResponse(
@@ -48,8 +52,8 @@ def build_kpis(now: dict[str, float | None], before: dict[str, float | None]) ->
     )
 
 
-def _fetch(periods: ComparisonPeriods) -> tuple[dict, dict]:
+def _fetch(periods: ComparisonPeriods, country: Country) -> tuple[dict, dict]:
     return (
-        fetch_totals(periods.current_start, periods.current_end, label="ecommerce_store"),
-        fetch_totals(periods.previous_start, periods.previous_end, label="ecommerce_store"),
+        fetch_totals(periods.current_start, periods.current_end, "ecommerce_store", country),
+        fetch_totals(periods.previous_start, periods.previous_end, "ecommerce_store", country),
     )

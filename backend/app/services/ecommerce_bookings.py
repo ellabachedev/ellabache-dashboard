@@ -35,7 +35,7 @@ from app.services.status import data_status
 STEPS: tuple[tuple[str, str, tuple[str, ...], tuple[str, ...]], ...] = (
     (
         "shortcuts_booknow_click",
-        "Book now clicked",
+        "All Book now clicks",
         ("shortcuts_booknow_click",),
         (
             "website_booknow_PDP_treatment",

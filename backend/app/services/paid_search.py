@@ -10,6 +10,7 @@ Looker's own split broke in Nov 2025 (brand sales shown as non-brand); see docs/
 import re
 from collections import defaultdict
 from datetime import date
+from functools import partial
 from typing import Any
 
 from app.cache import cached
@@ -21,6 +22,7 @@ from app.services.ecommerce_ad_spend import GOOGLE_TABLE
 from app.services.ecommerce_monthly import latest_complete_month
 from app.services.filters import EcommerceFilters
 from app.services.ga4_reports import EB_CHANNEL, as_float, date_ranges
+from app.services.parallel import run_together
 from app.services.periods import (
     ComparisonPeriods,
     build_comparison_periods,
@@ -31,7 +33,7 @@ from app.services.sales_kpis import period_info
 from app.services.salons_monthly import add_months
 from app.services.status import data_status
 
-MONTHS = 12  # the monthly charts show at least this many months, ending at the end date
+MONTHS = 13  # the monthly charts show at least this many months, ending at the end date
 TYPES = ("brand", "non_brand")
 PAID_SEARCH = {
     "filter": {
@@ -85,7 +87,9 @@ def get_paid_search(filters: EcommerceFilters) -> EcommercePaidSearchResponse:
 
 
 def _fetch(periods: ComparisonPeriods, months_start: date) -> tuple[dict, dict, list[dict]]:
-    monthly = ga4.run_report(
+    # The two GA4 reports and the spend query are independent: run them at the same time.
+    get_monthly = partial(
+        ga4.run_report,
         {
             "dateRanges": [
                 {"startDate": months_start.isoformat(), "endDate": periods.current_end.isoformat()}
@@ -97,7 +101,8 @@ def _fetch(periods: ComparisonPeriods, months_start: date) -> tuple[dict, dict, 
         },
         label="paid_search_monthly",
     )
-    by_period = ga4.run_report(
+    get_by_period = partial(
+        ga4.run_report,
         {
             "dateRanges": date_ranges(periods),
             "dimensions": [{"name": "sessionGoogleAdsCampaignName"}],
@@ -115,7 +120,9 @@ def _fetch(periods: ComparisonPeriods, months_start: date) -> tuple[dict, dict, 
         bq.scalar("previous_start", "DATE", periods.previous_start),
         bq.scalar("previous_end", "DATE", periods.previous_end),
     ]
-    spend = bq.run_query(sql, params, label="paid_search_spend")
+    monthly, by_period, spend = run_together(
+        get_monthly, get_by_period, partial(bq.run_query, sql, params, label="paid_search_spend")
+    )
     return sales_per_month(monthly), sales_per_period(by_period), spend
 
 

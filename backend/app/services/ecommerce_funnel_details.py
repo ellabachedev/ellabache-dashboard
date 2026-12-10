@@ -23,6 +23,7 @@ from app.services.periods import (
 )
 from app.services.sales_kpis import period_info
 from app.services.salons_monthly import add_months
+from app.services.shopify_months import monthly_rows
 from app.services.status import data_status
 
 MONTHS = 13
@@ -43,7 +44,8 @@ def get_funnel_details(
         cache_ttl_for(periods.current_end),
         lambda: _fetch(periods, country),
     )
-    splits, month_rows = result.value
+    splits, first, end = result.value
+    months = _months(first, end, country)
     groups = {}
     for key, title, _, names in DIMENSIONS:
         now, before = splits[key]
@@ -51,7 +53,7 @@ def get_funnel_details(
     return EcommerceFunnelDetailsResponse(
         period=period_info(periods),
         groups=list(groups.values()),
-        months=build_months(month_rows, periods.current_end),
+        months=build_months(months.value, periods.current_end),
         # The bot note only matters when every country is counted
         notes=NOTES if country == "all" else [],
         status=data_status(result),
@@ -70,8 +72,17 @@ def _fetch(periods: ComparisonPeriods, country: Country):
         )
     end = periods.current_end
     first = add_months(end.replace(day=1), -(MONTHS - 1))
-    months = funnel_query(first, end, "month", "funnel_months", country)
-    return splits, months
+    return splits, first, end
+
+
+def _months(first: date, end: date, country: Country):
+    """The 13 months, finished months cached for hours (shopify_months.py)."""
+    return monthly_rows(
+        ("funnel_months", country),
+        first,
+        end,
+        lambda s, e: funnel_query(s, e, "month", "funnel_months", country),
+    )
 
 
 def build_months(rows: list[dict], end: date) -> list[FunnelMonth]:

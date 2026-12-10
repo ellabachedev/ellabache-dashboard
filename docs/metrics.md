@@ -479,7 +479,7 @@ Checked 9 Nov – 8 Dec 2026: 102,903 → 8,102 (7.87%) → 5,517 (5.36%) → 3,
 - **Details** (`/api/ecommerce/funnel-details`, `services/ecommerce_funnel_details.py`, `funnel_groups.py`,
   `funnel_rates.py`; ShopifyQL sessions, people only; 7 queries cached together):
   - *Each step, month by month* (13 months): Added to cart = carts ÷ visits; Went to checkout = checkouts ÷ carts;
-    Finished buying = bought ÷ checkouts. Jul–Sep 2026 shaded "Bot visits": ~250K/month bot visits from Singapore
+    Purchase = bought ÷ checkouts. Jul–Sep 2026 shaded "Bot visits": ~250K/month bot visits from Singapore
     (Sep 2026: 252,558 of 354,807 visits) pull Added to cart per visit down; later steps are not affected.
   - *By device* (`session_device_type`): added to cart and bought, % of visits.
   - *Who buys, and who only looks* table: by traffic source (`referrer_source`), landing page (`landing_page_type`) or

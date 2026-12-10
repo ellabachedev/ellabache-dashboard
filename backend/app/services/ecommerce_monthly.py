@@ -2,22 +2,22 @@
 for every year in the chosen dates, and at least the end date's year and the two before (like
 Looker's "Ecommerce Performance").
 
-ShopifyQL queries (GROUP BY month, see shopify_reports.py) per year, each cached on its own:
-ShopifyQL allows 1,000 points a minute and a year costs ~260, so past years (which no longer
-change) are kept for hours and reused for any date range; only the current year is fetched again.
+ShopifyQL queries (GROUP BY month, see shopify_reports.py) per year. ShopifyQL allows 1,000 points
+a minute and a year of visits costs ~264, so finished months are cached for hours and reused for
+any date range; only the end date's month is fetched again (shopify_months.py).
 """
 
 from datetime import date
 from typing import Any
 
-from app.cache import cached
 from app.schemas.common import KpiValue
 from app.schemas.ecommerce import EcommerceMonthlyResponse, MonthHighlight, MonthValues, YearLine
 from app.services import metrics
 from app.services.filters import EcommerceFilters
 from app.services.ga4_reports import Country
-from app.services.periods import build_comparison_periods, cache_ttl_for, today_in_business_timezone
+from app.services.periods import build_comparison_periods, today_in_business_timezone
 from app.services.salons_monthly import add_months
+from app.services.shopify_months import monthly_rows
 from app.services.shopify_reports import FIELDS, fetch_monthly
 from app.services.status import data_status
 
@@ -39,10 +39,12 @@ def get_monthly(
     for year in range(first_year, end.year + 1):
         # A past year is complete; the end date's year runs to the end date
         year_end = end if year == end.year else date(year, 12, 31)
-        result = cached(
-            ("ecommerce_monthly", year, year_end, country),
-            cache_ttl_for(year_end),
-            lambda y=year, e=year_end: _fetch(date(y, 1, 1), e, country),
+        # Finished months cached for hours; only the end date's month is fetched again
+        result = monthly_rows(
+            ("ecommerce_monthly", country),
+            date(year, 1, 1),
+            year_end,
+            lambda s, e: fetch_monthly(s, e, "ecommerce_monthly", country),
         )
         by_month.update(parse_rows(result.value))
         any_stale = any_stale or result.stale
@@ -53,10 +55,6 @@ def get_monthly(
         notes=[],
         status=data_status(result).model_copy(update={"stale": any_stale}),
     )
-
-
-def _fetch(start: date, end: date, country: Country) -> list[dict[str, Any]]:
-    return fetch_monthly(start, end, "ecommerce_monthly", country)
 
 
 def parse_rows(rows: list[dict[str, Any]]) -> dict[date, dict[str, float | None]]:

@@ -68,11 +68,11 @@ export default function GiftDailyChart({ days }) {
   return (
     <div>
       {/* Legend in HTML: colour plus line style, so it reads in greyscale too */}
-      <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-body" aria-hidden="true">
-        <span className="inline-flex items-center gap-2">
+      <div className="mb-3 flex flex-wrap gap-2 text-xs text-body" aria-hidden="true">
+        <span className="glass glass-capsule inline-flex items-center gap-2 rounded-full px-2.5 py-1 font-medium">
           <span className="h-0.5 w-5 rounded-full bg-[var(--eb-chart-1)]" /> Orders with a gift
         </span>
-        <span className="inline-flex items-center gap-2">
+        <span className="glass glass-capsule inline-flex items-center gap-2 rounded-full px-2.5 py-1 font-medium">
           <span className="w-5 border-t-2 border-dashed border-[var(--eb-chart-4)]" /> Orders without a gift
         </span>
       </div>

@@ -50,7 +50,12 @@ export function datePresets(today = new Date()) {
     { id: 'last-12-months', label: 'Last 12 months', start: new Date(y, m - 12, 1), end: new Date(y, m, 0) },
     { id: 'ytd', label: 'Year to date', start: new Date(y, 0, 1), end: today },
     { id: 'fytd', label: 'Fiscal year to date', start: new Date(fiscalStartYear, 6, 1), end: today },
-    { id: 'last-fy', label: 'Last fiscal year', start: new Date(fiscalStartYear - 1, 6, 1), end: new Date(fiscalStartYear, 5, 30) },
+    {
+      id: 'last-fy',
+      label: 'Last fiscal year',
+      start: new Date(fiscalStartYear - 1, 6, 1),
+      end: new Date(fiscalStartYear, 5, 30),
+    },
   ].map((preset) => ({ ...preset, start: toIsoDate(preset.start), end: toIsoDate(preset.end) }))
 }
 
@@ -64,4 +69,12 @@ export function presetFor(start, end, today = new Date()) {
 export function namedRange(id, today = new Date()) {
   const presets = datePresets(today)
   return presets.find((p) => p.id === id) ?? presets.find((p) => p.id === 'last-30')
+}
+
+// Longest range most pages accept (the API checks the same): one year, counting a leap day.
+export const ONE_YEAR_DAYS = 366
+
+// Days from start to end, both included: "2026-11-01" to "2026-11-30" -> 30.
+export function daysInRange(startIso, endIso) {
+  return Math.round((fromIsoDate(endIso) - fromIsoDate(startIso)) / 86400000) + 1
 }

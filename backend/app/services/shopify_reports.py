@@ -1,0 +1,60 @@
+"""ShopifyQL queries for the online store numbers, shared by the score cards and Month by month.
+
+Two queries, because Shopify only allows the bot filter on the sessions data:
+- sales:    orders, total sales, average order value (FROM sales)
+- sessions: sessions and conversion rate of human visits only (FROM sessions + bot filter),
+            the same filter as Shopify admin's own reports, so the conversion rate matches it
+            (9 Nov – 8 Dec 2026: 3.36%; without the filter 2.45%, 31% of sessions were bots).
+Shopify's conversion rate = sessions that completed checkout ÷ sessions (not orders ÷ sessions).
+Shopify flags bots only from about Oct 2025; earlier months are the same with or without it.
+"""
+
+from datetime import date
+from typing import Any
+
+from app.clients import shopify
+
+FIELDS = ("sessions", "orders", "total_sales", "average_order_value", "conversion_rate")
+SALES_FIELDS = "orders, total_sales, average_order_value"
+SESSION_FIELDS = "sessions, conversion_rate"
+# Shopify admin's default for sessions reports: people, not bots, with real browser activity
+HUMAN_SESSIONS = "WHERE human_or_bot_session = 'human' AND session_browser_activity IN ('detected')"
+
+
+def sales_query(start: date, end: date, by_month: bool = False) -> str:
+    group = " GROUP BY month" if by_month else ""
+    return (
+        f"FROM sales SHOW {SALES_FIELDS}{group} SINCE {start.isoformat()} UNTIL {end.isoformat()}"
+    )
+
+
+def sessions_query(start: date, end: date, by_month: bool = False) -> str:
+    group = " GROUP BY month" if by_month else ""
+    return (
+        f"FROM sessions SHOW {SESSION_FIELDS} {HUMAN_SESSIONS}{group} "
+        f"SINCE {start.isoformat()} UNTIL {end.isoformat()}"
+    )
+
+
+def fetch_totals(start: date, end: date, label: str) -> dict[str, float | None]:
+    """Totals for the dates (both days included, Sydney time = the store's)."""
+    sales = shopify.shopifyql(sales_query(start, end), label=f"{label}_sales")
+    sessions = shopify.shopifyql(sessions_query(start, end), label=f"{label}_sessions")
+    row = {**(sales[0] if sales else {}), **(sessions[0] if sessions else {})}
+    return {field: _number(row.get(field)) for field in FIELDS}
+
+
+def fetch_monthly(start: date, end: date, label: str) -> list[dict[str, Any]]:
+    """One row per month with all FIELDS (Shopify sends months in no fixed order)."""
+    sales = shopify.shopifyql(sales_query(start, end, by_month=True), label=f"{label}_sales")
+    sessions = shopify.shopifyql(
+        sessions_query(start, end, by_month=True), label=f"{label}_sessions"
+    )
+    merged: dict[str, dict[str, Any]] = {}
+    for row in [*sales, *sessions]:
+        merged.setdefault(str(row["month"])[:10], {}).update(row)
+    return [{**row, "month": month} for month, row in merged.items()]
+
+
+def _number(value: str | None) -> float | None:
+    return None if value in (None, "") else float(value)

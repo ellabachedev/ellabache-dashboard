@@ -2,7 +2,7 @@ import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-rea
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { usePresence } from '../hooks/usePresence.js'
-import { addMonths, datePresets, presetFor, toIsoDate } from '../utils/dates.js'
+import { addMonths, datePresets, daysInRange, ONE_YEAR_DAYS, presetFor, toIsoDate } from '../utils/dates.js'
 import { formatDateRange } from '../utils/format.js'
 import Button from './Button.jsx'
 import CalendarMonth from './CalendarMonth.jsx'
@@ -16,7 +16,8 @@ const firstMonthFor = (end) => addMonths(end, -1)
 // a panel with quick choices on the left and a two-month calendar on the right. Click the first
 // day, then the last day; nothing changes on the page until Apply. Drawn at page level (a portal)
 // so its frosted blur works, like the filter menus.
-export default function DateRangePicker({ start, end, onChange }) {
+// maxDays (optional): the longest range the page accepts; Apply stays off for longer ranges.
+export default function DateRangePicker({ start, end, onChange, maxDays }) {
   const [open, setOpen] = useState(false)
   // The range being picked ("draft"); end is null after the first click
   const [draft, setDraft] = useState({ start, end })
@@ -28,6 +29,7 @@ export default function DateRangePicker({ start, end, onChange }) {
   const panel = usePresence(open)
   const today = toIsoDate(new Date())
   const presets = datePresets()
+  const tooLong = Boolean(maxDays && draft.end && daysInRange(draft.start, draft.end) > maxDays)
 
   // Under the button; on narrow screens the panel takes the screen width minus 16px each side
   const placeUnderButton = () => {
@@ -132,7 +134,9 @@ export default function DateRangePicker({ start, end, onChange }) {
                       aria-pressed={draftPreset?.id === preset.id}
                       onClick={() => choosePreset(preset)}
                       className={`ios-row w-full rounded-lg px-2 py-1 text-left text-xs transition-colors focus:outline-none focus-visible:bg-[var(--eb-popover-row-hover)] ${
-                        draftPreset?.id === preset.id ? 'bg-[var(--eb-range-bg)] font-semibold text-[var(--eb-range-ink)]' : 'text-heading'
+                        draftPreset?.id === preset.id
+                          ? 'bg-[var(--eb-range-bg)] font-semibold text-[var(--eb-range-ink)]'
+                          : 'text-heading'
                       }`}
                     >
                       {preset.label}
@@ -148,9 +152,13 @@ export default function DateRangePicker({ start, end, onChange }) {
                   onChange={(event) => choosePreset(presets.find((p) => p.id === event.target.value))}
                   className="field mb-2.5 h-7 w-full px-2 text-xs sm:hidden"
                 >
-                  <option value="" disabled>Custom</option>
+                  <option value="" disabled>
+                    Custom
+                  </option>
                   {presets.map((preset) => (
-                    <option key={preset.id} value={preset.id}>{preset.label}</option>
+                    <option key={preset.id} value={preset.id}>
+                      {preset.label}
+                    </option>
                   ))}
                 </select>
 
@@ -172,10 +180,24 @@ export default function DateRangePicker({ start, end, onChange }) {
 
                 {/* Two months side by side (one on phones), with arrows to move a month at a time */}
                 <div className="relative flex justify-between gap-4 [&>*]:flex-1" onMouseLeave={() => setHover(null)}>
-                  <Button icon size="sm" variant="ghost" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))} className="absolute top-0 left-0">
+                  <Button
+                    icon
+                    size="sm"
+                    variant="ghost"
+                    aria-label="Previous month"
+                    onClick={() => setMonth(addMonths(month, -1))}
+                    className="absolute top-0 left-0"
+                  >
                     <ChevronLeft size={15} />
                   </Button>
-                  <Button icon size="sm" variant="ghost" aria-label="Next month" onClick={() => setMonth(addMonths(month, 1))} className="absolute top-0 right-0">
+                  <Button
+                    icon
+                    size="sm"
+                    variant="ghost"
+                    aria-label="Next month"
+                    onClick={() => setMonth(addMonths(month, 1))}
+                    className="absolute top-0 right-0"
+                  >
                     <ChevronRight size={15} />
                   </Button>
                   <div className="hidden sm:block">
@@ -187,11 +209,17 @@ export default function DateRangePicker({ start, end, onChange }) {
             </div>
 
             <div className="flex items-center justify-end gap-2 border-t border-line px-3 py-2">
-              <p className="mr-auto text-xs text-subtle">
-                {draft.end ? formatDateRange(draft.start, draft.end) : 'Now pick the end date'}
+              <p className={`mr-auto text-xs ${tooLong ? 'font-medium text-danger' : 'text-subtle'}`}>
+                {tooLong
+                  ? `Pick up to ${maxDays === ONE_YEAR_DAYS ? '1 year' : `${maxDays} days`} on this page`
+                  : draft.end
+                    ? formatDateRange(draft.start, draft.end)
+                    : 'Now pick the end date'}
               </p>
               <Button onClick={() => setOpen(false)}>Cancel</Button>
-              <Button variant="primary" disabled={!draft.end} onClick={apply}>Apply</Button>
+              <Button variant="primary" disabled={!draft.end || tooLong} onClick={apply}>
+                Apply
+              </Button>
             </div>
           </div>,
           document.body,

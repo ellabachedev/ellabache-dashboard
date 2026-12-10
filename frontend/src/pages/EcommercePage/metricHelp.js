@@ -4,9 +4,9 @@
 export const STORE_HELP = {
   sessions: {
     term: 'Sessions',
-    text: 'Sessions = visits to the online store, counted by Shopify.',
+    text: 'Sessions = visits to the online store by people (bots left out), counted by Shopify.',
     example: 'One person visiting on Monday and again on Friday = 2 sessions.',
-    note: 'Shopify filters out bots its own way, so this differs from Google Analytics.',
+    note: 'Same as Shopify admin’s reports. Shopify only spots bots from late 2025, so older months include some.',
   },
   orders: {
     term: 'Orders',
@@ -24,9 +24,9 @@ export const STORE_HELP = {
   },
   conversion_rate: {
     term: 'Conversion rate',
-    text: 'Conversion rate = sessions that ended in an order ÷ all sessions.',
-    example: '150,000 sessions and 3,660 with an order → 2.44%.',
-    note: 'Change is in points: 2.91% last year and 2.44% now = −0.47 pts.',
+    text: 'Conversion rate = visits that ended in an order ÷ all visits (bots left out).',
+    example: '102,903 visits and 3,458 with an order → 3.36%.',
+    note: 'The same number and change as Shopify admin: 3.39% last year and 3.36% now = −0.9%.',
   },
 }
 
@@ -34,7 +34,7 @@ export const BOOKING_HELP = {
   clicks: {
     term: '“Book now” clicks',
     text: '“Book now” clicks = clicks on the Shortcuts booking widget’s Book now button.',
-    note: 'Tracked since 15 June 2026.',
+    note: 'Tracked since 15 June 2026. The chart below also adds the website’s own Book now buttons, like Looker.',
   },
   bookings: {
     term: 'Online bookings',
@@ -49,18 +49,62 @@ export const BOOKING_HELP = {
   },
 }
 
-export const AD_HELP = {
-  total: {
-    term: 'Total ad spend',
-    text: 'Total ad spend = Google Ads + Meta Ads spend in the dates.',
+// New vs returning customers (online store, BigQuery).
+export const CUSTOMER_TYPE_HELP = {
+  new_customers: {
+    term: 'New customers',
+    text: 'New customers = people whose first-ever Ella Baché purchase was online this month.',
+    example: 'Sarah buys a serum online on 3 Nov, her first purchase anywhere = 1 new customer.',
+    note: 'Someone who first bought in a salon and now buys online counts as returning.',
   },
-  google: {
-    term: 'Google Ads',
-    text: 'Google Ads = spend on Google Ads campaigns, without store-location and college campaigns (as Looker).',
+  returning_customers: {
+    term: 'Returning customers',
+    text: 'Returning customers = people who bought online this month and had bought before (online or in a salon).',
+    note: 'Someone who first bought and came back in the same month counts as returning.',
   },
-  meta: {
-    term: 'Meta Ads',
-    text: 'Meta Ads = Facebook and Instagram ad spend of the “Ella Baché Brand” ad account (as Looker).',
-    note: 'The college ad account is not included.',
+  new_sales: {
+    term: 'New customer sales',
+    text: 'New customer sales = online item sales on a customer’s first purchase day.',
+    note: 'Without shipping, like Total sales on the Product sales page.',
+  },
+  returning_sales: {
+    term: 'Returning customer sales',
+    text: 'Returning customer sales = online item sales from customers who had bought before.',
+  },
+  new_aov: {
+    term: 'New customer order value',
+    text: 'New customer order value = new customer sales ÷ their orders.',
+    example: '$118,855 from 791 orders = $150.',
+  },
+  returning_aov: {
+    term: 'Returning customer order value',
+    text: 'Returning customer order value = returning customer sales ÷ their orders.',
+  },
+  gift: {
+    term: 'Without gift cards',
+    text: 'Without gift cards = gift card lines left out of sales, orders and customers.',
+    example: 'Someone who only bought a gift card is not counted.',
+  },
+}
+
+// Visit to purchase steps (Shopify, visits by people, bots left out)
+export const FUNNEL_HELP = {
+  visits: {
+    term: 'Visited the store',
+    text: 'Visits = every visit to the online store by a person (bots left out).',
+    example: 'One person visiting on Monday and again on Friday = 2 visits.',
+  },
+  cart: {
+    term: 'Added to cart',
+    text: 'Added to cart = visits where at least one product went into the cart.',
+  },
+  checkout: {
+    term: 'Started checkout',
+    text: 'Started checkout = visits that opened the checkout page (address and payment).',
+  },
+  purchase: {
+    term: 'Bought',
+    text: 'Bought = visits that finished checkout with an order. Bought ÷ visits = the conversion rate.',
+    note: 'Counted in visits, so it can differ a little from the number of orders.',
   },
 }

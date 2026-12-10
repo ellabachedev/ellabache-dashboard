@@ -6,7 +6,7 @@ import { ErrorBlock } from '../../components/StateViews.jsx'
 import { KpiCardsSkeleton } from '../../components/Skeleton.jsx'
 
 // A section of score cards for one data source: title, cards, then optional `children` (charts).
-// cards: config list ({ key, label, icon, tone, format, formatRate }); kpis = API object by key.
+// cards: config list ({ key, label, icon, tone, format, formatRate, lowerIsBetter }); kpis = API object by key.
 export default function KpiSection({ title, note, tags, query, cards, help, columns, children }) {
   return (
     <section>
@@ -26,6 +26,7 @@ export default function KpiSection({ title, note, tags, query, cards, help, colu
               kpi={query.data.kpis[card.key]}
               format={card.format}
               formatRate={card.formatRate}
+              lowerIsBetter={card.lowerIsBetter}
               icon={card.icon}
               tone={card.tone}
             />

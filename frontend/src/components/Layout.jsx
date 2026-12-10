@@ -2,6 +2,8 @@ import {
   Gem,
   Gift,
   Globe,
+  CalendarCheck,
+  Megaphone,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -18,30 +20,32 @@ import { Link, useLocation } from 'react-router'
 import { usePresence } from '../hooks/usePresence.js'
 import BrandLogo from './BrandLogo.jsx'
 
-// Left menu, grouped like the old report. Items with a `path` are built and clickable.
+// Left menu, grouped like the old report; names say what each page shows (owner, 10 Dec 2026). Items with a `path` are built and clickable.
 const MENU = [
   {
     section: 'Sales',
     items: [
-      { id: 'products', label: 'Products', icon: ShoppingBag, path: '/products' },
-      { id: 'treatments', label: 'Treatments', icon: Sparkles, path: '/treatments' },
-      { id: 'salons', label: 'Salons YoY', icon: Store, path: '/salons' },
-      { id: 'gifts', label: 'Gift products', icon: Gift, path: '/gifts' },
+      { id: 'products', label: 'Product sales', icon: ShoppingBag, path: '/products' },
+      { id: 'treatments', label: 'Treatment sales', icon: Sparkles, path: '/treatments' },
+      { id: 'salons', label: 'Customers by salon', icon: Store, path: '/salons' },
+      { id: 'gifts', label: 'Free gifts', icon: Gift, path: '/gifts' },
     ],
   },
   {
     section: 'Customers',
     items: [
-      { id: 'trends', label: 'Trends', icon: TrendingUp, path: '/trends' },
-      { id: 'ltv', label: 'Lifetime value', icon: Gem, path: '/lifetime-value' },
-      { id: 'nps', label: 'NPS over time', icon: Smile, path: '/nps' },
+      { id: 'trends', label: 'Monthly customers', icon: TrendingUp, path: '/trends' },
+      { id: 'ltv', label: 'Customer lifetime value', icon: Gem, path: '/lifetime-value' },
+      { id: 'nps', label: 'Satisfaction (NPS)', icon: Smile, path: '/nps' },
     ],
   },
   {
     section: 'Online',
     items: [
-      { id: 'ecommerce', label: 'Ecommerce', icon: Globe, path: '/ecommerce' },
-      { id: 'sources', label: 'Sources', icon: Share2 },
+      { id: 'ecommerce', label: 'Online store', icon: Globe, path: '/ecommerce' },
+      { id: 'bookings', label: 'Online bookings', icon: CalendarCheck, path: '/bookings' },
+      { id: 'sources', label: 'Traffic sources', icon: Share2, path: '/traffic' },
+      { id: 'ads', label: 'Ads', icon: Megaphone, path: '/ads' },
     ],
   },
 ]
@@ -92,11 +96,7 @@ function MenuItem({ item, active, search, onNavigate }) {
 
 // Small "EB" monogram for the narrow icon rail, where the full wordmark would be too small to read.
 function Monogram() {
-  return (
-    <span className="ios-icon font-display h-10! w-10! rounded-xl! text-xs font-bold tracking-tight">
-      EB
-    </span>
-  )
+  return <span className="ios-icon font-display h-10! w-10! rounded-xl! text-xs font-bold tracking-tight">EB</span>
 }
 
 // Collapse / expand button (wide screens only; laptops always get the icon rail).
@@ -125,54 +125,54 @@ function Sidebar({ activePage, dateSearch, collapsed, onToggle, onClose }) {
     // Floating iOS-style glass pane: a small gap around it, rounded corners, stays in view while scrolling.
     <aside className="sticky top-0 h-screen p-3">
       <div className="sidebar-surface relative flex h-full flex-col overflow-y-auto rounded-[1.5rem] px-3 py-5">
-      {onClose && (
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close menu"
-          className="nav-item absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full"
-        >
-          <X size={16} aria-hidden="true" />
-        </button>
-      )}
-      {/* Brand, centred */}
-      <div className="flex justify-center px-1 pb-7">
-        <span className="wide:hidden">
-          <Monogram />
-        </span>
-        {/* Official Ella Baché wordmark (navy on the light sidebar, white in dark mode) */}
-        <div className="hidden flex-col items-center text-center wide:flex">
-          <BrandLogo className="h-8 w-auto text-sidebar-logo" />
-          <p className="mt-2 text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-sidebar-muted">
-            Analytics
-          </p>
-        </div>
-      </div>
-
-      <nav aria-label="Pages" className="mb-6 flex-1 space-y-5">
-        {MENU.map((group) => (
-          <div key={group.section}>
-            <p className="hidden px-3 pb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-sidebar-muted wide:block">
-              {group.section}
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close menu"
+            className="nav-item absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        )}
+        {/* Brand, centred */}
+        <div className="flex justify-center px-1 pb-7">
+          <span className="wide:hidden">
+            <Monogram />
+          </span>
+          {/* Official Ella Baché wordmark (navy on the light sidebar, white in dark mode) */}
+          <div className="hidden flex-col items-center text-center wide:flex">
+            <BrandLogo className="h-8 w-auto text-sidebar-logo" />
+            <p className="mt-2 text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-sidebar-muted">
+              Analytics
             </p>
-            {/* Thin divider replaces the group label on the icon rail */}
-            <span aria-hidden="true" className="mx-auto mb-2 block h-px w-6 bg-sidebar-edge wide:hidden" />
-            <ul className="space-y-0.5">
-              {group.items.map((item) => (
-                <MenuItem
-                  key={item.id}
-                  item={item}
-                  active={item.id === activePage}
-                  search={dateSearch}
-                  onNavigate={onClose}
-                />
-              ))}
-            </ul>
           </div>
-        ))}
-      </nav>
+        </div>
 
-      {!onClose && <CollapseButton collapsed={collapsed} onToggle={onToggle} />}
+        <nav aria-label="Pages" className="mb-6 flex-1 space-y-5">
+          {MENU.map((group) => (
+            <div key={group.section}>
+              <p className="hidden px-3 pb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-sidebar-muted wide:block">
+                {group.section}
+              </p>
+              {/* Thin divider replaces the group label on the icon rail */}
+              <span aria-hidden="true" className="mx-auto mb-2 block h-px w-6 bg-sidebar-edge wide:hidden" />
+              <ul className="space-y-0.5">
+                {group.items.map((item) => (
+                  <MenuItem
+                    key={item.id}
+                    item={item}
+                    active={item.id === activePage}
+                    search={dateSearch}
+                    onNavigate={onClose}
+                  />
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+
+        {!onClose && <CollapseButton collapsed={collapsed} onToggle={onToggle} />}
       </div>
     </aside>
   )
@@ -199,8 +199,18 @@ function MenuDrawer({ open, onClose, activePage, dateSearch }) {
   if (!mounted) return null
   return (
     // data-sidebar="drawer": the sidebar shows full labels here (the "wide:" variant, index.css)
-    <div className="fixed inset-0 z-50 lg:hidden" data-sidebar="drawer" role="dialog" aria-modal="true" aria-label="Menu">
-      <div data-state={state} className="drawer-scrim absolute inset-0 bg-black/30 backdrop-blur-[2px]" onClick={onClose} />
+    <div
+      className="fixed inset-0 z-50 lg:hidden"
+      data-sidebar="drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+    >
+      <div
+        data-state={state}
+        className="drawer-scrim absolute inset-0 bg-black/30 backdrop-blur-[2px]"
+        onClick={onClose}
+      />
       <div data-state={state} className="drawer absolute inset-y-0 left-0 w-[284px] max-w-[85vw]">
         <Sidebar activePage={activePage} dateSearch={dateSearch} onClose={onClose} />
       </div>
@@ -276,15 +286,12 @@ export default function Layout({ children }) {
           </button>
           <div className="flex flex-col items-center">
             <BrandLogo className="h-5 w-auto text-sidebar-logo" />
-            <p className="mt-1 text-[0.5625rem] font-semibold uppercase tracking-[0.2em] text-sidebar-muted">Analytics</p>
+            <p className="mt-1 text-[0.5625rem] font-semibold uppercase tracking-[0.2em] text-sidebar-muted">
+              Analytics
+            </p>
           </div>
         </div>
-        <MenuDrawer
-          open={menuOpen}
-          onClose={closeMenu}
-          activePage={activePage}
-          dateSearch={dateSearch}
-        />
+        <MenuDrawer open={menuOpen} onClose={closeMenu} activePage={activePage} dateSearch={dateSearch} />
         <div className="mx-auto max-w-[1440px] px-4 pb-12 md:px-8 xl:px-10">{children}</div>
       </main>
     </div>

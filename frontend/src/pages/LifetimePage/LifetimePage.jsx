@@ -41,7 +41,7 @@ export default function LifetimePage() {
     <>
       <PageHeader
         section="Customers"
-        title="Lifetime value"
+        title="Customer lifetime value"
         subtitle="How much a customer spends with us over time."
         meta={
           <PeriodSummary

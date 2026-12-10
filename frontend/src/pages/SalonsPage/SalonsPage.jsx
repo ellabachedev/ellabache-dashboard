@@ -122,7 +122,7 @@ export default function SalonsPage() {
     <>
       <PageHeader
         section="Customer sales"
-        title="Salons year on year"
+        title="Customers by salon"
         subtitle="Customers per salon, compared with the same dates last year."
         meta={<PeriodSummary period={period} status={summary.data?.status} toDate={isToDate(period)} />}
       />

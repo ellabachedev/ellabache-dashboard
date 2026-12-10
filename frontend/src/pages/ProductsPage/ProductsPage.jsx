@@ -5,7 +5,7 @@ import SalesByChannel from './SalesByChannel.jsx'
 
 const CONFIG = {
   page: 'products',
-  title: 'Products',
+  title: 'Product sales',
   // Follows the "Data source" filter, e.g. "…across salons and Shopify."
   subtitle: (scope) => `Product sales across ${scope.text}.`,
   filterFields: FILTER_FIELDS,

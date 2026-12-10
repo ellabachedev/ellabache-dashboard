@@ -324,7 +324,7 @@ Dates: any range up to 366 days, vs the same dates last year. Opens on the last 
 
 | Section | Source | Definition |
 |---|---|---|
-| Online store | Shopify Analytics (ShopifyQL `FROM sales, sessions`) | Shopify's own Sessions, Orders, Total sales, Average order value, Conversion rate (the same numbers as Shopify admin › Analytics). Conversion change in points |
+| Online store | Shopify Analytics (ShopifyQL, `services/shopify_reports.py`) | Orders, Total sales, Average order value from `FROM sales`. Sessions and Conversion rate from `FROM sessions WHERE human_or_bot_session = 'human' AND session_browser_activity IN ('detected')`, Shopify admin's bot filter. Conversion = sessions that completed checkout ÷ sessions (Shopify's definition, not orders ÷ sessions). Change relative to last year like Shopify admin (10 Nov – 9 Dec 2026: 3.36% vs 3.39% = −0.9%, Shopify shows ↘ 1%; owner 10 Dec 2026). Check 9 Nov – 8 Dec 2026: 102,903 human sessions, 3.36% = Shopify admin; without the filter 150,382 / 2.45% (31% bots, fixed 10 Dec 2026). Shopify flags bots only from about Oct 2025, so earlier months are unchanged, and Jul–Sep 2026 bots were not caught (sessions 200K–355K, conversion 0.55–0.98%) |
 | Where visitors come from | GA4 Data API, `sessionCustomChannelGroup:5827662466` ("Session EB Channel Grouping", Looker's list) | Sessions, GA4 purchases and revenue, and `shortcuts_booking_success` events per channel |
 | Online treatment bookings | GA4 Data API, events | Booking conversion rate = `shortcuts_booking_success` ÷ `shortcuts_booknow_click` (events). Steps: Book now → salon → therapist → treatment → date/time → booked |
 | Ad spend | BigQuery `raw.google_ads_campaign_all_fields` + `raw.ad_insights_custom_report` (Hevo, daily) | Google Ads: campaigns without "store location" / "college" in the name, each campaign-day rounded to cents. Meta: "Ella Baché Brand" ad account (473269746572764) only. Rules copied from Looker's `retool_reporting.channel_costs` |
@@ -343,8 +343,71 @@ Why these sources (owner, 9 Dec 2026):
 - Looker's Google Ads column read `raw.campaign__custom0`, which stopped in March 2026 (Looker shows
   "–" from Apr 2026). `google_ads_campaign_all_fields` has the same numbers and continues.
 - Meta's "Ella Bache College" and "Ella Baché" accounts are left out, as in Looker [ASK if wanted].
-- Not built yet (Looker had them): new vs returning conversion (GA4 only), paid search branded vs
-  non-branded revenue (GA4 keyword contains "ell" or "bach"), revenue excluding gift cards.
+- Not built yet (Looker had them): paid search branded vs
+  non-branded revenue (GA4 keyword contains "ell" or "bach"). New vs returning (with and without gift cards) is built from BigQuery, below; conversion by customer type is not (no source can split visits).
+
+### Drop-off, channel quality and ad efficiency (10 Dec 2026)
+- **Dropped out at a step** = people at the step before − people at this step (never below 0: some
+  people start from other buttons). **Drop %** = dropped ÷ step before. `ecommerce_bookings.build_steps`.
+- **Booking steps chart** (owner, 10 Dec 2026): grouped like Looker's "Booking events" stacked bars.
+  Book now = `shortcuts_booknow_click` + website buttons (`website_booknow_PDP_treatment`,
+  `website_booknow_all_treatment`, `book_now_treatment_detail`, `book_now_more_treatments`,
+  `book_now_nearest_salons`, `book_now_salon_map`, `book_now_treatment_detail_sticky`,
+  `book_now_treatment_listing`); Salon chosen = `shortcuts_selected_salon` +
+  `website_booknow_salon_selection`; later steps are widget only. Each column is stacked widget / website.
+  The booking conversion rate card stays widget clicks only (§4). Check 10 Nov – 9 Dec 2026: Book now
+  16,358 + 6,556 = 22,914; Salon 17,461 + 1,123 = 18,584; Booked 2,537. Website events exist from 17 Sep 2026.
+- **Which Book now button people use**: clicks per Book now event (`ecommerce_bookings.BUTTON_NAMES`),
+  share = button ÷ all Book now clicks; buttons with 0 clicks stay listed. 10 Nov – 9 Dec 2026: booking
+  widget 16,358 (71%), treatment listing 3,023 (13%), treatment detail 1,474, all treatments 865, product
+  page 611, nearest salons 363, sticky bar 200, more treatments 14, salon map 6.
+- **Brand vs non-brand search** (Ads page, owner 10 Dec 2026; replaces Looker's "Paid Search Branded / Non-Branded
+  Revenue"), `paid_search.py`, `/api/ecommerce/paid-search`. One rule, `campaign_type(name)`, sorts both sales and
+  spend: *excluded* = name has "store location" or "college" (same as the Ads spend); *non-brand* = name has
+  "Non-Brand"; *brand* = name has the word "Brand" (e.g. "Search | Brand Core", "Brand + Product", "GSQ | Search |
+  Brand"); everything else non-brand (PMAX, Demand Gen, generic search); *unknown* = GA4 "(not set)" campaign
+  (google / cpc clicks that lost their campaign name), shown apart. **Sales** = GA4 Data API `purchaseRevenue`,
+  EB channel "Paid Search", by `sessionGoogleAdsCampaignName` (all countries, like the rest of the Ads page).
+  **Spend** = `raw.google_ads_campaign_all_fields` per campaign (`queries/ecommerce/paid_search_spend.sql`, same
+  rounding as ad_spend.sql). **Return per $1** = sales ÷ spend. Checks: brand + non-brand spend = Ads page Google
+  spend to the cent (Nov 2026 $22,591.49; 10 Nov – 9 Dec 2026 $23,378.31). 10 Nov – 9 Dec 2026: brand $85,525 sales
+  / $12,848 spend = $6.66 per $1; non-brand $9,993 / $10,530 = $0.95; unknown $21,007 (a year before: $354).
+  Looker's split matched ours for Jan–Oct 2025, then broke from Nov 2025 (brand sales shown as non-brand; brand
+  near $0 in 2026), most likely when campaigns were renamed.
+- **Visits per month** (Traffic sources, owner 10 Dec 2026; Looker's "Sessions"): GA4 Data API `sessions` by
+  `yearMonth`, the end date's year and the 2 before (`traffic_sessions.py`, `/api/ecommerce/traffic-sessions`).
+  **Country switch** on Traffic sources (`?country=australia` default, or `all`), also for the channel chart
+  (`country_filter` in `ga4_reports.py`); the Ads page still uses all countries. All countries matches Looker:
+  Jul 2026 746,152 (Looker 751.5K), Sep 2026 922,004 (Looker 919.9K): overseas bot traffic (mostly Singapore)
+  from May 2026. Australia stays 70K–146K a month. Checks (Australia): Nov 2026 145,997; Nov 2025 111,606
+  (+30.8%); Aug 2026 126,650; Jan 2024 123,466. Channels 10 Nov – 9 Dec 2026: Australia 145,648 sessions
+  (Direct 27,240), all countries 274,926 (Direct 144,736). Don't add up per-country rows: a session can
+  appear under more than one country, so the sum is too high.
+- **Australia only** (owner, 10 Dec 2026): every GA4 booking event (Book now clicks, steps, bookings, on
+  Online bookings and in the channel table's bookings) is filtered to `country = 'Australia'`
+  (`ga4_reports.event_filter`). Jul–Nov 2026 this drops 1,649 of 98,274 widget clicks (1.7%) and 179 of
+  12,246 bookings (1.5%); biggest: United States, Canada, New Zealand, UK, Nepal. Checks below that
+  predate this (Looker's rates) can differ by about 0.1 point. Visits (sessions) are not filtered.
+- **Bookings per month** (owner, 10 Dec 2026; Looker's "Online Treatment Booking CR% - GA4"),
+  `ecommerce_booking_trends.py`, GA4 Data API, from Jul 2026 (clicks start 15 Jun 2026), up to 12 months.
+  Chart line = **booking rate** = `shortcuts_booking_success` ÷ `shortcuts_booknow_click` (widget only, §4).
+  Looker's CR% = bookings ÷ (widget clicks + website Book now events incl. `website_booknow_salon_selection`),
+  shown in the tooltip; it falls after 17 Sep 2026 only because website events started then. Check, Looker's
+  rate: Jul 11.9%, Aug 11.0%, Sep 9.8%, Oct 8.3%, Nov 9.0% (matches Looker).
+- **Book now clicks / bookings by channel**: same events by EB channel grouping (bar lists instead of
+  Looker's donuts). About 38.6% of bookings have no channel ("Untracked (not set)"; Looker 38.7%),
+  from the cross-domain tracking gap (CLAUDE §5.3).
+- **Channel conversion rate** = GA4 orders ÷ sessions; **value per visit** = GA4 revenue ÷ sessions;
+  **share of sales** = channel GA4 revenue ÷ all GA4 revenue. `ecommerce_channels.build_rows`.
+  The chart leaves out channels under 200 visits for these rates (too few to judge).
+- **Sales per $1 of ads** = Shopify total sales ÷ (Google + Meta spend): all online sales, so a trend
+  measure, not a return on ads. **Ad spend per order** = (Google + Meta spend) ÷ Shopify orders (lower is better).
+- **Google / Meta Ads return** = GA4 Paid Search / Paid Social revenue ÷ that platform's spend; GA4
+  misses some sales, so a floor. `ecommerce_efficiency.build_efficiency` (`/api/ecommerce/ad-efficiency`).
+- The "What stands out" insight cards were tried and removed on 10 Dec 2026 (owner).
+- Check, 10 Nov – 9 Dec 2026 vs same days 2025: sales per $1 of ads $12.93 (last year $12.22); ad spend
+  per order $14.33 ($14.99); Google $5.23 per $1 ($4.17); Meta $0.61 ($0.63); booking drop biggest at
+  "Date and time chosen" (5,615 people, 45%).
 
 ### Checks (9 Dec 2026)
 | Check | Ours | Looker |
@@ -356,3 +419,44 @@ Why these sources (owner, 9 Dec 2026):
 | Shopify 1–30 Nov 2026 | 150,732 sessions, 3,741 orders, $704,854.85, conversion 2.44% (Nov 2025: 2.91%) | (Shopify admin) |
 
 Golden test: `test_ad_spend_matches_looker_channel_costs`; end-to-end: `frontend/e2e/ecommerce.spec.js`.
+
+## Online store: new vs returning customers (BigQuery, `/api/ecommerce/customer-types`, 10 Dec 2026)
+
+Replaces Looker's GA4 "Customer Conversion Gift Cards". GA4 decides "new" from cookies (a new phone = new), and bot visits inflated it Jun–Oct 2026. The owner chose BigQuery on 10 Dec 2026.
+
+- **Source:** `customer_transactions`, `data_source = 'Shopify'`, Total sales scope (`is_revenue = 1`, no account or shipping lines). SQL is in `queries/ecommerce/customer_types.sql`; the service is `services/ecommerce_customer_types.py`.
+- **New / returning:** `customer_type`, the same rule as the Products page. New = first-ever Ella Baché purchase that day (any channel). Returning = bought before, so a salon customer's first online order counts as returning.
+- **New customers** = customers − returning customers (Looker's rule).
+- **Orders** = distinct `transaction_id`. **Sales** = `SUM(item_amount)`.
+- **Order value** = sales ÷ orders, per type. **Returning share** = returning sales ÷ all sales; its change is in points.
+- **Without gift cards:** leave out lines where `is_gift_card = 'Is Gift Card'`. A customer who bought only a gift card is not counted.
+- **Months shown:** 13, oldest first. Each is compared with the same month last year; the month in progress with the same days last year.
+- **Score cards:** the latest full month.
+- **Not shown:** conversion rate per customer type. No source knows which visits come from existing customers.
+- **Check (Nov 2026, all orders):**
+
+| Measure | New | Returning |
+|---|---|---|
+| Customers | 754 (LY 831) | 2,718 (LY 3,069) |
+| Sales | $118,854.51 = $91,504.51 products + $27,350 gift cards | $523,274.72 = $501,874.72 + $21,400 |
+| Orders | 791 | 2,957 |
+| Order value | $150.26 | $176.96 |
+
+  Returning share: 81.5% (LY 82.4%).
+
+## Ads – Campaigns table (`/api/ecommerce/ad-campaigns`, 10 Dec 2026)
+
+One row per Google Ads / Meta Ads campaign that spent or sold in the dates (same campaigns as Ad spend:
+no store-location / EB College Google campaigns, Meta account 473269746572764).
+- **Spend**, **Platform says**: BigQuery (`raw.google_ads_campaign_all_fields` cost_micros / conversions_value;
+  `raw.ad_insights_custom_report` spend / action_values_onsite_web_purchase = Meta's 7-day click + 1-day view).
+- **Sales (GA4)**: GA4 Data API purchaseRevenue, last click. Google: EB channel "Paid Search" by
+  `sessionGoogleAdsCampaignName`, matched to any name the campaign had. Meta: "Paid Social" by `sessionCampaignName`,
+  grouped by campaign type (DPA / ASC / Consideration / Traffic / Awareness …, `ad_campaign_types.meta_type`) and
+  shared between that type's campaigns by spend ("≈" when shared). Sales with no matching campaign are shown as
+  "not matched" under the table.
+- **Return per $1** = Sales ÷ Spend (vs same dates last year). **Check**: Under $1 (return < 1), No sales,
+  Not for sales (traffic / awareness / leads); only campaigns with ≥ $100 spend.
+- Checked 10 Nov – 9 Dec 2026: Google spend $23,378.31 and Meta $30,553.69 = Ad spend section; Google sales
+  $95,517.70 = brand + non-brand section, not matched $21,006.80 = its "no campaign name" line. 12 campaigns.
+  Platform claims: Google $210,391 (2.2× GA4), Meta $127,253 (7.0× GA4).

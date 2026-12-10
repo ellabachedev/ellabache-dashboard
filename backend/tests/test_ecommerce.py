@@ -48,8 +48,8 @@ def test_store_kpis_compare_with_same_dates_last_year(monkeypatch: pytest.Monkey
     assert any("SINCE 2025-11-01 UNTIL 2025-11-30" in q for q in queries)
     assert kpis.sessions.value == 150000 and kpis.sessions.change == pytest.approx(0.25)
     assert kpis.total_sales.value == 700000.5
-    # Conversion is compared in points: 2.5% vs 3.0% = −0.5 points
-    assert kpis.conversion_rate.change == pytest.approx(-0.005)
+    # Conversion change is relative, like Shopify admin: 2.5% vs 3.0% = −16.7%
+    assert kpis.conversion_rate.change == pytest.approx(-1 / 6)
 
 
 def test_store_empty_answer_gives_no_values(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -122,6 +122,7 @@ def test_channels_endpoint_uses_eb_grouping(monkeypatch: pytest.MonkeyPatch) -> 
 def test_booking_rate_steps_and_missing_history(monkeypatch: pytest.MonkeyPatch) -> None:
     rows = [
         {"dateRange": "current", "eventName": "shortcuts_booknow_click", "eventCount": "4000"},
+        {"dateRange": "current", "eventName": "book_now_treatment_listing", "eventCount": "1000"},
         {"dateRange": "current", "eventName": "shortcuts_selected_salon", "eventCount": "4400"},
         {"dateRange": "current", "eventName": "shortcuts_booking_success", "eventCount": "700"},
     ]
@@ -129,13 +130,17 @@ def test_booking_rate_steps_and_missing_history(monkeypatch: pytest.MonkeyPatch)
     result = bookings.get_bookings(NOV)
 
     assert result.kpis.bookings.value == 700
+    # The rate stays widget clicks only (CLAUDE.md §4): 700 ÷ 4,000
     assert result.kpis.conversion_rate.value == pytest.approx(0.175)
     # Nothing tracked in Nov 2025: no "vs 0 last year"
     assert result.kpis.clicks.previous is None and result.kpis.conversion_rate.change is None
     assert result.notes == [bookings.NO_HISTORY_NOTE]
-    assert [s.key for s in result.steps][0] == "shortcuts_booknow_click"
+    # Step 1 = widget clicks + website buttons (Looker's grouping): 4,000 + 1,000
+    first = result.steps[0]
+    assert (first.widget_count, first.website_count, first.count) == (4000, 1000, 5000)
     salon = next(s for s in result.steps if s.key == "shortcuts_selected_salon")
-    assert salon.share_of_clicks == pytest.approx(1.1)
+    assert salon.share_of_clicks == pytest.approx(0.88)
+    assert (salon.lost, salon.lost_share) == (600, pytest.approx(0.12))
 
 
 def test_booking_comparison_once_both_years_tracked() -> None:
@@ -209,3 +214,79 @@ def test_shopify_without_settings_says_not_connected(monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(settings, "shopify_store", "")
     with pytest.raises(DataSourceError, match="not connected"):
         shopify.shopifyql("FROM sales SHOW orders", label="test")
+
+
+def test_shopify_throttle_wait_is_read() -> None:
+    from datetime import UTC, datetime, timedelta
+
+    from app.clients.shopify import _throttle_wait
+
+    reset = (datetime.now(UTC) + timedelta(seconds=30)).isoformat()
+    throttled = {
+        "errors": [{"extensions": {"code": "THROTTLED", "cost": {"windowResetAt": reset}}}]
+    }
+    assert 29 <= _throttle_wait(throttled) <= 32
+    assert _throttle_wait({"errors": [{"extensions": {"code": "OTHER"}}]}) is None
+    assert _throttle_wait({"data": {}}) is None
+
+
+def test_shopify_sessions_skip_bots() -> None:
+    from datetime import date
+
+    from app.services.shopify_reports import sales_query, sessions_query
+
+    sessions = sessions_query(date(2026, 11, 9), date(2026, 12, 8))
+    assert "FROM sessions" in sessions and "human_or_bot_session = 'human'" in sessions
+    assert "human_or_bot_session" not in sales_query(date(2026, 11, 9), date(2026, 12, 8))
+    assert "GROUP BY month" in sessions_query(date(2026, 1, 1), date(2026, 12, 8), by_month=True)
+
+
+def test_traffic_sessions_months_by_year():
+    from app.services.traffic_sessions import build_years, parse_rows
+
+    by_month = parse_rows(
+        [
+            {"yearMonth": "202511", "sessions": "111606"},
+            {"yearMonth": "202612", "sessions": "40696"},
+        ]
+    )
+    years = build_years(by_month, 2025, date(2026, 12, 9))
+    assert [y.year for y in years] == [2025, 2026]
+    assert years[0].months[0].sessions == 111606 and not years[0].months[0].to_date
+    assert years[1].months[0].month == 12 and years[1].months[0].to_date
+
+
+def test_paid_search_campaign_types():
+    from app.services.paid_search import campaign_type
+
+    assert campaign_type("Ella Bache | AU | Search | Brand Core | Purchase") == "brand"
+    assert campaign_type("GSQ | Search | Brand | BoF Ecomm") == "brand"
+    assert campaign_type("Ella Bache | AU | Search | Non-Brand | Purchase") == "non_brand"
+    assert campaign_type("Ella Bache | AU | PMAX | Generic | Purchase") == "non_brand"
+    assert campaign_type("EB College - AU - Search - Brand - Core - Exact") == "excluded"
+    assert campaign_type("Ella Bache | AU | Search | Ipswich | Store Location") == "excluded"
+    assert campaign_type("(not set)") == "unknown"
+
+
+def test_funnel_steps_and_drops():
+    from app.services.ecommerce_funnel import biggest_drop, build_steps
+
+    now = {
+        "sessions": 102903,
+        "sessions_with_cart_additions": 8102,
+        "sessions_that_reached_checkout": 5517,
+        "sessions_that_completed_checkout": 3458,
+    }
+    before = {
+        "sessions": 127044,
+        "sessions_with_cart_additions": 9385,
+        "sessions_that_reached_checkout": 6854,
+        "sessions_that_completed_checkout": 4360,
+    }
+    steps = build_steps(now, before)
+    assert [s.key for s in steps] == ["visits", "cart", "checkout", "purchase"]
+    assert round(steps[3].of_visits.value, 4) == 0.0336  # = Shopify's conversion rate
+    assert steps[0].of_previous is None and steps[0].lost is None
+    assert steps[1].lost == 94801
+    assert round(steps[2].of_previous.value, 3) == 0.681  # 5,517 of 8,102 carts went to checkout
+    assert biggest_drop(steps) == "cart"

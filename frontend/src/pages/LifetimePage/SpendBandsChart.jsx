@@ -60,11 +60,11 @@ export default function SpendBandsChart({ bands }) {
   return (
     <div>
       {/* Legend in HTML (palette colours 1 and 2) */}
-      <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-body" aria-hidden="true">
-        <span className="inline-flex items-center gap-2">
+      <div className="mb-3 flex flex-wrap gap-2 text-xs text-body" aria-hidden="true">
+        <span className="glass glass-capsule inline-flex items-center gap-2 rounded-full px-2.5 py-1 font-medium">
           <span className="h-2.5 w-2.5 rounded-sm bg-[var(--eb-chart-1)]" /> Share of customers
         </span>
-        <span className="inline-flex items-center gap-2">
+        <span className="glass glass-capsule inline-flex items-center gap-2 rounded-full px-2.5 py-1 font-medium">
           <span className="h-2.5 w-2.5 rounded-sm bg-[var(--eb-chart-2)]" /> Share of spend
         </span>
       </div>

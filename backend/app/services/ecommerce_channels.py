@@ -12,7 +12,15 @@ from app.clients import ga4
 from app.schemas.ecommerce import ChannelRow, EcommerceChannelsResponse
 from app.services import metrics
 from app.services.filters import EcommerceFilters
-from app.services.ga4_reports import EB_CHANNEL, as_float, as_int, date_ranges, event_filter
+from app.services.ga4_reports import (
+    EB_CHANNEL,
+    Country,
+    as_float,
+    as_int,
+    country_filter,
+    date_ranges,
+    event_filter,
+)
 from app.services.periods import (
     ComparisonPeriods,
     build_comparison_periods,
@@ -25,14 +33,16 @@ from app.services.status import data_status
 BOOKING_EVENT = "shortcuts_booking_success"
 
 
-def get_channels(filters: EcommerceFilters) -> EcommerceChannelsResponse:
+def get_channels(filters: EcommerceFilters, country: Country = "all") -> EcommerceChannelsResponse:
+    """Visits, orders, revenue and bookings per channel. country: "australia" or "all" (Traffic
+    sources asks for Australia by default; the Ads page uses all countries, as before)."""
     periods = build_comparison_periods(
         filters.start_date, filters.end_date, today_in_business_timezone()
     )
     result = cached(
-        ("ecommerce_channels", periods),
+        ("ecommerce_channels", periods, country),
         cache_ttl_for(periods.current_end),
-        lambda: _fetch(periods),
+        lambda: _fetch(periods, country),
     )
     traffic, bookings = result.value
     rows = build_rows(traffic, bookings)
@@ -41,6 +51,9 @@ def get_channels(filters: EcommerceFilters) -> EcommerceChannelsResponse:
         rows=rows,
         total_sessions=sum(r.sessions for r in rows),
         total_bookings=sum(r.bookings for r in rows),
+        total_conversion_rate=metrics.safe_divide(
+            sum(r.orders for r in rows), sum(r.sessions for r in rows)
+        ),
         notes=[],
         status=data_status(result),
     )
@@ -51,7 +64,15 @@ def build_rows(traffic: list[dict[str, str]], bookings: list[dict[str, str]]) ->
     stats: dict[str, dict[str, Any]] = {}
 
     def row(channel: str) -> dict[str, Any]:
-        empty = {"sessions": 0, "sessions_last_year": 0, "orders": 0, "revenue": 0.0, "bookings": 0}
+        empty = {
+            "sessions": 0,
+            "sessions_last_year": 0,
+            "orders": 0,
+            "orders_last_year": 0,
+            "revenue": 0.0,
+            "revenue_last_year": 0.0,
+            "bookings": 0,
+        }
         return stats.setdefault(channel or "(not set)", empty)
 
     for r in traffic:
@@ -62,11 +83,14 @@ def build_rows(traffic: list[dict[str, str]], bookings: list[dict[str, str]]) ->
             entry["revenue"] += as_float(r["purchaseRevenue"])
         else:
             entry["sessions_last_year"] += as_int(r["sessions"])
+            entry["orders_last_year"] += as_int(r["transactions"])
+            entry["revenue_last_year"] += as_float(r["purchaseRevenue"])
     for r in bookings:
         if r["dateRange"] == "current":
             row(r[EB_CHANNEL])["bookings"] += as_int(r["eventCount"])
 
     total = sum(s["sessions"] for s in stats.values())
+    total_revenue = sum(s["revenue"] for s in stats.values())
     rows = [
         ChannelRow(
             channel=channel,
@@ -77,6 +101,11 @@ def build_rows(traffic: list[dict[str, str]], bookings: list[dict[str, str]]) ->
             orders=s["orders"],
             revenue=round(s["revenue"], 2),
             bookings=s["bookings"],
+            orders_last_year=s["orders_last_year"],
+            revenue_last_year=round(s["revenue_last_year"], 2),
+            conversion_rate=metrics.safe_divide(s["orders"], s["sessions"]),
+            revenue_per_session=metrics.safe_divide(s["revenue"], s["sessions"]),
+            revenue_share=metrics.safe_divide(s["revenue"], total_revenue),
         )
         for channel, s in stats.items()
         if s["sessions"] or s["sessions_last_year"] or s["bookings"]
@@ -84,8 +113,11 @@ def build_rows(traffic: list[dict[str, str]], bookings: list[dict[str, str]]) ->
     return sorted(rows, key=lambda r: (-r.sessions, -r.bookings, r.channel))
 
 
-def _fetch(periods: ComparisonPeriods) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
+def _fetch(
+    periods: ComparisonPeriods, country: Country
+) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
     ranges = date_ranges(periods)
+    where = country_filter(country)
     traffic = ga4.run_report(
         {
             "dateRanges": ranges,
@@ -95,6 +127,7 @@ def _fetch(periods: ComparisonPeriods) -> tuple[list[dict[str, str]], list[dict[
                 {"name": "transactions"},
                 {"name": "purchaseRevenue"},
             ],
+            **({"dimensionFilter": where} if where else {}),
         },
         label="ecommerce_channels_traffic",
     )
@@ -103,7 +136,7 @@ def _fetch(periods: ComparisonPeriods) -> tuple[list[dict[str, str]], list[dict[
             "dateRanges": ranges,
             "dimensions": [{"name": EB_CHANNEL}],
             "metrics": [{"name": "eventCount"}],
-            "dimensionFilter": event_filter(BOOKING_EVENT),
+            "dimensionFilter": event_filter(BOOKING_EVENT, country=country),
         },
         label="ecommerce_channels_bookings",
     )

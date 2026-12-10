@@ -64,7 +64,7 @@ export default function TrendsPage() {
     <>
       <PageHeader
         section="Customers"
-        title="Trends"
+        title="Monthly customers"
         subtitle="How many people bought from us each month, compared with last year."
         meta={
           <PeriodSummary

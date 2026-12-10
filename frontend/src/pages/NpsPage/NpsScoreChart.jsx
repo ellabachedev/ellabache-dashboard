@@ -3,13 +3,9 @@ import EChart from '../../components/EChart.jsx'
 import { tooltipStyle } from '../../theme/chartColors.js'
 import { formatMonth } from '../../utils/format.js'
 import { formatScore } from './npsConfig.js'
+import { monthAxis, monthPointSize } from '../../utils/monthAxis.js'
 
 // Short axis label: "Oct 26".
-const axisMonth = (row) => {
-  const [month, year] = formatMonth(row.month).split(' ')
-  return `${month} ${year.slice(2)}`
-}
-
 // NPS each month (blue, solid) against the same month last year (purple, dashed), like the
 // other pages' month charts. A month with no answers leaves a gap; a part month is a hollow point.
 export default function NpsScoreChart({ months }) {
@@ -19,14 +15,11 @@ export default function NpsScoreChart({ months }) {
       return {
         textStyle: { fontFamily: c.font },
         grid: { left: 4, right: 12, top: 16, bottom: 0, containLabel: true },
-        xAxis: {
-          type: 'category',
-          data: months.map(axisMonth),
-          boundaryGap: false,
-          axisLine: { lineStyle: { color: c.grid } },
-          axisTick: { show: false },
-          axisLabel: { color: c.subtle, fontSize: 11, margin: 12 },
-        },
+        xAxis: monthAxis(
+          months.map((row) => row.month),
+          c,
+          { boundaryGap: false },
+        ),
         yAxis: {
           type: 'value',
           // From 0 (or below, if a score is negative) to the top score of 100
@@ -62,7 +55,7 @@ export default function NpsScoreChart({ months }) {
             data: months.map((row) => ({
               value: row.nps,
               symbol: row.to_date ? 'emptyCircle' : 'circle',
-              symbolSize: row.to_date ? 8 : 5,
+              symbolSize: row.to_date ? 8 : monthPointSize(months.length),
             })),
             label: { show: months.length <= 18, position: 'top', color: c.label, fontSize: 10 },
             lineStyle: { color: c.series[0], width: 2.5 },
@@ -77,11 +70,11 @@ export default function NpsScoreChart({ months }) {
   return (
     <div>
       {/* Legend in HTML: colour plus line style, so it reads in greyscale too */}
-      <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-body" aria-hidden="true">
-        <span className="inline-flex items-center gap-2">
+      <div className="mb-3 flex flex-wrap gap-2 text-xs text-body" aria-hidden="true">
+        <span className="glass glass-capsule inline-flex items-center gap-2 rounded-full px-2.5 py-1 font-medium">
           <span className="h-0.5 w-5 rounded-full bg-[var(--eb-chart-1)]" /> NPS
         </span>
-        <span className="inline-flex items-center gap-2">
+        <span className="glass glass-capsule inline-flex items-center gap-2 rounded-full px-2.5 py-1 font-medium">
           <span className="w-5 border-t-2 border-dashed border-[var(--eb-chart-4)]" /> Same month last year
         </span>
       </div>

@@ -115,7 +115,8 @@ class NpsFilters(BaseModel):
 
 
 class EcommerceFilters(BaseModel):
-    """Ecommerce channels page choices: dates only, up to a year (compared with the year before)."""
+    """Online store and Ads page choices: dates only, up to a year, compared with the year before.
+    Longer ranges take minutes under Shopify's rate limit (owner's choice, 10 Dec 2026)."""
 
     model_config = ConfigDict(frozen=True)
 

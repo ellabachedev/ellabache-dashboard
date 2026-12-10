@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test'
+const [out, theme] = process.argv.slice(2)
+const browser = await chromium.launch()
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 3 })
+await page.addInitScript((t) => localStorage.setItem('eb-theme', t), theme)
+await page.goto('http://localhost:5173/bookings')
+await page.getByText(/^Updated /).first().waitFor({ timeout: 60000 })
+await page.waitForTimeout(1500)
+await page.screenshot({ path: out, clip: { x: 20, y: 280, width: 760, height: 280 } })
+await browser.close()

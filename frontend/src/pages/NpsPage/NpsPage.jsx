@@ -33,7 +33,7 @@ export default function NpsPage() {
     <>
       <PageHeader
         section="Customers"
-        title="NPS over time"
+        title="Satisfaction (NPS)"
         subtitle="How likely customers are to recommend us, from the after-purchase survey."
         meta={
           <PeriodSummary

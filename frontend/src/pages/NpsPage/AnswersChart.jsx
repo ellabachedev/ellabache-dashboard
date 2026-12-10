@@ -2,11 +2,7 @@ import { useCallback } from 'react'
 import EChart from '../../components/EChart.jsx'
 import { tooltipStyle } from '../../theme/chartColors.js'
 import { formatMonth } from '../../utils/format.js'
-
-const axisMonth = (row) => {
-  const [month, year] = formatMonth(row.month).split(' ')
-  return `${month} ${year.slice(2)}`
-}
+import { monthAxis } from '../../utils/monthAxis.js'
 
 // Stacked columns per month: promoters (blue), passives (dark grey: the light "Others" grey
 // disappears on glass), detractors (orange), so the
@@ -22,13 +18,10 @@ export default function AnswersChart({ months }) {
     (c) => ({
       textStyle: { fontFamily: c.font },
       grid: { left: 4, right: 8, top: 16, bottom: 0, containLabel: true },
-      xAxis: {
-        type: 'category',
-        data: months.map(axisMonth),
-        axisLine: { lineStyle: { color: c.grid } },
-        axisTick: { show: false },
-        axisLabel: { color: c.subtle, fontSize: 11, margin: 12 },
-      },
+      xAxis: monthAxis(
+        months.map((row) => row.month),
+        c,
+      ),
       yAxis: {
         type: 'value',
         min: 0,
@@ -62,9 +55,12 @@ export default function AnswersChart({ months }) {
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-body" aria-hidden="true">
+      <div className="mb-3 flex flex-wrap gap-2 text-xs text-body" aria-hidden="true">
         {PARTS.map((p) => (
-          <span key={p.key} className="inline-flex items-center gap-2">
+          <span
+            key={p.key}
+            className="glass glass-capsule inline-flex items-center gap-2 rounded-full px-2.5 py-1 font-medium"
+          >
             <span className={`h-2.5 w-2.5 rounded-sm ${p.swatch}`} /> {p.label}
           </span>
         ))}

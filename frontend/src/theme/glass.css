@@ -72,7 +72,9 @@
   box-shadow: var(--eb-capsule-shadow);
 }
 
-/* Apple-style icon tile (iOS Settings look): a small navy squircle with a white symbol. */
+/* Apple-style icon tile, liquid glass (owner, 10 Dec 2026: "make icons also a liquid glass"):
+   see-through frosted squircle, diagonal sheen, bright top edge, soft rim and drop shadow.
+   The symbol uses the heading colour, so it stays readable in light and dark mode. */
 .ios-icon {
   display: inline-flex;
   flex-shrink: 0;
@@ -81,11 +83,12 @@
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 0.5rem;
-  /* iOS-native look (owner's CSS, 2 Dec 2026): clear tile, dark symbol. The heading colour is
-     near-black in light mode and white in dark mode, so the symbol stays visible in both. */
-  background: transparent;
   color: var(--eb-heading);
-  box-shadow: var(--eb-icon-tile-shadow);
+  background: var(--eb-icon-glass-sheen), var(--eb-icon-glass-bg);
+  border: 1px solid var(--eb-icon-glass-border);
+  -webkit-backdrop-filter: blur(10px) saturate(180%);
+  backdrop-filter: blur(10px) saturate(180%);
+  box-shadow: var(--eb-icon-glass-shadow);
 }
 /* Small tile for icons inside tags and date capsules (section facts, "By category" panels):
    same glass look as the score-card icons, sized to sit beside 12px text. */
@@ -104,11 +107,16 @@
 .kpi-grid > [data-tone='loyalty'] { --tile: var(--eb-kpi-loyalty); }
 .kpi-grid > [data-tone='rate'] { --tile: var(--eb-kpi-rate); }
 .kpi-grid .ios-icon {
-  background: linear-gradient(160deg, color-mix(in srgb, var(--tile) 72%, white) 0%, var(--tile) 70%);
+  /* Tinted liquid glass: the tile colour, partly see-through, with the same light rim as other icons */
+  background:
+    radial-gradient(120% 80% at 25% 0%, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(160deg, color-mix(in srgb, var(--tile) 55%, transparent) 0%, color-mix(in srgb, var(--tile) 75%, transparent) 100%);
   color: #fff;
+  border-color: color-mix(in srgb, white 45%, transparent);
   box-shadow:
-    0 1px 0 0 rgba(255, 255, 255, 0.35) inset,
-    0 3px 8px -3px color-mix(in srgb, var(--tile) 75%, transparent);
+    1px 1px 0 0 rgba(255, 255, 255, 0.55) inset,
+    -1px -1px 0 0 rgba(255, 255, 255, 0.2) inset,
+    0 3px 10px -3px color-mix(in srgb, var(--tile) 70%, transparent);
 }
 
 , "reduce transparency" or "more contrast" asked for -> solid surfaces. */

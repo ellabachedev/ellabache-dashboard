@@ -7,7 +7,7 @@ test('a new page opens at the top', async ({ page }) => {
   await page.mouse.wheel(0, 1500)
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300)
 
-  await page.getByRole('link', { name: 'Trends' }).first().click()
+  await page.getByRole('link', { name: 'Monthly customers' }).first().click()
   await expect(page).toHaveURL(/\/trends/)
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 })
@@ -17,12 +17,12 @@ test('phone menu opens from the left and goes to a page', async ({ page }) => {
   await page.goto('/products')
   await page.getByRole('button', { name: 'Open menu' }).click()
   const menu = page.getByRole('dialog', { name: 'Menu' })
-  await expect(menu.getByRole('link', { name: 'NPS over time' })).toBeVisible()
+  await expect(menu.getByRole('link', { name: 'Satisfaction (NPS)' })).toBeVisible()
   // Wait for the slide-in to finish before a review screenshot
   if (process.env.SHOTS) await page.waitForTimeout(600)
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/drawer-390.png` })
 
-  await menu.getByRole('link', { name: 'NPS over time' }).click()
+  await menu.getByRole('link', { name: 'Satisfaction (NPS)' }).click()
   await expect(page).toHaveURL(/\/nps/)
   await expect(menu).toHaveCount(0)
 

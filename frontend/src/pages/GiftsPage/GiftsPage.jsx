@@ -38,7 +38,7 @@ export default function GiftsPage() {
     <>
       <PageHeader
         section="Customer sales"
-        title="Gift products"
+        title="Free gifts"
         subtitle="Free Bonus Minis and GWPs on Shopify orders: how often they were given and what those orders spent."
         meta={<PeriodSummary period={period} status={query.data?.status} toDate={isToDate(period)} />}
       />

@@ -10,6 +10,7 @@ export function readChartColors() {
   return {
     // Categorical series in fixed order (validated palette). One-series charts use series[0].
     series: [1, 2, 3, 4, 5, 6].map((n) => cssVar(`--eb-chart-${n}`)),
+    negative: cssVar('--eb-danger'), // losses, e.g. people who dropped out of the booking steps
     muted: cssVar('--eb-chart-muted'), // "Others" and unknown buckets
     accent: cssVar('--eb-accent'), // brand navy for one-series bars
     accent2: cssVar('--eb-accent-2'), // second stop for one-series gradient bars

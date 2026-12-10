@@ -97,33 +97,37 @@ export default function DataTable({ columns, rows, rowKey, paging, sort, showRan
             {rows.map((row, index) => {
               const muted = isMuted?.(row) ?? false
               return (
-              <tr key={rowKey(row, index)} className={`transition-colors hover:bg-accent-subtle/40 ${muted ? 'text-subtle' : ''}`}>
-                {showRank && (
-                  <td className="py-2.5 pl-5 pr-2">
-                    {!muted && <Rank n={offset + index + 1} />}
-                  </td>
-                )}
-                {columns.map((col, colIndex) => {
-                  const text = col.format ? col.format(row[col.key]) : (row[col.key] ?? '—')
-                  const first = colIndex === 0 && !col.numeric
-                  // Muted rows keep the grey row colour instead of the heading colour
-                  const strong = muted ? '' : 'text-heading'
-                  return (
-                    <td
-                      key={col.key}
-                      className={`px-4 py-2.5 xl:px-5 ${col.numeric ? `tabular text-right ${strong}` : ''} ${
-                        first ? `font-semibold ${strong}` : ''
-                      }`}
-                    >
-                      {col.bar ? (
-                        <BarCell value={row[col.key]} max={maxOf(rows, col.key)} text={text} muted={muted} />
-                      ) : (
-                        text
-                      )}
-                    </td>
-                  )
-                })}
-              </tr>
+                <tr
+                  key={rowKey(row, index)}
+                  className={`transition-colors hover:bg-accent-subtle/40 ${muted ? 'text-subtle' : ''}`}
+                >
+                  {showRank && <td className="py-2.5 pl-5 pr-2">{!muted && <Rank n={offset + index + 1} />}</td>}
+                  {columns.map((col, colIndex) => {
+                    // render(row): a cell that needs more than its own value (e.g. a name with a tag under it)
+                    const text = col.render
+                      ? col.render(row)
+                      : col.format
+                        ? col.format(row[col.key])
+                        : (row[col.key] ?? '—')
+                    const first = colIndex === 0 && !col.numeric
+                    // Muted rows keep the grey row colour instead of the heading colour
+                    const strong = muted ? '' : 'text-heading'
+                    return (
+                      <td
+                        key={col.key}
+                        className={`px-4 py-2.5 xl:px-5 ${col.numeric ? `tabular text-right ${strong}` : ''} ${
+                          first ? `font-semibold ${strong}` : ''
+                        }`}
+                      >
+                        {col.bar ? (
+                          <BarCell value={row[col.key]} max={maxOf(rows, col.key)} text={text} muted={muted} />
+                        ) : (
+                          text
+                        )}
+                      </td>
+                    )
+                  })}
+                </tr>
               )
             })}
           </tbody>

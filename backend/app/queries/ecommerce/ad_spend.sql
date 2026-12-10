@@ -30,13 +30,20 @@ all_spend AS (
   SELECT day, platform, spend FROM google
   UNION ALL
   SELECT day, platform, spend FROM meta
+),
+-- Each period is summed on its own, so a range longer than a year (where this year's and last
+-- year's dates overlap) still counts every day in both periods.
+periods AS (
+  SELECT 'current' AS period, day, platform, spend FROM all_spend
+  WHERE day BETWEEN @current_start AND @current_end
+  UNION ALL
+  SELECT 'previous' AS period, day, platform, spend FROM all_spend
+  WHERE day BETWEEN @previous_start AND @previous_end
 )
 SELECT
-  IF(day BETWEEN @current_start AND @current_end, 'current', 'previous') AS period,
+  period,
   platform,
   DATE_TRUNC(day, MONTH) AS month,
   ROUND(SUM(spend), 2) AS spend
-FROM all_spend
-WHERE day BETWEEN @current_start AND @current_end
-   OR day BETWEEN @previous_start AND @previous_end
+FROM periods
 GROUP BY period, platform, month

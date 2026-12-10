@@ -7,29 +7,35 @@ import MultiSelect from './MultiSelect.jsx'
 // The date button opens one picker with quick choices and a from-to calendar (DateRangePicker).
 // fields: [{ name: 'state', label: 'State' }, ...]; options: { state: ['NSW', ...] }.
 // extra (optional): a page's own switch shown after the dates, e.g. Trends' channel switch.
-export default function FilterBar({ filters, fields, options, onFilterChange, onDateChange, onClear, extra }) {
+// maxDays (optional): longest date range the page accepts (see DateRangePicker).
+export default function FilterBar({ filters, fields, options, onFilterChange, onDateChange, onClear, extra, maxDays }) {
   const activeCount = fields.filter((field) => filters[field.name].length > 0).length
 
   return (
     // relative z-30: glass (backdrop blur) creates its own layer, so lift the filter bar above the
     // sections below it; otherwise its open menus would slide underneath the score cards.
-    <section aria-label="Filters" className="theme-fade glass glass-panel relative z-30 flex flex-wrap items-center gap-1.5 px-3 py-2">
-      <DateRangePicker
-        start={filters.start_date}
-        end={filters.end_date}
-        onChange={onDateChange}
-      />
+    <section
+      aria-label="Filters"
+      className="theme-fade glass glass-panel relative z-30 flex flex-wrap items-center gap-1.5 px-3 py-2"
+    >
+      <DateRangePicker start={filters.start_date} end={filters.end_date} onChange={onDateChange} maxDays={maxDays} />
 
       {extra && (
         <>
-          <span aria-hidden="true" className="mx-1.5 hidden h-5 w-px bg-[color-mix(in_srgb,var(--eb-heading)_12%,transparent)] sm:block" />
+          <span
+            aria-hidden="true"
+            className="mx-1.5 hidden h-5 w-px bg-[color-mix(in_srgb,var(--eb-heading)_12%,transparent)] sm:block"
+          />
           {extra}
         </>
       )}
 
       {/* A page with dates only (e.g. Gift products) has no filter pills */}
       {fields.length > 0 && (
-        <span aria-hidden="true" className="mx-1.5 hidden h-5 w-px bg-[color-mix(in_srgb,var(--eb-heading)_12%,transparent)] sm:block" />
+        <span
+          aria-hidden="true"
+          className="mx-1.5 hidden h-5 w-px bg-[color-mix(in_srgb,var(--eb-heading)_12%,transparent)] sm:block"
+        />
       )}
       {/* Pills (+ Clear all). Phones: one row you swipe sideways, fading at the right edge, so the
           bar stays two lines instead of wrapping into four. Wider screens: "contents" removes this

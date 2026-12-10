@@ -144,6 +144,15 @@
   /* Apple-style icon tiles (like iOS Settings): navy squircle, white symbol */
   --eb-icon-tile: linear-gradient(180deg, #2b5a8a 0%, #001c3a 100%);
   --eb-icon-tile-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.25) inset, 0 2px 6px -2px rgba(0, 28, 58, 0.45);
+  /* Liquid-glass icon tiles (.ios-icon): frosted see-through fill, sheen, bright top edge */
+  --eb-icon-glass-bg: rgba(255, 255, 255, 0.03);
+  --eb-icon-glass-sheen: radial-gradient(70% 55% at 28% 12%, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(90% 60% at 70% 110%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 70%);
+  --eb-icon-glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.08) 38%,
+    rgba(0, 28, 58, 0.1) 62%, rgba(255, 255, 255, 0.55) 100%);
+  /* Inner glow, a darker lens edge at the bottom, a faint outline and a soft drop shadow */
+  --eb-icon-glass-shadow: inset 0 0 6px 0 rgba(255, 255, 255, 0.2), inset 0 -3px 5px -3px rgba(0, 28, 58, 0.2),
+    0 0 0 0.5px rgba(0, 28, 58, 0.1), 0 4px 10px -4px rgba(0, 28, 58, 0.25);
   /* Score-card icon tiles, iPhone app-icon colours (owner, 9 Dec 2026: "metrics a little vibrant").
      Fixed meaning (owner, 9 Dec 2026): blue = sales, violet = customers, orange = orders,
      pink = loyalty (time, repeat buying), teal = averages and rates, indigo = anything else. No plain green or red: those mean
@@ -298,6 +307,13 @@
   --eb-hero-down: #ffa39b;
   --eb-icon-tile: linear-gradient(180deg, #4a7db5 0%, #1b4470 100%);
   --eb-icon-tile-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.2) inset, 0 2px 6px -2px rgba(0, 0, 0, 0.6);
+  --eb-icon-glass-bg: rgba(255, 255, 255, 0.02);
+  --eb-icon-glass-sheen: radial-gradient(70% 55% at 28% 12%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 70%),
+    radial-gradient(90% 60% at 70% 110%, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 70%);
+  --eb-icon-glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.06) 38%,
+    rgba(255, 255, 255, 0.03) 62%, rgba(255, 255, 255, 0.3) 100%);
+  --eb-icon-glass-shadow: inset 0 0 6px 0 rgba(255, 255, 255, 0.08), inset 0 -3px 5px -3px rgba(0, 0, 0, 0.5),
+    0 4px 10px -4px rgba(0, 0, 0, 0.6);
   --eb-kpi-sales: #3d7fe8;
   --eb-kpi-customers: #8a6cff;
   --eb-kpi-orders: #e8801f;

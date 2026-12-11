@@ -39,12 +39,14 @@ export const PAID_SEARCH_CARDS = [
 ]
 
 // Campaign table (from /ecommerce/ad-campaigns)
-export const PLATFORMS = { google: 'Google Ads', meta: 'Meta Ads' }
+// salon_local = Google Ads "Store Location" campaigns, listed on their own (owner, 11 Dec 2026)
+export const PLATFORMS = { google: 'Google Ads', meta: 'Meta Ads', salon_local: 'Salon local ads' }
 // Platform switch above the table
 export const PLATFORM_OPTIONS = [
   { value: 'all', label: 'All' },
   { value: 'google', label: 'Google Ads' },
   { value: 'meta', label: 'Meta Ads' },
+  { value: 'salon_local', label: 'Salon local' },
 ]
 
 // Warning flag per campaign, in plain words. warn = amber pill; otherwise a quiet grey pill.

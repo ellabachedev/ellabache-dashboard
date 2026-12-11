@@ -327,7 +327,7 @@ Dates: any range up to 366 days, vs the same dates last year. Opens on the last 
 | Online store | Shopify Analytics (ShopifyQL, `services/shopify_reports.py`) | Orders, Total sales, Average order value from `FROM sales`. Sessions and Conversion rate from `FROM sessions WHERE human_or_bot_session = 'human' AND session_browser_activity IN ('detected')`, Shopify admin's bot filter. Conversion = sessions that completed checkout ÷ sessions (Shopify's definition, not orders ÷ sessions). Change relative to last year like Shopify admin (10 Nov – 9 Dec 2026: 3.36% vs 3.39% = −0.9%, Shopify shows ↘ 1%; owner 10 Dec 2026). Check 9 Nov – 8 Dec 2026: 102,903 human sessions, 3.36% = Shopify admin; without the filter 150,382 / 2.45% (31% bots, fixed 10 Dec 2026). Shopify flags bots only from about Oct 2025, so earlier months are unchanged, and Jul–Sep 2026 bots were not caught (sessions 200K–355K, conversion 0.55–0.98%) |
 | Where visitors come from | GA4 Data API, `sessionCustomChannelGroup:5827662466` ("Session EB Channel Grouping", Looker's list) | Sessions, GA4 purchases and revenue, and `shortcuts_booking_success` events per channel |
 | Online treatment bookings | GA4 Data API, events | Booking conversion rate = `shortcuts_booking_success` ÷ `shortcuts_booknow_click` (events). Steps: Book now → salon → therapist → treatment → date/time → booked |
-| Ad spend | BigQuery `raw.google_ads_campaign_all_fields` + `raw.ad_insights_custom_report` (Hevo, daily) | Google Ads: campaigns without "store location" / "college" in the name, each campaign-day rounded to cents. Meta: "Ella Baché Brand" ad account (473269746572764) only. Rules copied from Looker's `retool_reporting.channel_costs` |
+| Ad spend | BigQuery `raw.google_ads_campaign_all_fields` + `raw.ad_insights_custom_report` (Hevo, daily) | Google Ads: campaigns without "store location" / "college" in the name, each campaign-day rounded to cents. Meta: "Ella Baché Brand" ad account (473269746572764) only. Rules copied from Looker's `retool_reporting.channel_costs`. **Salon local ads** (Google "Store Location" campaigns, one local search ad per salon) count in **All ad spend** (the big number) but not in **Online ads** (Google + Meta), which the returns (sales per $1, spend per order) use, because they aim at salon visits, not online sales (owner, 11 Dec 2026): Nov 2026 salon local $8,921.14 (18 campaigns) vs Nov 2025 $3,310.49; online ads $51,781.36 vs $61,163.18; all ad spend $60,702.50 vs $64,473.67 (−5.8%) [API, 11 Dec 2026]. Also in the spend chart (green, on top) and the Campaigns table as their own platform "Salon local ads" (switch option "Salon local", own totals line, flag "Not for sales"): Nov 2026 18 campaigns, $8,921 spend, $6,501 Google Analytics online sales ($0.73 per $1); Google Ads totals unchanged ($22,591) |
 
 Why these sources (owner, 9 Dec 2026):
 - Store numbers from Shopify, not GA4: GA4 misses orders (Looker's own note), and the owner asked for
@@ -482,10 +482,20 @@ Checked 9 Nov – 8 Dec 2026: 102,903 → 8,102 (7.87%) → 5,517 (5.36%) → 3,
     Purchase = bought ÷ checkouts. Jul–Sep 2026 shaded "Bot visits": ~250K/month bot visits from Singapore
     (Sep 2026: 252,558 of 354,807 visits) pull Added to cart per visit down; later steps are not affected.
   - *By device* (`session_device_type`): added to cart and bought, % of visits.
-  - *Who buys, and who only looks* table: by traffic source (`referrer_source`), landing page (`landing_page_type`) or
-    device; visits, share, added to cart / started checkout / bought as % of that group's visits, bought vs last year
-    in points. Unknown / tiny values merged into "Other / not recorded". "Custom Page" landings = salon pages
-    (/pages/portmacquarie, /pages/find-a-salon …), shown as "Salon & info pages".
+  - *Conversion by segment* table (renamed 11 Dec 2026, was "Who buys, and who only looks"): by traffic source
+    (`referrer_source`), landing page or device; visits, share, added to cart / started checkout / bought as % of that
+    segment's visits, bought vs last year in points. Unknown / tiny values merged into "Other / not recorded".
+  - Landing page groups (11 Dec 2026, `services/landing_pages.py`): from the page address (`landing_page_path`,
+    `LIMIT 10000` because Shopify stops at 1,000 rows; ~1,050 addresses a month), not Shopify's page type. Home page;
+    Sales & offers (collections with "sale", black-friday, special-offers pages); Treatments (/collections/treatments,
+    treatment-packages, beauty-treatments, *-treatments, waxing*); Gifts & gift cards (gift collections, gift card
+    product); Product categories (other collections); Product pages; Salon pages & salon finder (every other /pages/);
+    Brand & info pages (about, franchise, careers, policies, campaign and skin-advice pages: list in the file);
+    Site search; Blog; Cart, checkout & account (people coming back to finish a purchase).
+    Checked 10 Nov – 9 Dec 2026, Australia, people only (total 97,741 visits = Shopify's total): salon pages 31,372
+    (32.1%, 0.60% bought); product pages 17,786 (3.64%); home 15,350 (6.57%); sales & offers 11,487 (7.36%);
+    product categories 10,722 (3.86%); treatments 5,851 (6.0%, 1.03% added to cart, 0.38% bought: people browsing
+    salon treatments, not shopping); gifts 2,210 (3.67%); other 17 visits.
 - Checked 10 Nov – 9 Dec 2026 (Shopify): mobile 83,779 visits, 6.94% added to cart, 2.68% bought; computer 17,756,
   12.17% / 6.52%; social media 13,142 visits, 0.74% bought; email 1,433, 5.44%; salon & info pages 33,343 visits (32%),
   0.61% bought. Monthly cart → checkout 65–75%, checkout → bought 57–67% (Dec 2025 – Dec 2026).

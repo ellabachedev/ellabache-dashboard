@@ -1,4 +1,5 @@
 import {
+  ChevronDown,
   Gem,
   Gift,
   Globe,
@@ -18,6 +19,7 @@ import {
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { usePresence } from '../hooks/usePresence.js'
+import { ADS_TABS, DEFAULT_TAB } from '../pages/AdsPage/useAdsTab.js'
 import { prefetchPage } from '../pages/pageLoaders.js'
 import BrandLogo from './BrandLogo.jsx'
 
@@ -46,7 +48,15 @@ const MENU = [
       { id: 'ecommerce', label: 'Online store performance', icon: Globe, path: '/ecommerce' },
       { id: 'bookings', label: 'Online bookings', icon: CalendarCheck, path: '/bookings' },
       { id: 'sources', label: 'Traffic & acquisition', icon: Share2, path: '/traffic' },
-      { id: 'ads', label: 'Ad performance', icon: Megaphone, path: '/ads' },
+      // Submenu: the parts of the Ads page, kept in the address as ?tab= (owner, 11 Dec 2026).
+      {
+        id: 'ads',
+        label: 'Ad performance',
+        icon: Megaphone,
+        path: '/ads',
+        tabs: ADS_TABS,
+        defaultTab: DEFAULT_TAB,
+      },
     ],
   },
 ]
@@ -68,21 +78,42 @@ function datesOnly(search) {
 // onNavigate (optional): called when the row is clicked, e.g. to close the phone drawer.
 function MenuItem({ item, active, search, onNavigate }) {
   const Icon = item.icon
+  // A page with a submenu: the highlighted row is the part being viewed, the page row only turns bold.
+  const highlight = active && !item.tabs
   // Built pages are links (keeping the chosen dates); unbuilt ones are plain rows.
   const Row = item.path ? Link : 'span'
   // Hovering or tabbing to a link starts downloading that page, so the click feels instant.
   const warmUp = () => prefetchPage(item.path)
+  // Submenu open or closed (owner, 11 Dec 2026): clicking the row on another page opens the page
+  // and the submenu; clicking it again on that page closes / reopens the submenu without reloading.
+  const [open, setOpen] = useState(active)
+  const onClick = (event) => {
+    if (item.tabs && active) {
+      event.preventDefault()
+      setOpen(!open)
+      return
+    }
+    if (item.tabs) setOpen(true)
+    onNavigate?.()
+  }
   const linkProps = item.path
-    ? { to: `${item.path}${search}`, onClick: onNavigate, onMouseEnter: warmUp, onFocus: warmUp }
+    ? { to: `${item.path}${search}`, onClick, onMouseEnter: warmUp, onFocus: warmUp }
     : {}
+  // Arriving on the page opens it again (React's way to update state when a prop changes).
+  const [wasActive, setWasActive] = useState(active)
+  if (active !== wasActive) {
+    setWasActive(active)
+    if (active) setOpen(true)
+  }
   return (
     <li>
       <Row
         {...linkProps}
-        aria-current={active ? 'page' : undefined}
+        aria-current={highlight ? 'page' : undefined}
+        aria-expanded={item.tabs ? open : undefined}
         title={item.path ? item.label : `${item.label} (coming soon)`}
         className={`nav-item group relative flex h-10 cursor-pointer select-none items-center justify-center gap-3 rounded-xl text-[0.8125rem] wide:justify-start wide:px-2.5 ${
-          active ? 'is-current font-semibold' : item.path ? 'font-medium' : 'font-medium opacity-60'
+          highlight ? 'is-current font-semibold' : active ? 'font-semibold' : item.path ? 'font-medium' : 'font-medium opacity-60'
         }`}
       >
         {/* Icon in a liquid-glass tile, the same look as the BigQuery tag and score-card icons.
@@ -94,8 +125,61 @@ function MenuItem({ item, active, search, onNavigate }) {
           <Icon size={15} strokeWidth={active ? 2.3 : 1.9} />
         </span>
         <span className="hidden flex-1 truncate wide:inline">{item.label}</span>
+        {/* Arrow: points down when the submenu is open, right when closed (full sidebar only) */}
+        {item.tabs && (
+          <ChevronDown
+            size={15}
+            aria-hidden="true"
+            className={`hidden shrink-0 text-sidebar-muted transition-transform duration-200 wide:block ${open ? '' : '-rotate-90'}`}
+          />
+        )}
       </Row>
+      {item.tabs && open && <SubMenu item={item} pageActive={active} search={search} onNavigate={onNavigate} />}
     </li>
+  )
+}
+
+// Add a page part (?tab=…) to an address that may already hold the dates.
+function withTab(search, tab) {
+  const params = new URLSearchParams(search)
+  params.set('tab', tab)
+  return `?${params}`
+}
+
+// Small rows under a menu item, one per part of that page (e.g. Ads: Overview / Search / Campaigns).
+// Full sidebar: indented text rows beside a thin line. Icon rail: small icons, the name in the tooltip.
+function SubMenu({ item, pageActive, search, onNavigate }) {
+  const location = useLocation()
+  const currentTab = new URLSearchParams(location.search).get('tab') || item.defaultTab
+  const warmUp = () => prefetchPage(item.path)
+  return (
+    <ul className="mt-0.5 space-y-0.5 wide:ml-[1.375rem] wide:border-l wide:border-sidebar-edge wide:pl-2.5">
+      {item.tabs.map((tab) => {
+        const Icon = tab.icon
+        const current = pageActive && currentTab === tab.value
+        return (
+          <li key={tab.value}>
+            <Link
+              to={`${item.path}${withTab(search, tab.value)}`}
+              onClick={onNavigate}
+              onMouseEnter={warmUp}
+              onFocus={warmUp}
+              aria-current={current ? 'page' : undefined}
+              title={`${item.label}: ${tab.label}`}
+              className={`nav-item flex h-8 select-none items-center justify-center gap-2.5 rounded-lg text-[0.8125rem] wide:justify-start wide:px-2.5 ${
+                current ? 'is-current font-semibold' : 'font-medium text-sidebar-muted'
+              }`}
+            >
+              {/* Small liquid-glass tile, the same look as the main menu icons */}
+              <span aria-hidden="true" className="ios-icon ios-icon-sm">
+                <Icon size={12} strokeWidth={current ? 2.4 : 2} />
+              </span>
+              <span className="hidden truncate wide:inline">{tab.label}</span>
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
@@ -129,7 +213,7 @@ function Sidebar({ activePage, dateSearch, collapsed, onToggle, onClose }) {
   return (
     // Floating iOS-style glass pane: a small gap around it, rounded corners, stays in view while scrolling.
     <aside className="sticky top-0 h-screen p-3">
-      <div className="sidebar-surface relative flex h-full flex-col overflow-y-auto rounded-[1.5rem] px-3 py-5">
+      <div className="sidebar-surface relative flex h-full flex-col overflow-y-auto rounded-[1.5rem] px-3 py-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {onClose && (
           <button
             type="button"

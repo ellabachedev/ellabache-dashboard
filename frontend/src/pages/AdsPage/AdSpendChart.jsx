@@ -5,12 +5,12 @@ import { tooltipStyle } from '../../theme/chartColors.js'
 import { formatMoney, formatMoneyAxis, formatMonth } from '../../utils/format.js'
 import { monthAxis } from '../../utils/monthAxis.js'
 
-// Stacked columns per month: Google Ads (blue) under Meta Ads (orange), so the height is the total;
-// a dashed line marks last year's total for the same month. The month in progress is drawn lighter
+// Stacked columns per month: Google Ads (blue), Meta Ads (orange), then salon local ads (green, on
+// top); a dashed line marks last year's all ad spend for the same month. The month in progress is drawn lighter
 // (it is only "to date"). months: API `months`, always the last 13 months.
 const LAST_YEAR = {
   key: 'last_year',
-  label: 'Total last year',
+  label: 'All ads last year',
   swatch: 'w-4 border-t-2 border-dashed border-heading opacity-60',
 }
 const TO_DATE = { key: 'to_date', label: 'Lighter = month to date', colour: 'var(--eb-chart-1)', faded: true }
@@ -27,6 +27,12 @@ const PARTS = [
     label: 'Meta Ads',
     colour: (c) => c.series[1],
     swatch: 'h-2.5 w-2.5 rounded-sm bg-[var(--eb-chart-2)]',
+  },
+  {
+    key: 'salon_local',
+    label: 'Salon local ads',
+    colour: (c) => c.series[2],
+    swatch: 'h-2.5 w-2.5 rounded-sm bg-[var(--eb-chart-3)]',
   },
 ]
 
@@ -59,8 +65,8 @@ export default function AdSpendChart({ months }) {
           const lines = PARTS.map(
             (p) => `<div>${p.label} <b style="margin-left:8px">${formatMoney(row[p.key])}</b></div>`,
           )
-          const lastYear = `<div style="opacity:.75;margin-top:4px">Same ${row.to_date ? 'days' : 'month'} last year: ${formatMoney(row.total_last_year)}</div>`
-          return `<div style="font-weight:600;margin-bottom:4px">${formatMonth(row.month)}${row.to_date ? ' (to date)' : ''}: ${formatMoney(row.total)}</div>${lines.join('')}${lastYear}`
+          const lastYear = `<div style="opacity:.75;margin-top:4px">All ads, same ${row.to_date ? 'days' : 'month'} last year: ${formatMoney(row.all_ads_last_year)}</div>`
+          return `<div style="font-weight:600;margin-bottom:4px">${formatMonth(row.month)}${row.to_date ? ' (to date)' : ''}: ${formatMoney(row.all_ads)} all ads</div>${lines.join('')}${lastYear}`
         },
       },
       series: [
@@ -80,7 +86,7 @@ export default function AdSpendChart({ months }) {
         {
           name: 'Last year',
           type: 'line',
-          data: months.map((row) => row.total_last_year),
+          data: months.map((row) => row.all_ads_last_year),
           symbol: 'circle',
           symbolSize: 6,
           lineStyle: {
@@ -100,13 +106,13 @@ export default function AdSpendChart({ months }) {
   return (
     <div>
       <ChartLegend items={[...PARTS, LAST_YEAR, ...(months.some((m) => m.to_date) ? [TO_DATE] : [])]} />
-      <EChart buildOption={buildOption} height={220} ariaLabel="Ad spend per month, Google Ads and Meta Ads" />
+      <EChart buildOption={buildOption} height={220} ariaLabel="Ad spend per month: Google Ads, Meta Ads and salon local ads" />
       <ul className="sr-only">
         {months.map((row) => (
           <li key={row.month}>
             {formatMonth(row.month)}
             {row.to_date ? ' (to date)' : ''}: Google Ads {formatMoney(row.google)}, Meta Ads {formatMoney(row.meta)},
-            last year {formatMoney(row.total_last_year)}
+            salon local ads {formatMoney(row.salon_local)}, all ads last year {formatMoney(row.all_ads_last_year)}
           </li>
         ))}
       </ul>

@@ -22,6 +22,22 @@ echarts.use([
 // An ECharts chart that follows light/dark mode and resizes with its panel.
 // buildOption(colors) returns the ECharts "option" object; colors come from theme/chartColors.js.
 // Wrap buildOption in useCallback in the parent so the chart only redraws when its data changes.
+// Value axes get visible grid lines in the theme's chart-grid colour unless a chart sets its own
+// (owner, 11 Dec 2026: grid lines looked invisible on glass). A chart can still hide them with
+// splitLine: { show: false }.
+function withGridLines(option, colors) {
+  const fix = (axis) => {
+    if (!axis || axis.type !== 'value' || axis.splitLine) return axis
+    return { ...axis, splitLine: { lineStyle: { color: colors.grid } } }
+  }
+  const each = (axes) => (Array.isArray(axes) ? axes.map(fix) : fix(axes))
+  const result = { ...option }
+  // Donuts and other charts without axes are left as they are
+  if (option.xAxis) result.xAxis = each(option.xAxis)
+  if (option.yAxis) result.yAxis = each(option.yAxis)
+  return result
+}
+
 export default function EChart({ buildOption, height = 280, ariaLabel }) {
   const boxRef = useRef(null)
   const chartRef = useRef(null)
@@ -44,6 +60,7 @@ export default function EChart({ buildOption, height = 280, ariaLabel }) {
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const colors = readChartColors()
       chartRef.current?.setOption(
         {
           animation: !reduceMotion,
@@ -52,7 +69,7 @@ export default function EChart({ buildOption, height = 280, ariaLabel }) {
           animationEasing: 'cubicOut',
           animationDurationUpdate: 500,
           animationEasingUpdate: 'cubicOut',
-          ...buildOption(readChartColors()),
+          ...withGridLines(buildOption(colors), colors),
         },
         true,
       )

@@ -90,9 +90,13 @@ class EcommerceBookingsResponse(BaseModel):
 
 
 class AdSpendKpis(BaseModel):
-    total: KpiValue
+    all_ads: KpiValue = Field(description="All ad spend: Google + Meta + salon local ads")
+    total: KpiValue = Field(description="Online ads: Google + Meta (used for the returns)")
     google: KpiValue = Field(description="Google Ads, without store-location and college campaigns")
     meta: KpiValue = Field(description="Meta Ads, 'Ella Baché Brand' ad account only")
+    salon_local: KpiValue = Field(
+        description="Google Ads 'Store Location' campaigns (one per salon), not in the total"
+    )
 
 
 class AdSpendMonth(BaseModel):
@@ -100,8 +104,11 @@ class AdSpendMonth(BaseModel):
     to_date: bool = Field(description="True when the month is only partly in the dates")
     google: float
     meta: float
+    salon_local: float = Field(description="Salon local ads, not in total")
     total: float
-    total_last_year: float = Field(description="Same month last year (same days if part month)")
+    total_last_year: float = Field(description="Online ads, same month last year (same days)")
+    all_ads: float = Field(description="Google + Meta + salon local ads")
+    all_ads_last_year: float = Field(description="All ads, same month last year (same days)")
 
 
 class EcommerceAdSpendResponse(BaseModel):
@@ -280,7 +287,7 @@ class EcommercePaidSearchResponse(BaseModel):
 class AdCampaignRow(BaseModel):
     """One Google Ads or Meta Ads campaign for the chosen dates, vs the same dates last year."""
 
-    platform: str = Field(description="google or meta")
+    platform: str = Field(description="google, meta or salon_local (Google 'Store Location' ads)")
     campaign_id: str
     name: str = Field(description="Newest name in the dates")
     campaign_type: str = Field(description="brand, non_brand, catalogue, shopping, traffic …")

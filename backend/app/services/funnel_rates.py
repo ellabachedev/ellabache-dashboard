@@ -30,10 +30,12 @@ def funnel_query(
 ) -> list[dict[str, Any]]:
     """Step counts for the dates, one row per group (or one row in total)."""
     fields = ", ".join(COUNT_FIELDS.values())
+    # LIMIT: Shopify returns only 1,000 rows unless asked (there are ~1,050 landing pages a month)
     group = f" GROUP BY {group_by}" if group_by else ""
+    limit = " LIMIT 10000" if group_by else ""
     return shopify.shopifyql(
         f"FROM sessions SHOW {fields} {human_sessions(country)}{group} "
-        f"SINCE {start.isoformat()} UNTIL {end.isoformat()}",
+        f"SINCE {start.isoformat()} UNTIL {end.isoformat()}{limit}",
         label=label,
     )
 

@@ -1,8 +1,8 @@
 """Online store funnel split by device, traffic source and landing page (Shopify, visits by people).
 
 Shopify's own names are turned into plain words; tiny or unknown groups are merged into "Other".
-"Custom Page" landings are the salon pages (/pages/portmacquarie, /pages/find-a-salon …, checked
-10 Dec 2026): people looking for a salon or a booking, not shopping.
+Landing pages are grouped by their address (landing_pages.py), e.g. Treatments, Sales & offers,
+Salon pages & salon finder.
 """
 
 from collections import defaultdict
@@ -11,6 +11,7 @@ from typing import Any
 from app.schemas.ecommerce import FunnelGroup, FunnelGroupRow
 from app.services import metrics
 from app.services.funnel_rates import add_counts, counts, rates
+from app.services.landing_pages import LandingPageNames
 
 OTHER = "other"
 # (key, title, ShopifyQL dimension, {Shopify value: (key, label)})
@@ -39,20 +40,13 @@ DIMENSIONS = (
     (
         "landing",
         "Landing page",
-        "landing_page_type",
-        {
-            "Homepage": ("home", "Home page"),
-            "Collection": ("collection", "Product lists"),
-            "Product": ("product", "Product pages"),
-            "Custom Page": ("salon", "Salon & info pages"),
-            "Search": ("search", "Search results"),
-            "Blog Article": ("blog", "Blog"),
-        },
+        "landing_page_path",
+        LandingPageNames(),
     ),
 )
 
 
-def merge(rows: list[dict[str, Any]], dimension: str, names: dict) -> dict[str, dict[str, int]]:
+def merge(rows: list[dict[str, Any]], dimension: str, names) -> dict[str, dict[str, int]]:
     """{group key: step counts}; values Shopify sends that we don't name go into "other"."""
     grouped: dict[str, list[dict[str, int]]] = defaultdict(list)
     for row in rows:
@@ -62,7 +56,7 @@ def merge(rows: list[dict[str, Any]], dimension: str, names: dict) -> dict[str, 
 
 
 def build_group(
-    key: str, title: str, names: dict, now: dict[str, dict], before: dict[str, dict]
+    key: str, title: str, names, now: dict[str, dict], before: dict[str, dict]
 ) -> FunnelGroup:
     labels = {k: label for k, label in names.values()} | {OTHER: "Other / not recorded"}
     total = sum(c["visits"] for c in now.values())

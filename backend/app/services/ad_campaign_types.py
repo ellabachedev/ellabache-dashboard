@@ -21,9 +21,11 @@ LABELS = {
     "awareness": "Awareness",
     "leads": "Leads",
     "other": "Other",
+    "salon_local": "Local search for one salon",
 }
-# Campaigns whose goal is visits, being seen or sign-ups, not sales: $0 sales is expected
-NOT_FOR_SALES = {"traffic", "awareness", "leads"}
+# Campaigns whose goal is visits, being seen, sign-ups or salon bookings, not online sales:
+# $0 sales is expected
+NOT_FOR_SALES = {"traffic", "awareness", "leads", "salon_local"}
 MIN_SPEND_FOR_FLAG = 100  # smaller campaigns get no warning (too little to judge)
 
 
@@ -46,8 +48,16 @@ def meta_type(name: str) -> str:
     return "other"
 
 
+def is_salon_local(name: str) -> bool:
+    """Google Ads "Store Location" campaigns: one local search ad per salon (salon local ads)."""
+    return "store location" in name.lower()
+
+
 def campaign_type(platform: str, name: str) -> str:
-    """Type key for any campaign; Google may also say "excluded" (salon / college) or "unknown"."""
+    """Type key for any campaign. Google: "salon_local" for salon local ads, "excluded" for college
+    campaigns, "unknown" when the name fits no rule."""
+    if platform == "google" and is_salon_local(name):
+        return "salon_local"
     return google_type(name) if platform == "google" else meta_type(name)
 
 

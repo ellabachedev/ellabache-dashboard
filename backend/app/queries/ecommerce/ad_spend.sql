@@ -4,19 +4,21 @@
 -- Both tables are loaded daily by Hevo. Rules copied from Looker's retool_reporting.channel_costs:
 --   Google Ads spend = cost of campaigns whose name has neither "store location" nor "college",
 --                      each campaign-day rounded to cents (matches Looker month by month).
+--   Salon local ads  = Google Ads "Store Location" campaigns (one local search ad per salon), shown
+--                      on their own (owner, 11 Dec 2026), not in the total or the returns.
+--                      "College" campaigns stay out completely.
 --   Meta Ads spend   = spend of the "Ella Baché Brand" ad account only.
 -- Note: Looker's Google Ads column read raw.campaign__custom0, which stopped in March 2026;
 -- raw.google_ads_campaign_all_fields has the same numbers and is still updated.
 WITH google AS (
   SELECT
     PARSE_DATE('%Y/%m/%d', __hevo_report_date) AS day,
-    'google' AS platform,
+    IF(LOWER(name) LIKE '%store location%', 'salon_local', 'google') AS platform,
     IF(cost_micros > 0, ROUND(cost_micros / 1000000, 2), 0) AS spend
   FROM {google_table}
   -- __hevo_report_date is text 'YYYY/MM/DD', so the date filter compares text in that format
   WHERE __hevo_report_date BETWEEN FORMAT_DATE('%Y/%m/%d', LEAST(@previous_start, @months_last_year_start))
                                AND FORMAT_DATE('%Y/%m/%d', @current_end)
-    AND LOWER(name) NOT LIKE '%store location%'
     AND LOWER(name) NOT LIKE '%college%'
 ),
 meta AS (

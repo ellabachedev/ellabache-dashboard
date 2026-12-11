@@ -17,7 +17,7 @@ export function readChartColors() {
     heading: cssVar('--eb-heading'),
     label: cssVar('--eb-body'),
     subtle: cssVar('--eb-subtle'), // axis labels
-    grid: cssVar('--eb-line'),
+    grid: cssVar('--eb-chart-grid'), // grid and axis lines (stronger than --eb-line, visible on glass)
     raised: cssVar('--eb-raised'), // hover band behind a bar
     tooltipBg: cssVar('--eb-card'),
     font: getComputedStyle(document.body).fontFamily,

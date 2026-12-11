@@ -8,7 +8,7 @@ const pct = (v) => formatPercent(v, 1)
 // The funnel for each group (e.g. each traffic source): visits, then the share of those visits that
 // added to cart, started checkout and bought, and the change in "Bought" vs last year (points).
 const COLUMNS = [
-  { key: 'label', label: 'Group' },
+  { key: 'label', label: 'Segment' },
   { key: 'visits', label: 'Visits', numeric: true, bar: true, format: formatCount },
   { key: 'share', label: 'Share', numeric: true, format: (v) => formatPercent(v, 0) },
   { key: 'cart', label: 'Added to cart', numeric: true, format: pct },

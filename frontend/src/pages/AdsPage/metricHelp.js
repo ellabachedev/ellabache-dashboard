@@ -2,9 +2,16 @@
 // Wording only; keep in sync with docs/metrics.md.
 
 export const AD_HELP = {
+  all_ads: {
+    term: 'All ad spend',
+    text: 'All ad spend = Google Ads + Meta Ads + salon local ads, everything we paid for ads in the dates.',
+    example: '$22.6K Google + $29.2K Meta + $8.9K salon local = $60.7K.',
+  },
   total: {
-    term: 'Total ad spend',
-    text: 'Total ad spend = Google Ads + Meta Ads spend in the dates.',
+    term: 'Online ads',
+    text: 'Online ads = Google Ads + Meta Ads: the ads that aim at sales on the online store.',
+    example: '$22.6K Google + $29.2K Meta = $51.8K.',
+    note: 'The returns below use this, not all ad spend: salon local ads bring salon visits, not online sales.',
   },
   google: {
     term: 'Google Ads',
@@ -14,6 +21,12 @@ export const AD_HELP = {
     term: 'Meta Ads',
     text: 'Meta Ads = Facebook and Instagram ad spend of the “Ella Baché Brand” ad account (as Looker).',
     note: 'The college ad account is not included.',
+  },
+  salon_local: {
+    term: 'Salon local ads',
+    text: 'Salon local ads = Google search ads for one salon each (named “Store Location” in Google Ads), shown to people searching near that salon.',
+    example: 'Someone in Carindale searches “facial near me” and sees an ad for the Carindale salon, with its address and a call or directions button.',
+    note: 'They aim at salon visits and bookings, which Google can’t see, so they show few online sales. That’s why they count in all ad spend but not in the returns below.',
   },
 }
 

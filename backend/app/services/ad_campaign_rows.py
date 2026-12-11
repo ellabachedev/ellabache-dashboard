@@ -2,6 +2,8 @@
 
 Google campaigns get the sales of their own name (any name they had); Meta campaigns get the sales
 of their type, split by spend (Meta's tracking tags use many name styles, see ad_campaign_types).
+Salon local ads (Google "Store Location" campaigns) are listed with platform "salon_local" and their
+own totals line, so the Google Ads totals still equal the Google Ads spend (owner, 11 Dec 2026).
 """
 
 from collections import defaultdict
@@ -21,7 +23,7 @@ def build_rows(
     campaigns: dict[tuple[str, str], dict[str, dict]] = defaultdict(dict)
     for r in spend_rows:
         campaigns[(r["platform"], r["campaign_id"])][r["period"]] = r
-    # Newest name decides the type; salon and college Google campaigns are left out
+    # Newest name decides the type; college Google campaigns are left out
     kinds = {
         key: campaign_type(key[0], (p.get("current") or p["previous"])["name"] or "")
         for key, p in campaigns.items()
@@ -30,7 +32,7 @@ def build_rows(
 
     sales = {key: {p: 0.0 for p in PERIODS} for key in listed}
     estimated: dict[tuple[str, str], bool] = defaultdict(bool)
-    unmatched = {"google": 0.0, "meta": 0.0}
+    unmatched = {"google": 0.0, "meta": 0.0, "salon_local": 0.0}
     _match_google(campaigns, kinds, listed, google_sales, sales, unmatched)
     _match_meta(campaigns, listed, meta_sales, sales, estimated, unmatched)
 
@@ -45,7 +47,7 @@ def build_rows(
         ret_now = metrics.safe_divide(sales_now, spend_now)
         rows.append(
             AdCampaignRow(
-                platform=key[0],
+                platform="salon_local" if kind == "salon_local" else key[0],
                 campaign_id=key[1],
                 name=(now or before)["name"] or "(no name)",
                 campaign_type=kind,
@@ -77,13 +79,14 @@ def _match_google(campaigns, kinds, listed, google_sales, sales, unmatched) -> N
             key = by_name.get(name.strip().lower())
             if key in listed:
                 sales[key][period] += amount
-            # "(not set)" or a name the Google Ads table doesn't know; salon / college are dropped
+            # "(not set)" or a name the Google Ads table doesn't know; college sales are dropped
             elif (
                 (key is None or kinds.get(key) == "unknown")
                 and period == "current"
                 and campaign_type("google", name) != "excluded"
             ):
-                unmatched["google"] += amount
+                kind = campaign_type("google", name)
+                unmatched["salon_local" if kind == "salon_local" else "google"] += amount
 
 
 def _match_meta(campaigns, listed, meta_sales, sales, estimated, unmatched) -> None:
@@ -111,8 +114,11 @@ def _match_meta(campaigns, listed, meta_sales, sales, estimated, unmatched) -> N
 
 def _totals(rows: list[AdCampaignRow], unmatched: dict[str, float]) -> list[AdPlatformTotals]:
     totals = []
-    for platform in ("google", "meta"):
+    for platform in ("google", "meta", "salon_local"):
         mine = [r for r in rows if r.platform == platform]
+        # No salon line when no salon campaign ran in the dates
+        if platform == "salon_local" and not mine and not unmatched[platform]:
+            continue
         spend = sum(r.spend.value or 0 for r in mine)
         sales = sum(r.sales.value or 0 for r in mine)
         totals.append(

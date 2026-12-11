@@ -119,7 +119,7 @@ def ecommerce_ad_campaigns(
     search: str | None = Query(default=None, max_length=100),
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=15, ge=1, le=100),
-    platform: Literal["all", "google", "meta"] = "all",
+    platform: Literal["all", "google", "meta", "salon_local"] = "all",
 ) -> EcommerceAdCampaignsResponse:
     """Google Ads and Meta Ads campaigns: spend, GA4 sales, return per $1, platform's own sales."""
     return get_ad_campaigns(

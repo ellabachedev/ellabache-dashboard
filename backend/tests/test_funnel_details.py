@@ -32,3 +32,51 @@ def test_unknown_values_merge_into_other_and_go_last():
     assert [r.key for r in g.rows] == ["search", "direct", "other"]
     assert g.rows[-1].rates.visits == 15
     assert g.rows[0].rates.bought_rate == 30 / 900
+
+
+def test_landing_pages_are_grouped_by_address():
+    from app.services.landing_pages import landing_group
+
+    cases = {
+        "/": "home",
+        "/collections/black-friday": "offers",
+        "/collections/mid-season-sale": "offers",
+        "/collections/treatments": "treatments",
+        "/collections/body-treatments": "treatments",
+        "/collections/waxing-and-hair-reduction": "treatments",
+        "/collections/treatment-products": "collections",
+        "/collections/gifting": "gifts",
+        "/products/gift-card": "gifts",
+        "/products/special-eye-cream": "products",
+        "/collections/cleansers": "collections",
+        "/pages/portmacquarie": "salons",
+        "/pages/find-a-salon": "salons",
+        "/pages/Mordialloc": "salons",
+        "/pages/franchise": "info",
+        "/pages/contact-us": "info",
+        "/search": "search",
+        "/blogs/news/some-post": "blog",
+        "/cart": "checkout",
+        "/checkouts/cn/abc": "checkout",
+        "/policies/terms": None,
+        None: None,
+    }
+    for path, group in cases.items():
+        assert landing_group(path) == group, path
+
+
+def test_landing_split_uses_business_names_and_other():
+    g = _group(
+        "landing",
+        [
+            ("/collections/treatments", 400, 10, 5, 2),
+            ("/pages/ipswich", 300, 3, 1, 0),
+            ("/pages/carindale", 200, 2, 1, 1),
+            ("/policies/privacy", 5, 0, 0, 0),
+        ],
+    )
+    assert [(r.key, r.label, r.rates.visits) for r in g.rows] == [
+        ("salons", "Salon pages & salon finder", 500),
+        ("treatments", "Treatments", 400),
+        ("other", "Other / not recorded", 5),
+    ]

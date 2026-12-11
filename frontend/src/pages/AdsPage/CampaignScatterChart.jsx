@@ -7,7 +7,7 @@ import { PLATFORMS } from './adsConfig.js'
 
 // One dot per campaign: how much it spent (across) and how many dollars of sales each $1 brought
 // back (up). Dots under the dashed $1 line lost money. Google Ads = blue circles, Meta Ads = orange
-// diamonds (the shape differs too, so it reads in greyscale). rows: API campaign rows; the return
+// diamonds, salon local ads = green triangles (the shape differs too, so it reads in greyscale). rows: API campaign rows; the return
 // per $1 comes from the backend. The spend axis grows ×10 per step ($100, $1K, $10K), so small
 // and big campaigns both fit.
 const SERIES = [
@@ -25,6 +25,14 @@ const SERIES = [
     symbol: 'diamond',
     swatch: 'h-2.5 w-2.5 rotate-45 rounded-[2px] bg-[var(--eb-chart-2)]',
   },
+  {
+    // Green triangles, like the salon part of the spend chart
+    key: 'salon_local',
+    label: PLATFORMS.salon_local,
+    colour: (c) => c.series[2],
+    symbol: 'triangle',
+    swatch: 'h-0 w-0 border-x-[5px] border-b-[9px] border-x-transparent border-b-[var(--eb-chart-3)]',
+  },
 ]
 const BREAK_EVEN = {
   key: 'break_even',
@@ -40,7 +48,9 @@ const escapeHtml = (text) =>
   )
 
 // Only campaigns that spent money can be placed (no spend = no return per $1).
-const plottable = (rows) => rows.filter((r) => r.spend.value > 0 && r.return_per_dollar.value !== null)
+// Campaigns under $10 spend are left off (a few cents would stretch the axis); they stay in the table.
+const MIN_SPEND = 10
+const plottable = (rows) => rows.filter((r) => r.spend.value >= MIN_SPEND && r.return_per_dollar.value !== null)
 
 export default function CampaignScatterChart({ rows }) {
   const points = useMemo(() => plottable(rows), [rows])

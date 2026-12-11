@@ -1,4 +1,5 @@
-"""Ecommerce channels page: Google Ads and Meta Ads spend (BigQuery, loaded daily by Hevo).
+"""Ads page: Google Ads and Meta Ads spend (BigQuery, loaded daily by Hevo), plus salon local ads
+(Google "Store Location" campaigns) on their own, outside the total.
 
 Same rules as Looker's "Channel Costs" table (queries/ecommerce/ad_spend.sql), so months match it to
 the cent; Google Ads also continues after March 2026, where Looker's source stopped.
@@ -66,14 +67,27 @@ def _sum(rows: list[dict[str, Any]], period: str, platform: str | None = None) -
     )
 
 
-def build_kpis(rows: list[dict[str, Any]]) -> AdSpendKpis:
-    def kpi(platform: str | None) -> Any:
-        # None (not 0) when nothing was spent last year, so the card shows no comparison.
-        return metrics.kpi(
-            _sum(rows, "current", platform), _sum(rows, "previous", platform) or None
-        )
+ONLINE = ("google", "meta")  # online ads: used for the returns (per $1, per order)
+ALL = ("google", "meta", "salon_local")  # all ad spend: the big number
 
-    return AdSpendKpis(total=kpi(None), google=kpi("google"), meta=kpi("meta"))
+
+def build_kpis(rows: list[dict[str, Any]]) -> AdSpendKpis:
+    def total(period: str, platforms: tuple[str, ...]) -> float:
+        return round(sum(_sum(rows, period, p) for p in platforms), 2)
+
+    def kpi(*platforms: str) -> Any:
+        # None (not 0) when nothing was spent last year, so the card shows no comparison.
+        return metrics.kpi(total("current", platforms), total("previous", platforms) or None)
+
+    # all_ads = everything spent on ads (the big number); total = online ads only (Google + Meta),
+    # used for the "per $1" and "per order" returns (salon local ads don't aim at online sales).
+    return AdSpendKpis(
+        all_ads=kpi(*ALL),
+        total=kpi(*ONLINE),
+        google=kpi("google"),
+        meta=kpi("meta"),
+        salon_local=kpi("salon_local"),
+    )
 
 
 def build_months(rows: list[dict[str, Any]], first: date, end: date) -> list[AdSpendMonth]:
@@ -89,6 +103,7 @@ def build_months(rows: list[dict[str, Any]], first: date, end: date) -> list[AdS
     while month <= end_month:
         google = spend.get(("chart", month, "google"), 0.0)
         meta = spend.get(("chart", month, "meta"), 0.0)
+        salon_local = spend.get(("chart", month, "salon_local"), 0.0)
         last_year = add_months(month, -12)
         months.append(
             AdSpendMonth(
@@ -96,11 +111,14 @@ def build_months(rows: list[dict[str, Any]], first: date, end: date) -> list[AdS
                 to_date=month == in_progress,
                 google=google,
                 meta=meta,
+                salon_local=salon_local,
                 total=round(google + meta, 2),
                 total_last_year=round(
-                    spend.get(("chart_last_year", last_year, "google"), 0.0)
-                    + spend.get(("chart_last_year", last_year, "meta"), 0.0),
-                    2,
+                    sum(spend.get(("chart_last_year", last_year, p), 0.0) for p in ONLINE), 2
+                ),
+                all_ads=round(google + meta + salon_local, 2),
+                all_ads_last_year=round(
+                    sum(spend.get(("chart_last_year", last_year, p), 0.0) for p in ALL), 2
                 ),
             )
         )

@@ -190,6 +190,36 @@ def test_ad_spend_totals_and_months(fake_bq) -> None:
     assert params["months_last_year_start"] == date(2024, 11, 1)
 
 
+def test_salon_local_ads_are_shown_on_their_own(fake_bq) -> None:
+    # Nov 2026 (BigQuery, 11 Dec 2026): 18 "Store Location" campaigns, $8,920.94
+    fake_bq.responses["ecommerce_ad_spend"] = [
+        {"period": "current", "platform": "google", "month": date(2026, 11, 1), "spend": 22591.46},
+        {"period": "current", "platform": "meta", "month": date(2026, 11, 1), "spend": 29189.87},
+        {
+            "period": "current",
+            "platform": "salon_local",
+            "month": date(2026, 11, 1),
+            "spend": 8920.94,
+        },
+        {
+            "period": "chart",
+            "platform": "salon_local",
+            "month": date(2026, 11, 1),
+            "spend": 8920.94,
+        },
+        {"period": "chart", "platform": "google", "month": date(2026, 11, 1), "spend": 22591.46},
+    ]
+    result = get_ad_spend(NOV)
+
+    assert result.kpis.salon_local.value == pytest.approx(8920.94)
+    assert result.kpis.salon_local.previous is None
+    assert result.kpis.total.value == pytest.approx(51781.33)  # Google + Meta only
+    assert result.kpis.all_ads.value == pytest.approx(51781.33 + 8920.94)
+    assert result.months[-1].salon_local == pytest.approx(8920.94)
+    assert result.months[-1].total == pytest.approx(22591.46)
+    assert result.months[-1].all_ads == pytest.approx(22591.46 + 8920.94)
+
+
 def test_ad_spend_part_month_and_no_spend_last_year(fake_bq) -> None:
     fake_bq.responses["ecommerce_ad_spend"] = [
         {"period": "current", "platform": "meta", "month": date(2026, 11, 1), "spend": 100.0},

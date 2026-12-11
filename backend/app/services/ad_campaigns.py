@@ -3,7 +3,8 @@
 Spend and the platform's own sales: BigQuery (Hevo copies of the Google Ads and Meta APIs).
 Sales: Google Analytics purchase revenue (each sale counted once, to the last click), matched to
 Google campaigns by campaign name and to Meta campaigns by campaign type (see ad_campaign_types).
-Only the campaigns the Ads spend counts (no salon / college ads), so the totals match it.
+Salon local ads (Google "Store Location") are listed as their own platform; college ads are left
+out. The Google and Meta totals match the Ads spend.
 """
 
 from collections import defaultdict

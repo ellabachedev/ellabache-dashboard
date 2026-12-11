@@ -134,7 +134,7 @@ export default function AdCampaignsSection({ filters }) {
     <section>
       <SectionTitle
         title="Campaigns"
-        note="Each Google Ads and Meta Ads campaign: what we spent, the sales it brought, and what the platform claims."
+        note="Each Google Ads, Meta Ads and salon local ads campaign: what we spent, the sales it brought, and what the platform claims."
         tags={[GA4_TAG, SOURCE_TAG]}
       >
         <SegmentedControl label="Platform" options={PLATFORM_OPTIONS} value={platform} onChange={setPlatform} />

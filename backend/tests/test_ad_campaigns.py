@@ -73,3 +73,35 @@ def test_search_and_sort():
     assert [r.campaign_id for r in sort_rows(rows, "name", "asc")] == ["1", "2"]
     assert [r.campaign_id for r in search_rows(rows, "rlsa")] == ["2"]
     assert [r.campaign_id for r in search_rows(rows, "non-brand")] == ["2"]
+
+
+def test_salon_local_ads_are_listed_on_their_own():
+    # Real Nov 2026 example: Carindale "Store Location" campaign, $749.88 spend
+    spend = [
+        _spend("google", "1", "current", "EB | Search | Brand Core", 100),
+        _spend(
+            "google",
+            "9",
+            "current",
+            "Ella Bache | AU | Search | Carindale | Store Location",
+            749.88,
+            101.48,
+        ),
+    ]
+    google = {
+        "current": {"ella bache | au | search | carindale | store location": 20.0},
+        "previous": {},
+    }
+    rows, totals = build_rows(spend, google, {"current": {}, "previous": {}})
+    salon = next(r for r in rows if r.campaign_id == "9")
+    assert salon.platform == "salon_local"
+    assert salon.campaign_type == "salon_local" and salon.sales.value == 20
+    assert salon.flag == "not_for_sales"  # aims at salon visits, not online sales
+    google_total, meta_total, salon_total = totals
+    assert google_total.spend == 100  # Google Ads total = Ads spend, without salon ads
+    assert salon_total.platform == "salon_local" and salon_total.spend == 749.88
+    # No salon line when no salon campaign ran
+    _, totals = build_rows(
+        spend[:1], {"current": {}, "previous": {}}, {"current": {}, "previous": {}}
+    )
+    assert [t.platform for t in totals] == ["google", "meta"]

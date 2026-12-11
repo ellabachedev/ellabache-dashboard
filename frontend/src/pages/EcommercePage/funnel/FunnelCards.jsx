@@ -83,13 +83,14 @@ export function FunnelTrendCard({ query, country }) {
   )
 }
 
-// The funnel per traffic source / landing page / device. query: useFunnelDetails().
+// Conversion by segment (owner, 11 Dec 2026; was "Who buys, and who only looks"): the funnel per
+// traffic source / landing page / device. query: useFunnelDetails().
 export function FunnelGroupsCard({ query }) {
   const [groupValue, setGroupValue] = useState('source')
   return (
     <ChartCard
-      title="Who buys, and who only looks"
-      subtitle="The funnel for each group, as a share of its own visits"
+      title="Conversion by segment"
+      subtitle="Each step as a share of that segment's own visits"
       actions={
         <SegmentedControl label="Split by" options={GROUP_OPTIONS} value={groupValue} onChange={setGroupValue} />
       }
